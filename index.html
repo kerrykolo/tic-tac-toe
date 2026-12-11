@@ -10,6 +10,7 @@ input,button{font-size:16px}
 <input id="code" placeholder="Code">
 <button onclick="join()">Join</button>
 <p id="status"></p>
+<p><a id="link"></a></p>
 <div id="board"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -53,7 +54,12 @@ function host() {
   const code = Math.floor(1000 + Math.random() * 9000);
   me = 'X';
   peer = new Peer('ttt-demo-' + code);
-  peer.on('open', () => say('Share code: ' + code));
+  peer.on('open', () => {
+    say('Share this link with your friend (or code: ' + code + ')');
+    const url = location.origin + location.pathname + '?join=' + code;
+    el('link').href = url;
+    el('link').textContent = url;
+  });
   peer.on('connection', c => conn ? c.close() : setup(c));
   peer.on('error', e => say(e.type));
 }
@@ -63,4 +69,6 @@ function join() {
   peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim())));
   peer.on('error', e => say(e.type));
 }
+const joinCode = new URLSearchParams(location.search).get('join');
+if (joinCode) { el('code').value = joinCode; join(); }
 </script>
