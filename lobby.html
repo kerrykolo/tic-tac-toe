@@ -3,46 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tic Tac Toe Lobby</title>
+<title>Game Lobby</title>
 <style>
 body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
 h1{font-size:26px;margin:8px 0}
 h2{font-size:18px;margin:18px 0 6px}
 input,select,button{font-size:16px;padding:6px 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hidden{display:none !important}
+.games{display:flex;flex-direction:column;gap:8px;max-width:360px}
+.games button{text-align:left;padding:10px 14px}
+.games small{color:#555;display:block}
 </style>
 </head>
 <body>
 
-<h1>Tic Tac Toe Lobby</h1>
+<h1>Game Lobby</h1>
 
-<h2>Join a game</h2>
-<div class="row">
-  <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
-  <button onclick="join()">Join</button>
-</div>
-<p id="lobbyMsg"></p>
+<section id="list">
+  <h2>Games</h2>
+  <div class="games">
+    <button onclick="chooseGame('ttt')">Tic Tac Toe<small>2 players · board size and win length</small></button>
+    <button onclick="chooseGame('rps')">Rock Paper Scissors<small>2 players · first to 2 wins</small></button>
+  </div>
+</section>
 
-<h2>Host a new game</h2>
-<div class="row">
-  <label>Board
-    <select id="size">
-      <option value="3">3 × 3</option>
-      <option value="4">4 × 4</option>
-      <option value="5">5 × 5</option>
-    </select>
-  </label>
-  <label>Win in a row
-    <select id="win">
-      <option value="3">3</option>
-      <option value="4">4</option>
-      <option value="5">5</option>
-    </select>
-  </label>
-</div>
-<p><button onclick="host()">Host</button></p>
+<section id="panel" class="hidden">
+  <p><button onclick="backToList()">← All games</button></p>
+  <h2 id="gameName"></h2>
+
+  <h2>Join a game</h2>
+  <div class="row">
+    <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
+    <button onclick="join()">Join</button>
+  </div>
+  <p id="lobbyMsg"></p>
+
+  <div id="options">
+    <h2>Host a new game</h2>
+    <div class="row">
+      <label>Board
+        <select id="size">
+          <option value="3">3 × 3</option>
+          <option value="4">4 × 4</option>
+          <option value="5">5 × 5</option>
+        </select>
+      </label>
+      <label>Win in a row
+        <select id="win">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <p><button onclick="host()">Host</button></p>
+</section>
 
 <script>
+const GAMES = {
+  ttt: { name: 'Tic Tac Toe', page: 'game.html', options: true },
+  rps: { name: 'Rock Paper Scissors', page: 'rps.html', options: false }
+};
+let current = null;
+
+function chooseGame(key) {
+  current = GAMES[key];
+  document.getElementById('gameName').textContent = current.name;
+  document.getElementById('options').classList.toggle('hidden', !current.options);
+  document.getElementById('lobbyMsg').textContent = '';
+  document.getElementById('list').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+}
+
+function backToList() {
+  document.getElementById('panel').classList.add('hidden');
+  document.getElementById('list').classList.remove('hidden');
+}
+
 // Win length can't be longer than the board.
 function fixWin() {
   const s = +document.getElementById('size').value;
@@ -53,18 +92,20 @@ document.getElementById('size').onchange = fixWin;
 fixWin();
 
 function host() {
-  const s = document.getElementById('size').value;
-  const w = document.getElementById('win').value;
-  location.href = 'game.html?host=1&size=' + s + '&win=' + w;
+  let url = current.page + '?host=1';
+  if (current.options) {
+    url += '&size=' + document.getElementById('size').value + '&win=' + document.getElementById('win').value;
+  }
+  location.href = url;
 }
 
-function join(codeArg) {
-  const code = (codeArg || document.getElementById('code').value).trim();
+function join() {
+  const code = document.getElementById('code').value.trim();
   if (!code) return document.getElementById('lobbyMsg').textContent = 'Type the code first';
-  location.href = 'game.html?join=' + encodeURIComponent(code);
+  location.href = current.page + '?join=' + encodeURIComponent(code);
 }
 
-// Old links that point here with ?join=CODE go straight to the game.
+// Old links that point here with ?join=CODE go straight to the Tic Tac Toe room.
 const old = new URLSearchParams(location.search).get('join');
 if (old) location.replace('game.html?join=' + encodeURIComponent(old));
 </script>
