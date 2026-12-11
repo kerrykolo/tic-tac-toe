@@ -43,16 +43,16 @@ function show() {
     : cells.every(c => c.textContent) ? 'Draw'
     : 'You are ' + me + '. Turn: ' + turn);
 }
-function setup(c) {
+function setup(c, host) {
   conn = c;
-  c.on('open', show);
-  c.on('data', play);
+  c.on('open', () => { if (host) { c.send({ you: me === 'X' ? 'O' : 'X' }); show(); } });
+  c.on('data', d => { if (typeof d === 'object') { me = d.you; show(); } else play(d); });
   c.on('close', () => say('Friend left'));
   c.on('error', e => say('Connection failed: ' + e.type));
 }
 function host() {
   const code = Math.floor(1000 + Math.random() * 9000);
-  me = 'X';
+  me = Math.random() < 0.5 ? 'X' : 'O';
   peer = new Peer('ttt-demo-' + code);
   peer.on('open', () => {
     say('Share this link with your friend (or code: ' + code + ')');
@@ -61,13 +61,12 @@ function host() {
     el('link').textContent = url;
     el('copy').style.display = '';
   });
-  peer.on('connection', c => conn ? c.close() : setup(c));
+  peer.on('connection', c => conn ? c.close() : setup(c, true));
   peer.on('error', e => say(e.type));
 }
 function join() {
-  me = 'O';
   peer = new Peer();
-  peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim())));
+  peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim()), false));
   peer.on('error', e => say(e.type));
 }
 function copyLink() {
