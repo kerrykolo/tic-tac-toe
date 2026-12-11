@@ -886,6 +886,8 @@ myIndex = mode === 'guest' ? 1 : 0;
 const myDisplay = (params.get('name') || 'Player').slice(0, 12);
 const friendDisplay = (params.get('friend') || 'Friend').slice(0, 12);
 const send = m => parent.postMessage(m, '*');
+// Inside the Games room the page title is not needed
+document.querySelector('.title-row h1').style.display = 'none';
 
 if (mode === 'host') {
   document.getElementById('menuText').textContent = friendDisplay + ' is in the room. Press Start when ready.';

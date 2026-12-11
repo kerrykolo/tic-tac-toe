@@ -298,6 +298,7 @@ function joinRoom() {
 
 // Host: someone tried to join. Keep them pending until the host accepts.
 function onIncoming(c) {
+  closeBoxRoom();
   // A friend is already in the room: turn this one away.
   if (conn?.open) return c.close();
   // A request is still waiting (for example, from a friend who reloaded): replace it with this one.
@@ -444,6 +445,7 @@ function renderRoom() {
     pl.appendChild(d);
   });
   el('picker').classList.toggle('hidden', !(isHost && !activeGame) || boxOpen);
+  el('boxRoom').classList.toggle('hidden', !(boxOpen && boxShown && conn?.open));
 }
 
 // Briefly change the Share button to "Copied!" so the player knows the link is copied.
@@ -479,23 +481,28 @@ function startOnline(key) {
 }
 
 // Boxhead: with a friend in the room, it runs inside the room. Alone, it opens its own page.
-let boxOpen = false;
+let boxOpen = false, boxShown = false;
 function openBoxRoom(role) {
   boxOpen = true;
   el('boxFrame').src = 'boxhead-room.html?role=' + role + '&name=' + encodeURIComponent(myName) + '&friend=' + encodeURIComponent(friendName || 'Friend');
   el('boxRoom').classList.remove('hidden');
+  el('ask').classList.add('hidden');
+  say(role === 'host' ? 'Boxhead: press Start when ready.' : 'Boxhead: waiting for the host to start.');
   renderRoom();
 }
 function closeBoxRoom() {
   if (!boxOpen) return;
   boxOpen = false;
+  boxShown = false;
   el('boxFrame').src = 'about:blank';
   el('boxRoom').classList.add('hidden');
+  say(isHost ? (friendName ? 'Pick a game.' : 'Waiting for a friend to join…') : 'Waiting for the host to pick a game…');
   renderRoom();
 }
 function startBoxhead() {
   if (!conn?.open || !friendName) return window.open('Boxhead/index.html', '_blank');
   conn.send({ type: 'box-open' });
+  boxShown = true;
   openBoxRoom('host');
 }
 // Messages from the Boxhead frame go over the room connection, and back again
@@ -647,7 +654,7 @@ function onData(d) {
     return beginGame(d.game, { size: d.size, win: d.win, mine: d.you });
   }
   if (d.type === 'box-open') { if (!boxOpen) openBoxRoom('guest'); return; }
-  if (d.type === 'box-state') { if (boxOpen) el('boxFrame').contentWindow.postMessage({ t: 'state', g: d.g }, '*'); return; }
+  if (d.type === 'box-state') { if (boxOpen) { boxShown = true; say('Playing Boxhead.'); renderRoom(); el('boxFrame').contentWindow.postMessage({ t: 'state', g: d.g }, '*'); } return; }
   if (d.type === 'box-in') { if (boxOpen) el('boxFrame').contentWindow.postMessage({ t: 'in', i: d.i, acts: d.acts }, '*'); return; }
   if (d.type === 'box-end') return closeBoxRoom();
   if (d.type === 'end') return endGameView();
