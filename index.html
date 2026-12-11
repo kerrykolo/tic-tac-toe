@@ -3,37 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Lobby</title>
+<title>List of Games</title>
 <style>
 body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
 h1{font-size:26px;margin:8px 0}
-h2{font-size:20px;margin:16px 0 6px}
-h3{font-size:16px;margin:16px 0 6px}
+h2{font-size:20px;margin:18px 0 6px}
+h3{font-size:16px;margin:14px 0 6px}
 input,select,button{font-size:16px;padding:6px 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hidden{display:none !important}
 .games{display:flex;flex-direction:column;gap:8px;max-width:360px}
 .games button{text-align:left;padding:10px 14px}
 .games small{color:#555;display:block}
+#status{margin:10px 0;font-weight:bold}
+#score{margin:6px 0}
+#result{min-height:1.5em;margin:6px 0}
+#board{display:grid;gap:4px;margin:12px 0}
+#board button{aspect-ratio:1;height:auto;font-size:min(36px,9vw);padding:0;touch-action:manipulation}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
 
-<h1>Game Lobby</h1>
+<h1>List of Games</h1>
 
-<section id="list">
-  <h2>Games</h2>
-  <div class="games">
-    <button onclick="chooseGame('ttt')">Tic Tac Toe<small>2 players · board size and win length</small></button>
-    <button onclick="chooseGame('rps')">Rock Paper Scissors<small>2 players · first to 2 wins</small></button>
+<!-- Start page -->
+<section id="home">
+  <div class="row">
+    <label>Your name <input id="name" maxlength="20" placeholder="Your name"></label>
   </div>
-</section>
 
-<section id="panel" class="hidden">
-  <p><button onclick="backToList()">← All games</button></p>
-  <h2 id="gameName"></h2>
+  <h2>Play with a friend</h2>
+  <div class="row">
+    <button onclick="createRoom()">Create room and invite a friend</button>
+  </div>
+  <h3>Join a friend</h3>
+  <div class="row">
+    <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
+    <button onclick="joinRoom()">Join</button>
+  </div>
+  <p id="homeMsg"></p>
 
-  <div id="opts" class="row">
+  <h2>Play on this device</h2>
+  <div class="games">
+    <button onclick="startLocal('ttt')">Tic Tac Toe<small>two people take turns on this device</small></button>
+    <button onclick="startLocal('rps')">Rock Paper Scissors<small>two people take turns on this device</small></button>
+  </div>
+
+  <h2>Board options</h2>
+  <div class="row">
     <label>Board
       <select id="size">
         <option value="3">3 × 3</option>
@@ -49,40 +67,62 @@ input,select,button{font-size:16px;padding:6px 10px}
       </select>
     </label>
   </div>
-
-  <div class="row" style="margin-top:12px">
-    <button onclick="playOnline()">Play online</button>
-    <button onclick="playLocal()">Play local</button>
-  </div>
-
-  <h3>Join with a code</h3>
-  <div class="row">
-    <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
-    <button onclick="joinGame()">Join</button>
-  </div>
-  <p id="joinMsg"></p>
 </section>
 
+<!-- Room and game page -->
+<section id="room" class="hidden">
+  <p><button onclick="leaveRoom()">Leave</button></p>
+  <p id="status"></p>
+  <p id="linkRow" class="hidden"><a id="link"></a> <button id="share" onclick="shareLink()">Share</button></p>
+  <p id="ask" class="hidden"><span id="askText"></span> <button onclick="accept()">Accept</button> <button onclick="decline()">Decline</button></p>
+  <p id="players"></p>
+
+  <div id="picker" class="hidden">
+    <p>Pick a game to play:</p>
+    <div class="row">
+      <button onclick="startOnline('ttt')">Tic Tac Toe</button>
+      <button onclick="startOnline('rps')">Rock Paper Scissors</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <p id="score" class="hidden"></p>
+    <div id="board"></div>
+    <div id="rpsRow" class="row hidden">
+      <button id="rock" onclick="pickMove('rock')">Rock</button>
+      <button id="paper" onclick="pickMove('paper')">Paper</button>
+      <button id="scissors" onclick="pickMove('scissors')">Scissors</button>
+    </div>
+    <p id="result"></p>
+    <div class="row">
+      <button id="again" class="hidden" onclick="playAgain()">New round</button>
+      <button id="endBtn" onclick="endGame()">Back to room</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const GAMES = {
-  ttt: { name: 'Tic Tac Toe', page: 'tic-tac-toe.html', options: true },
-  rps: { name: 'Rock Paper Scissors', page: 'rock-paper-scissors.html', options: false }
-};
-let current = null;
+const el = id => document.getElementById(id);
+const say = t => el('status').textContent = t;
+const ROOM = 'room-';
+const MOVES = ['rock', 'paper', 'scissors'];
+const RPS_NAMES = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
 
-function el(id) { return document.getElementById(id); }
+// Room state
+let peer = null, conn = null, pending = null, pendingName = '';
+let isHost = false, local = false, myName = '', friendName = '', code = '', declined = false;
+let activeGame = null;
 
-function chooseGame(key) {
-  current = GAMES[key];
-  el('gameName').textContent = current.name;
-  el('opts').classList.toggle('hidden', !current.options);
-  el('list').classList.add('hidden');
-  el('panel').classList.remove('hidden');
-}
+// Tic Tac Toe state
+let me = null, turn = 'X', size = 3, win = 3, board = [], cellEls = [], LINES = [];
+// Rock Paper Scissors state
+let myPick = null, theirPick = null, localFirst = null, myScore = 0, theirScore = 0;
+// Shared
+let over = false;
 
-function backToList() {
-  el('panel').classList.add('hidden');
-  el('list').classList.remove('hidden');
+function showSection(id) {
+  ['home', 'room'].forEach(s => el(s).classList.toggle('hidden', s !== id));
 }
 
 // Win length can't be longer than the board.
@@ -94,29 +134,399 @@ function fixWin() {
 el('size').onchange = fixWin;
 fixWin();
 
-function optionParams() {
-  return current.options ? '&size=' + el('size').value + '&win=' + el('win').value : '';
+// ---------- Room: invite, join, accept ----------
+
+function createRoom() {
+  myName = el('name').value.trim() || 'Host';
+  isHost = true; local = false; friendName = ''; declined = false; activeGame = null;
+  code = String(Math.floor(1000 + Math.random() * 9000));
+  const url = new URL('index.html?join=' + code, location.href).href;
+  el('link').href = url;
+  el('link').textContent = url;
+  el('share').dataset.url = url;
+  showSection('room');
+  el('game').classList.add('hidden');
+  renderRoom();
+  say('Waiting for a friend to join…');
+  peer = new Peer(ROOM + code);
+  peer.on('connection', onIncoming);
+  peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Leave and try again.' : 'Error: ' + e.type));
 }
 
-// Goes straight to the game, which shows a Share button until your friend joins.
-function playOnline() {
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  location.href = current.page + '?host=' + code + optionParams();
+function joinRoom() {
+  const typed = el('code').value.trim();
+  if (!typed) return el('homeMsg').textContent = 'Type the code first';
+  myName = el('name').value.trim() || 'Friend';
+  isHost = false; local = false; friendName = ''; declined = false; activeGame = null;
+  code = typed;
+  showSection('room');
+  el('game').classList.add('hidden');
+  renderRoom();
+  say('Connecting…');
+  peer = new Peer();
+  peer.on('open', () => {
+    conn = peer.connect(ROOM + code);
+    conn.on('open', () => {
+      conn.send({ type: 'join', name: myName });
+      say('Waiting for the host to let you in…');
+    });
+    conn.on('data', onData);
+    conn.on('close', onFriendLeft);
+    conn.on('error', e => say('Connection failed: ' + e.type));
+  });
+  peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No room with that code' : 'Error: ' + e.type));
 }
 
-function joinGame() {
-  const code = el('code').value.trim();
-  if (!code) return el('joinMsg').textContent = 'Type the code first';
-  location.href = current.page + '?join=' + encodeURIComponent(code);
+// Host: someone tried to join. Keep them pending until the host accepts.
+function onIncoming(c) {
+  if (conn?.open || pending) return c.close();
+  pending = c;
+  c.on('data', onData);
+  c.on('close', () => {
+    if (pending === c) {
+      pending = null;
+      el('ask').classList.add('hidden');
+      say('Waiting for a friend to join…');
+    } else if (conn === c) {
+      onFriendLeft();
+    }
+  });
 }
 
-function playLocal() {
-  location.href = current.page + '?local=1' + optionParams();
+function askToJoin(name) {
+  pendingName = name || 'Friend';
+  el('askText').textContent = pendingName + ' wants to join.';
+  el('ask').classList.remove('hidden');
+  say('A friend wants to join.');
 }
 
-// Old links with ?join=CODE were for Tic Tac Toe; send them straight to its page.
-const old = new URLSearchParams(location.search).get('join');
-if (old) location.replace('tic-tac-toe.html?join=' + encodeURIComponent(old));
+function accept() {
+  const c = pending;
+  if (!c) return;
+  pending = null;
+  el('ask').classList.add('hidden');
+  conn = c;
+  friendName = pendingName;
+  c.send({ type: 'accepted', hostName: myName });
+  renderRoom();
+  say('Pick a game to play.');
+}
+
+function decline() {
+  const c = pending;
+  if (!c) return;
+  pending = null;
+  el('ask').classList.add('hidden');
+  c.send({ type: 'declined' });
+  setTimeout(() => c.close(), 300);
+  say('Waiting for a friend to join…');
+}
+
+function onFriendLeft() {
+  conn = null;
+  friendName = '';
+  activeGame = null;
+  over = false;
+  el('game').classList.add('hidden');
+  renderRoom();
+  if (declined) return say('The host did not let you in.');
+  say(isHost ? 'Friend left. Waiting for a friend to join…' : 'Host left.');
+}
+
+function renderRoom() {
+  if (local) {
+    el('players').textContent = '';
+    el('linkRow').classList.add('hidden');
+    el('picker').classList.add('hidden');
+    return;
+  }
+  el('players').textContent = isHost
+    ? myName + ' (host) · ' + (friendName || 'waiting for a friend')
+    : (friendName || 'Host') + ' (host) · ' + myName;
+  el('linkRow').classList.toggle('hidden', !(isHost && !friendName));
+  el('picker').classList.toggle('hidden', !(isHost && friendName && !activeGame));
+}
+
+function shareLink() {
+  const url = el('share').dataset.url;
+  if (navigator.share) return navigator.share({ url, title: 'List of Games' }).catch(() => {});
+  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => say('Link copied. Send it to your friend.'), () => prompt('Copy this link:', url));
+  prompt('Copy this link:', url);
+}
+
+// ---------- Starting and ending games ----------
+
+// Host picks a game; the guest is told which game and their symbol.
+function startOnline(key) {
+  if (!conn?.open || !friendName) return;
+  const msg = { type: 'game', game: key };
+  if (key === 'ttt') {
+    msg.size = +el('size').value;
+    msg.win = +el('win').value;
+    msg.you = Math.random() < 0.5 ? 'X' : 'O';
+  }
+  conn.send(msg);
+  beginGame(key, { size: msg.size, win: msg.win, mine: msg.you === 'X' ? 'O' : 'X' });
+}
+
+function startLocal(key) {
+  local = true; isHost = false; activeGame = null;
+  showSection('room');
+  renderRoom();
+  beginGame(key, { size: +el('size').value, win: +el('win').value });
+}
+
+function beginGame(key, opts) {
+  activeGame = key;
+  over = false;
+  el('picker').classList.add('hidden');
+  el('linkRow').classList.add('hidden');
+  el('ask').classList.add('hidden');
+  el('game').classList.remove('hidden');
+  el('board').classList.toggle('hidden', key !== 'ttt');
+  el('rpsRow').classList.toggle('hidden', key !== 'rps');
+  el('score').classList.toggle('hidden', key !== 'rps');
+  el('result').textContent = '';
+  el('endBtn').textContent = local ? 'Leave' : 'Back to room';
+  if (key === 'ttt') {
+    me = opts.mine || null;
+    buildBoard(opts.size, opts.win);
+    showTTT();
+  } else {
+    resetRps();
+  }
+}
+
+function endGame() {
+  if (local) return location.reload();
+  if (conn?.open) conn.send({ type: 'end' });
+  endGameView();
+}
+
+function endGameView() {
+  activeGame = null;
+  over = false;
+  el('game').classList.add('hidden');
+  renderRoom();
+  say(isHost
+    ? (friendName ? 'Pick a game to play.' : 'Waiting for a friend to join…')
+    : 'Waiting for the host to pick a game…');
+}
+
+function leaveRoom() {
+  location.reload();
+}
+
+function playAgain() {
+  if (activeGame === 'ttt') {
+    resetTTT();
+    if (!local && conn?.open) conn.send({ type: 'reset' });
+  } else {
+    resetRps();
+    if (!local && conn?.open) conn.send({ type: 'rematch' });
+  }
+}
+
+// ---------- Messages ----------
+
+function onData(d) {
+  if (d.type === 'join') return askToJoin(d.name);
+  if (d.type === 'accepted') {
+    friendName = d.hostName;
+    renderRoom();
+    return say('Waiting for the host to pick a game…');
+  }
+  if (d.type === 'declined') {
+    declined = true;
+    return say('The host did not let you in.');
+  }
+  if (d.type === 'game') {
+    return beginGame(d.game, { size: d.size, win: d.win, mine: d.you });
+  }
+  if (d.type === 'end') return endGameView();
+
+  if (activeGame === 'ttt') {
+    if (d.type === 'move') {
+      if (over || board[d.i]) return;
+      place(d.i, turn);
+    } else if (d.type === 'reset') {
+      resetTTT();
+    }
+  } else if (activeGame === 'rps') {
+    if (d.type === 'pick') {
+      theirPick = d.m;
+      if (myPick) checkRound();
+      else say('Friend picked. Your turn to pick.');
+    } else if (d.type === 'rematch') {
+      resetRps();
+    }
+  }
+}
+
+// ---------- Tic Tac Toe ----------
+
+function lines(n, k) {
+  const out = [];
+  const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (const [dr, dc] of dirs) {
+    const cells = [];
+    for (let s = 0; s < k; s++) {
+      const rr = r + dr * s, cc = c + dc * s;
+      if (rr < 0 || rr >= n || cc < 0 || cc >= n) break;
+      cells.push(rr * n + cc);
+    }
+    if (cells.length === k) out.push(cells);
+  }
+  return out;
+}
+
+function buildBoard(n, k) {
+  size = n; win = k;
+  LINES = lines(n, k);
+  board = Array(n * n).fill('');
+  over = false;
+  const b = el('board');
+  b.innerHTML = '';
+  b.style.gridTemplateColumns = `repeat(${n}, min(80px, calc((100vw - 60px) / ${n})))`;
+  cellEls = board.map((_, i) => {
+    const btn = document.createElement('button');
+    btn.onclick = () => tap(i);
+    b.appendChild(btn);
+    return btn;
+  });
+}
+
+function winnerLine() {
+  for (const l of LINES) {
+    const v = board[l[0]];
+    if (v && l.every(i => board[i] === v)) return { mark: v, line: l };
+  }
+  return null;
+}
+
+function renderBoard(highlight = []) {
+  cellEls.forEach((btn, i) => {
+    btn.textContent = board[i];
+    btn.style.background = highlight.includes(i) ? '#c8f7c5' : '';
+  });
+}
+
+function showTTT() {
+  const w = winnerLine();
+  renderBoard(w ? w.line : []);
+  if (!local && !me) return say('Connecting…');
+  const full = board.every(Boolean);
+  over = !!w || full;
+  el('again').classList.toggle('hidden', !over);
+  if (w) say(local ? w.mark + ' wins!' : (w.mark === me ? 'You win!' : w.mark + ' wins!'));
+  else if (full) say('Draw');
+  else say(local ? turn + ' to play' : 'You are ' + me + '. Turn: ' + turn);
+}
+
+function place(i, mark) {
+  board[i] = mark;
+  turn = mark === 'X' ? 'O' : 'X';
+  showTTT();
+}
+
+function tap(i) {
+  if (activeGame !== 'ttt' || over || board[i]) return;
+  if (local) return place(i, turn);
+  if (!conn?.open) return say('Not connected yet');
+  if (!me) return say('Connecting…');
+  if (turn !== me) return say('Wait for ' + turn + ' (you are ' + me + ')');
+  place(i, me);
+  conn.send({ type: 'move', i });
+}
+
+function resetTTT() {
+  board = Array(size * size).fill('');
+  turn = 'X';
+  over = false;
+  showTTT();
+}
+
+// ---------- Rock Paper Scissors ----------
+
+// Returns 1 if a beats b, -1 if b beats a, 0 for a tie.
+function compare(a, b) {
+  if (a === b) return 0;
+  return (a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper') ? 1 : -1;
+}
+
+const nameMe = () => local ? 'Player 1' : myName;
+const nameThem = () => local ? 'Player 2' : (friendName || 'Friend');
+const promptText = () => local ? 'Player 1: pick your move' : 'Pick your move';
+
+function updateRpsButtons() {
+  MOVES.forEach(m => el(m).disabled = over || (!local && (!conn?.open || !!myPick)));
+}
+
+function showScore() {
+  el('score').textContent = nameMe() + ' ' + myScore + ' – ' + theirScore + ' ' + nameThem() + ' (first to 2 wins)';
+}
+
+// Both sides see the same two picks, so both compute the same result.
+function checkRound() {
+  if (!myPick || !theirPick) return;
+  const r = compare(myPick, theirPick);
+  if (r === 1) myScore++;
+  if (r === -1) theirScore++;
+  el('result').textContent = nameMe() + ': ' + RPS_NAMES[myPick] + ' · ' + nameThem() + ': ' + RPS_NAMES[theirPick] + ' → ' +
+    (r === 0 ? 'Tie' : r === 1 ? nameMe() + ' wins the round' : nameThem() + ' wins the round');
+  myPick = null;
+  theirPick = null;
+  showScore();
+  if (myScore === 2 || theirScore === 2) {
+    over = true;
+    say(myScore === 2 ? nameMe() + ' wins the match!' : nameThem() + ' wins the match');
+    el('again').classList.remove('hidden');
+  } else {
+    say(promptText());
+  }
+  updateRpsButtons();
+}
+
+function pickMove(m) {
+  if (activeGame !== 'rps' || over) return;
+  if (local) {
+    if (!localFirst) {
+      localFirst = m;
+      say('Player 2: pick your move');
+      return;
+    }
+    myPick = localFirst;
+    theirPick = m;
+    localFirst = null;
+    checkRound();
+    return;
+  }
+  if (!conn?.open || myPick) return;
+  myPick = m;
+  conn.send({ type: 'pick', m });
+  say('You picked. Waiting for your friend…');
+  checkRound();
+  updateRpsButtons();
+}
+
+function resetRps() {
+  myPick = theirPick = localFirst = null;
+  myScore = theirScore = 0;
+  over = false;
+  el('result').textContent = '';
+  el('again').classList.add('hidden');
+  showScore();
+  say(promptText());
+  updateRpsButtons();
+}
+
+// ---------- Start from a shared link ----------
+
+const joinParam = new URLSearchParams(location.search).get('join');
+if (joinParam) {
+  el('code').value = joinParam;
+  el('homeMsg').textContent = 'Type your name and press Join.';
+}
 </script>
 </body>
 </html>
