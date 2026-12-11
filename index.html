@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>List of Games</title>
+<title>Games</title>
 <style>
 body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
 h1{font-size:26px;margin:8px 0}
@@ -12,6 +12,7 @@ h3{font-size:16px;margin:14px 0 6px}
 input,select,button{font-size:16px;padding:6px 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hidden{display:none !important}
+.box{border:2px solid #333;border-radius:8px;padding:12px;margin:12px 0;background:#fffbe6;max-width:420px}
 .games{display:flex;flex-direction:column;gap:8px;max-width:360px}
 .games button{text-align:left;padding:10px 14px}
 .games small{color:#555;display:block}
@@ -21,67 +22,172 @@ input,select,button{font-size:16px;padding:6px 10px}
 #board{display:grid;gap:4px;margin:12px 0}
 #board button{aspect-ratio:1;height:auto;font-size:min(36px,9vw);padding:0;touch-action:manipulation}
 button:disabled{opacity:.5}
+
+/* Layout clean-up: one neutral palette, consistent spacing and button style */
+body{color:#1f2328;background:#fff;padding:0 16px 40px;margin:0 auto;max-width:520px;line-height:1.4}
+h1{font-size:28px;font-weight:700;margin:24px 0 8px;letter-spacing:-0.01em}
+h2{font-size:18px;font-weight:600;margin:24px 0 10px;color:#1f2328}
+h3{font-size:15px;font-weight:600;margin:18px 0 6px;color:#57606a}
+input{border:1px solid #d0d7de;border-radius:6px;padding:8px 10px;background:#fff}
+input:focus{outline:2px solid #0969da;outline-offset:0;border-color:#0969da}
+button{border:1px solid #d0d7de;border-radius:6px;background:#f6f8fa;color:#1f2328;cursor:pointer;padding:8px 14px}
+button:hover:not(:disabled){background:#eaeef2}
+#status{margin:14px 0;font-weight:600;color:#1f2328}
+#players{margin:8px 0 14px;color:#1f2328}
+#players div{padding:2px 0}
+#game p, #result{color:#57606a}
+.row{gap:10px}
+.games{max-width:none;gap:10px}
+.games button{display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;border:1px solid #d0d7de;border-radius:8px}
+.games button:hover:not(:disabled){border-color:#0969da;background:#f6f8fa}
+.games small{color:#57606a;font-size:14px;margin-top:2px}
+#board{gap:6px;margin:14px 0}
+#board button{border-radius:8px;background:#fff;border:1px solid #d0d7de;font-weight:600}
+#board button:hover:not(:disabled){background:#f6f8fa}
+.box{border:1px solid #d0d7de;border-left:4px solid #0969da;border-radius:8px;padding:14px 16px;margin:14px 0;background:#f6f8fa;max-width:none}
+#rematchAsk button,#ask button{margin-top:4px}
+
+/* Design pass: light page, white cards, one blue accent for main actions */
+:root{--ink:#1f2328;--muted:#57606a;--line:#d8dee4;--accent:#0969da;--accent-ink:#fff;--card:#fff;--page:#f4f6f8}
+body{background:var(--page);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;padding:24px 16px 56px;max-width:560px}
+h1{font-size:26px;font-weight:700;margin:0 0 16px;color:var(--ink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:0 1px 2px rgba(31,35,40,.05)}
+section > h2:first-child{margin-top:0}
+h2{font-size:17px;font-weight:600;margin:20px 0 10px;color:var(--ink)}
+h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
+label{font-size:15px;color:var(--muted)}
+input{font-size:16px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:200px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(9,105,218,.15)}
+button{font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:9px 16px;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:#f0f3f6;border-color:#c3ccd5}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Main actions */
+#joinBtn,#rejoinBtn,#again,#choose,#rematchAsk button:first-child,#ask button:first-child,
+section > .row > button[onclick="login()"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#joinBtn:hover,#rejoinBtn:hover,#again:hover,#choose:hover{background:#0858b8;border-color:#0858b8}
+/* Status line */
+#status{font-size:15px;font-weight:600;color:var(--ink);background:#eef4ff;border-radius:8px;padding:10px 12px;margin:12px 0}
+#status:empty{display:none}
+#result{color:var(--muted);font-size:15px}
+#score{color:var(--muted);font-size:15px}
+/* Players */
+#players{margin:12px 0;padding:0;font-size:16px}
+#players div{padding:6px 0;border-bottom:1px solid #eef1f4}
+#players div:last-child{border-bottom:none}
+/* Game picker cards */
+.games{gap:10px;max-width:none}
+.games button{display:block;width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.games button:hover:not(:disabled){border-color:var(--accent);background:#f6f9ff}
+.games small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:4px}
+/* Board */
+#board{gap:8px;margin:16px 0;max-width:320px}
+#board button{border-radius:10px;border:1px solid var(--line);background:#fff;font-size:min(40px,10vw);font-weight:700;color:var(--ink)}
+#board button:hover:not(:disabled){background:#f6f9ff;border-color:var(--accent)}
+#board button:disabled{opacity:1}
+/* Invite and request boxes */
+.box{background:#fff8e6;border:1px solid #f0d68a;border-left:4px solid #d4a017;border-radius:10px;padding:14px 16px;margin:14px 0}
+/* Placement: room card is a column; Leave sits top-right, actions sit under the player list */
+#room{display:flex;flex-direction:column;gap:12px}
+#room > p{margin:0}
+/* Header: title on the left, Leave and Log out on the right, on the same line */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 16px}
+.topbar h1{margin:0}
+.topbar-actions{display:flex;gap:8px}
+#leaveBtn,#logoutBtn{padding:7px 12px;font-size:14px}
+#room > #status{order:0}
+#room > #playersBox{order:1;margin:0}
+#playersBox summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);padding:4px 0;list-style:revert}
+#playersBox[open] summary{margin-bottom:4px}
+#room > p:has(#roomShare){order:2}
+#room > #picker{order:4}
+#room > #game{order:5}
+#room > #ask,#room > #rematchAsk{order:0}
+#room #rejoinBtn{padding:7px 12px;font-size:14px}
+#room #roomShare{padding:7px 14px;font-size:14px}
+.kick{margin-left:10px;padding:3px 10px;font-size:13px;color:#cf222e;border-color:#f0c4c8;background:#fff}
+.kick:hover:not(:disabled){background:#fff5f5;border-color:#cf222e}
+/* Row spacing and small text */
+.row{gap:10px;margin:6px 0}
+#homeMsg{color:var(--muted);font-size:15px}
+#loginMsg{color:#cf222e;font-size:14px;margin:8px 0 0}
+/* Login card: labels stacked above full-width fields, one full-width button */
+#login{max-width:420px}
+#login h2{margin:0 0 16px}
+#login .row{display:block;margin:0 0 14px}
+#login label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--ink);font-size:14px}
+#login input{width:100%;box-sizing:border-box;min-width:0}
+#login .row:last-of-type{margin-bottom:0}
+#login button{width:100%;padding:11px 16px;font-size:16px}
+#login #loginMsg{text-align:center}
 </style>
 </head>
 <body>
 
-<h1>List of Games</h1>
+<div class="topbar">
+  <h1>Games</h1>
+  <div class="topbar-actions">
+    <button id="leaveBtn" class="hidden" onclick="leaveRoom()">Leave</button>
+    <button id="logoutBtn" class="hidden" onclick="logout()">Log out</button>
+  </div>
+</div>
+
+<!-- Log in -->
+<section id="login" class="hidden">
+  <h2>Log in</h2>
+  <div class="row"><label>Username <input id="user" autocomplete="username"></label></div>
+  <div class="row"><label>Password <input id="pass" type="password" autocomplete="current-password"></label></div>
+  <div class="row"><button onclick="login()">Log in</button></div>
+  <p id="loginMsg"></p>
+</section>
 
 <!-- Start page -->
-<section id="home">
+<section id="home" class="hidden">
   <div class="row">
-    <label>Your name <input id="name" maxlength="20" placeholder="Your name"></label>
+    <label id="nameBox" class="hidden">Your name <input id="name" maxlength="20" placeholder="Your name"></label>
+    <button id="joinBtn" class="hidden" onclick="joinRoom()">Join</button>
   </div>
 
-  <h2>Play with a friend</h2>
-  <div class="row">
-    <button onclick="createRoom()">Create room and invite a friend</button>
+  <div id="hostBlock">
+  <div class="row" style="margin-top:22px">
+    <h2 style="margin:0">Play with a friend</h2>
+    <button id="share" onclick="shareLink()">Share</button>
   </div>
-  <h3>Join a friend</h3>
-  <div class="row">
-    <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
-    <button onclick="joinRoom()">Join</button>
   </div>
+  <div id="joinBlock">
+  <input id="code" type="hidden">
   <p id="homeMsg"></p>
 
+  </div>
+  <div id="localBlock">
   <h2>Play on this device</h2>
   <div class="games">
     <button onclick="startLocal('ttt')">Tic Tac Toe<small>two people take turns on this device</small></button>
     <button onclick="startLocal('rps')">Rock Paper Scissors<small>two people take turns on this device</small></button>
   </div>
 
-  <h2>Board options</h2>
-  <div class="row">
-    <label>Board
-      <select id="size">
-        <option value="3">3 × 3</option>
-        <option value="4">4 × 4</option>
-        <option value="5">5 × 5</option>
-      </select>
-    </label>
-    <label>Win in a row
-      <select id="win">
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-    </label>
   </div>
 </section>
 
 <!-- Room and game page -->
 <section id="room" class="hidden">
-  <p><button onclick="leaveRoom()">Leave</button></p>
+  <p><button id="rejoinBtn" class="hidden" onclick="rejoinKicked()">Join again</button></p>
   <p id="status"></p>
-  <p id="linkRow" class="hidden"><a id="link"></a> <button id="share" onclick="shareLink()">Share</button></p>
   <p id="ask" class="hidden"><span id="askText"></span> <button onclick="accept()">Accept</button> <button onclick="decline()">Decline</button></p>
-  <p id="players"></p>
+  <div id="rematchAsk" class="box hidden">
+    <p id="rematchText" style="margin:0 0 8px"></p>
+    <div class="row"><button onclick="acceptRematch()">Accept rematch</button> <button onclick="declineRematch()">Decline</button></div>
+  </div>
+  <p><button id="roomShare" class="hidden" onclick="shareLink()">Share</button></p>
+  <details id="playersBox" open>
+    <summary id="playersSummary">Players</summary>
+    <div id="players"></div>
+  </details>
 
   <div id="picker" class="hidden">
-    <p>Pick a game to play:</p>
-    <div class="row">
-      <button onclick="startOnline('ttt')">Tic Tac Toe</button>
-      <button onclick="startOnline('rps')">Rock Paper Scissors</button>
+    <h2>Pick a game</h2>
+    <div class="games">
+      <button onclick="startOnline('ttt')">Tic Tac Toe<small>two players, with your friend online</small></button>
+      <button onclick="startOnline('rps')">Rock Paper Scissors<small>two players, with your friend online</small></button>
     </div>
   </div>
 
@@ -95,8 +201,8 @@ button:disabled{opacity:.5}
     </div>
     <p id="result"></p>
     <div class="row">
-      <button id="again" class="hidden" onclick="playAgain()">New round</button>
-      <button id="endBtn" onclick="endGame()">Back to room</button>
+      <button id="again" class="hidden" onclick="playAgain()">Rematch</button>
+      <button id="choose" class="hidden" onclick="chooseGame()">Choose another game</button>
     </div>
   </div>
 </section>
@@ -125,37 +231,25 @@ function showSection(id) {
   ['home', 'room'].forEach(s => el(s).classList.toggle('hidden', s !== id));
 }
 
-// Win length can't be longer than the board.
-function fixWin() {
-  const s = +el('size').value;
-  [...el('win').options].forEach(o => o.disabled = +o.value > s);
-  if (+el('win').value > s) el('win').value = String(s);
-}
-el('size').onchange = fixWin;
-fixWin();
 
 // ---------- Room: invite, join, accept ----------
 
-function createRoom() {
-  myName = el('name').value.trim() || 'Host';
+// The room code and link show straight away; a friend can join with them at any time.
+function startRoom() {
   isHost = true; local = false; friendName = ''; declined = false; activeGame = null;
+  myName = 'Host';
   code = String(Math.floor(1000 + Math.random() * 9000));
   const url = new URL('index.html?join=' + code, location.href).href;
-  el('link').href = url;
-  el('link').textContent = url;
   el('share').dataset.url = url;
-  showSection('room');
-  el('game').classList.add('hidden');
-  renderRoom();
-  say('Waiting for a friend to join…');
   peer = new Peer(ROOM + code);
   peer.on('connection', onIncoming);
-  peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Leave and try again.' : 'Error: ' + e.type));
+  peer.on('error', e => el('homeMsg').textContent = e.type === 'unavailable-id' ? 'That code is taken. Reload the page.' : 'Error: ' + e.type);
 }
 
 function joinRoom() {
   const typed = el('code').value.trim();
   if (!typed) return el('homeMsg').textContent = 'Type the code first';
+  if (peer) peer.destroy();
   myName = el('name').value.trim() || 'Friend';
   isHost = false; local = false; friendName = ''; declined = false; activeGame = null;
   code = typed;
@@ -173,13 +267,23 @@ function joinRoom() {
     conn.on('data', onData);
     conn.on('close', onFriendLeft);
     conn.on('error', e => say('Connection failed: ' + e.type));
+    // If the host never answers, say so instead of staying on "Connecting…".
+    const attempt = conn;
+    setTimeout(() => { if (conn === attempt && !attempt.open) say('Could not reach the host. Press Join again.'); }, 10000);
   });
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No room with that code' : 'Error: ' + e.type));
 }
 
 // Host: someone tried to join. Keep them pending until the host accepts.
 function onIncoming(c) {
-  if (conn?.open || pending) return c.close();
+  // A friend is already in the room: turn this one away.
+  if (conn?.open) return c.close();
+  // A request is still waiting (for example, from a friend who reloaded): replace it with this one.
+  if (pending) {
+    const old = pending;
+    pending = null;
+    old.close();
+  }
   pending = c;
   c.on('data', onData);
   c.on('close', () => {
@@ -197,6 +301,9 @@ function askToJoin(name) {
   pendingName = name || 'Friend';
   el('askText').textContent = pendingName + ' wants to join.';
   el('ask').classList.remove('hidden');
+  showSection('room');
+  el('game').classList.add('hidden');
+  renderRoom();
   say('A friend wants to join.');
 }
 
@@ -206,10 +313,10 @@ function accept() {
   pending = null;
   el('ask').classList.add('hidden');
   conn = c;
+  myName = el('name').value.trim() || 'Host';
   friendName = pendingName;
   c.send({ type: 'accepted', hostName: myName });
   renderRoom();
-  say('Pick a game to play.');
 }
 
 function decline() {
@@ -222,35 +329,111 @@ function decline() {
   say('Waiting for a friend to join…');
 }
 
-function onFriendLeft() {
+// The host removed the friend from the room.
+function kickFriend() {
+  const c = conn;
+  if (!c) return;
+  hostKicked = true;
+  c.send({ type: 'kicked' });
+  setTimeout(() => c.close(), 300);
+  // Update the host's screen now, so the friend is removed even if the close event is late.
   conn = null;
   friendName = '';
   activeGame = null;
   over = false;
   el('game').classList.add('hidden');
+  el('ask').classList.add('hidden');
+  renderRoom();
+  say('Waiting for a friend to join…');
+}
+
+let kicked = false;     // this player was removed by the host
+let hostKicked = false; // this host removed the friend
+
+function onFriendLeft() {
+  el('rematchAsk').classList.add('hidden');
+  conn = null;
+  friendName = '';
+  activeGame = null;
+  over = false;
+  el('game').classList.add('hidden');
+  if (kicked) {
+    // Removed by the host: show only the message and Join again.
+    el('leaveBtn').classList.add('hidden');
+    el('playersBox').classList.add('hidden');
+    el('rejoinBtn').classList.remove('hidden');
+    return say('The host removed you from the room.');
+  }
   renderRoom();
   if (declined) return say('The host did not let you in.');
+  if (hostKicked) {
+    hostKicked = false;
+    return renderRoom();
+  }
   say(isHost ? 'Friend left. Waiting for a friend to join…' : 'Host left.');
 }
 
+function rejoinKicked() {
+  kicked = false;
+  el('rejoinBtn').classList.add('hidden');
+  el('code').value = code;
+  joinRoom();
+}
+
 function renderRoom() {
+  el('playersBox').classList.toggle('hidden', !isHost);
+  el('roomShare').classList.toggle('hidden', !(isHost && !local));
   if (local) {
     el('players').textContent = '';
-    el('linkRow').classList.add('hidden');
+    el('playersSummary').textContent = 'Players';
     el('picker').classList.add('hidden');
     return;
   }
-  el('players').textContent = isHost
-    ? myName + ' (host) · ' + (friendName || 'waiting for a friend')
-    : (friendName || 'Host') + ' (host) · ' + myName;
-  el('linkRow').classList.toggle('hidden', !(isHost && !friendName));
-  el('picker').classList.toggle('hidden', !(isHost && friendName && !activeGame));
+  const pl = el('players');
+  pl.innerHTML = '';
+  el('playersSummary').textContent = isHost ? (friendName ? '2 players' : '1 player') + ' in the room' : '';
+  el('playersSummary').classList.toggle('hidden', !isHost);
+  el('playersBox').style.order = isHost ? '' : '-1';
+  const lines = isHost
+    ? [myName + ' (host)'].concat(friendName ? [friendName] : [])
+    : [];
+  lines.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex;align-items:center;justify-content:space-between';
+    const name = document.createElement('span');
+    name.textContent = (isHost ? '• ' : '') + t;
+    d.appendChild(name);
+    if (!isHost) {
+      // Friend: the name shows large in a box above the wait message.
+      d.style.cssText = 'font-size:18px;font-weight:700;border:1px solid #d8dee4;border-left:4px solid #0969da;border-radius:10px;padding:12px 16px;margin-bottom:12px';
+    }
+    // The host can kick the friend (line 2). The host's own row has no button.
+    if (isHost && !local && i === 1) {
+      const k = document.createElement('button');
+      k.className = 'kick';
+      k.style.marginLeft = 'auto';
+      k.textContent = 'Kick';
+      k.onclick = kickFriend;
+      d.appendChild(k);
+    }
+    pl.appendChild(d);
+  });
+  el('picker').classList.toggle('hidden', !(isHost && !activeGame));
+}
+
+// Briefly change the Share button to "Copied!" so the player knows the link is copied.
+function flashCopied() {
+  ['roomShare', 'share'].forEach(id => {
+    const b = el(id);
+    b.textContent = 'Copied!';
+    setTimeout(() => { b.textContent = 'Share'; }, 2000);
+  });
 }
 
 function shareLink() {
   const url = el('share').dataset.url;
-  if (navigator.share) return navigator.share({ url, title: 'List of Games' }).catch(() => {});
-  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => say('Link copied. Send it to your friend.'), () => prompt('Copy this link:', url));
+  if (navigator.share) return navigator.share({ url, title: 'Games' }).catch(() => {});
+  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(flashCopied, () => prompt('Copy this link:', url));
   prompt('Copy this link:', url);
 }
 
@@ -258,36 +441,41 @@ function shareLink() {
 
 // Host picks a game; the guest is told which game and their symbol.
 function startOnline(key) {
-  if (!conn?.open || !friendName) return;
+  // No friend in the room: play the game on this device instead.
+  if (!conn?.open || !friendName) return startLocal(key, true);
   const msg = { type: 'game', game: key };
   if (key === 'ttt') {
-    msg.size = +el('size').value;
-    msg.win = +el('win').value;
+    msg.size = 3;
+    msg.win = 3;
     msg.you = Math.random() < 0.5 ? 'X' : 'O';
   }
   conn.send(msg);
   beginGame(key, { size: msg.size, win: msg.win, mine: msg.you === 'X' ? 'O' : 'X' });
 }
 
-function startLocal(key) {
+// fromRoom: the host is alone in the room, so the host has no Leave button.
+let soloRoom = false;
+
+function startLocal(key, fromRoom) {
   local = true; isHost = false; activeGame = null;
+  soloRoom = !!fromRoom;
   showSection('room');
   renderRoom();
-  beginGame(key, { size: +el('size').value, win: +el('win').value });
+  beginGame(key, { size: 3, win: 3 });
 }
 
 function beginGame(key, opts) {
   activeGame = key;
   over = false;
   el('picker').classList.add('hidden');
-  el('linkRow').classList.add('hidden');
+  el('playersBox').classList.add('hidden');
   el('ask').classList.add('hidden');
   el('game').classList.remove('hidden');
+  if (!isHost && !soloRoom) el('leaveBtn').classList.remove('hidden');
   el('board').classList.toggle('hidden', key !== 'ttt');
   el('rpsRow').classList.toggle('hidden', key !== 'rps');
   el('score').classList.toggle('hidden', key !== 'rps');
   el('result').textContent = '';
-  el('endBtn').textContent = local ? 'Leave' : 'Back to room';
   if (key === 'ttt') {
     me = opts.mine || null;
     buildBoard(opts.size, opts.win);
@@ -297,8 +485,18 @@ function beginGame(key, opts) {
   }
 }
 
-function endGame() {
-  if (local) return location.reload();
+// The host can choose another game: in a room, or alone in the room.
+function canChoose() {
+  return (isHost && !local) || soloRoom;
+}
+
+function chooseGame() {
+  if (soloRoom) {
+    // Back from a solo game to the room's game picker.
+    local = false; isHost = true; soloRoom = false; activeGame = null; over = false;
+    el('game').classList.add('hidden');
+    return renderRoom();
+  }
   if (conn?.open) conn.send({ type: 'end' });
   endGameView();
 }
@@ -308,23 +506,53 @@ function endGameView() {
   over = false;
   el('game').classList.add('hidden');
   renderRoom();
-  say(isHost
-    ? (friendName ? 'Pick a game to play.' : 'Waiting for a friend to join…')
-    : 'Waiting for the host to pick a game…');
+  if (!isHost) say('Waiting for the host to pick a game…');
+}
+
+// The host logs out: back to the login screen.
+function logout() {
+  sessionStorage.removeItem('loggedInAs');
+  location.href = 'index.html';
 }
 
 function leaveRoom() {
   location.reload();
 }
 
+// Set when this player has asked for a rematch and is waiting for the other.
+let wantRematch = false;
+
 function playAgain() {
+  // Online: either player asks. If both ask, the game restarts.
+  if (local) return startRematch(false);
+  if (wantRematch) return;
+  if (!el('rematchAsk').classList.contains('hidden')) return acceptRematch(); // they already asked
+  wantRematch = true;
+  if (conn?.open) conn.send({ type: 'rematch-request' });
+  el('again').classList.add('hidden');
+  say('Asked your friend for a rematch…');
+}
+
+// notify: tell the other player too (false when both already agreed).
+function startRematch(notify) {
   if (activeGame === 'ttt') {
     resetTTT();
-    if (!local && conn?.open) conn.send({ type: 'reset' });
+    if (notify && conn?.open) conn.send({ type: 'reset' });
   } else {
     resetRps();
-    if (!local && conn?.open) conn.send({ type: 'rematch' });
+    if (notify && conn?.open) conn.send({ type: 'rematch' });
   }
+}
+
+function acceptRematch() {
+  el('rematchAsk').classList.add('hidden');
+  startRematch(true);
+}
+
+function declineRematch() {
+  el('rematchAsk').classList.add('hidden');
+  if (conn?.open) conn.send({ type: 'rematch-declined' });
+  say('You said no to a rematch.');
 }
 
 // ---------- Messages ----------
@@ -333,6 +561,7 @@ function onData(d) {
   if (d.type === 'join') return askToJoin(d.name);
   if (d.type === 'accepted') {
     friendName = d.hostName;
+    el('leaveBtn').classList.remove('hidden');
     renderRoom();
     return say('Waiting for the host to pick a game…');
   }
@@ -344,6 +573,21 @@ function onData(d) {
     return beginGame(d.game, { size: d.size, win: d.win, mine: d.you });
   }
   if (d.type === 'end') return endGameView();
+  if (d.type === 'kicked') {
+    kicked = true;
+    return;
+  }
+  if (d.type === 'rematch-request') {
+    if (wantRematch) return startRematch(false); // both asked: restart
+    el('rematchText').textContent = (friendName || 'Your friend') + ' wants a rematch.';
+    el('rematchAsk').classList.remove('hidden');
+    return;
+  }
+  if (d.type === 'rematch-declined') {
+    wantRematch = false;
+    el('again').classList.remove('hidden');
+    return say('The host said no to a rematch.');
+  }
 
   if (activeGame === 'ttt') {
     if (d.type === 'move') {
@@ -418,6 +662,7 @@ function showTTT() {
   const full = board.every(Boolean);
   over = !!w || full;
   el('again').classList.toggle('hidden', !over);
+  el('choose').classList.toggle('hidden', !(over && canChoose()));
   if (w) say(local ? w.mark + ' wins!' : (w.mark === me ? 'You win!' : w.mark + ' wins!'));
   else if (full) say('Draw');
   else say(local ? turn + ' to play' : 'You are ' + me + '. Turn: ' + turn);
@@ -440,6 +685,7 @@ function tap(i) {
 }
 
 function resetTTT() {
+  wantRematch = false;
   board = Array(size * size).fill('');
   turn = 'X';
   over = false;
@@ -481,6 +727,7 @@ function checkRound() {
     over = true;
     say(myScore === 2 ? nameMe() + ' wins the match!' : nameThem() + ' wins the match');
     el('again').classList.remove('hidden');
+    el('choose').classList.toggle('hidden', !canChoose());
   } else {
     say(promptText());
   }
@@ -510,11 +757,13 @@ function pickMove(m) {
 }
 
 function resetRps() {
+  wantRematch = false;
   myPick = theirPick = localFirst = null;
   myScore = theirScore = 0;
   over = false;
   el('result').textContent = '';
   el('again').classList.add('hidden');
+  el('choose').classList.add('hidden');
   showScore();
   say(promptText());
   updateRpsButtons();
@@ -522,11 +771,51 @@ function resetRps() {
 
 // ---------- Start from a shared link ----------
 
-const joinParam = new URLSearchParams(location.search).get('join');
-if (joinParam) {
-  el('code').value = joinParam;
-  el('homeMsg').textContent = 'Type your name and press Join.';
+// ---------- Log in ----------
+
+const ACCOUNT = { user: 'Kerry', pass: '1234' };
+
+function login() {
+  const u = el('user').value.trim();
+  const p = el('pass').value;
+  if (u !== ACCOUNT.user || p !== ACCOUNT.pass) {
+    el('loginMsg').textContent = 'Wrong username or password.';
+    return;
+  }
+  sessionStorage.setItem('loggedInAs', u);
+  startApp(u);
 }
+
+const joinParam = new URLSearchParams(location.search).get('join');
+
+// The host's name is the logged-in username. A friend types their own name and needs no login.
+function startApp(name) {
+  el('login').classList.add('hidden');
+  showSection('home');
+  if (joinParam) {
+    // Friend's link: name box, Join button and the wait message only.
+    el('nameBox').classList.remove('hidden');
+    el('code').value = joinParam;
+    el('hostBlock').classList.add('hidden');
+    el('localBlock').classList.add('hidden');
+    el('joinBtn').classList.remove('hidden');
+    el('homeMsg').textContent = 'Type your name and press Join. You will wait for the host to let you in.';
+  } else {
+    // Host's page: name comes from the login.
+    el('name').value = name;
+    el('nameBox').classList.add('hidden');
+    startRoom();
+    el('logoutBtn').classList.remove('hidden');
+    myName = name;
+    showSection('room');
+    renderRoom();
+  }
+}
+
+const savedUser = sessionStorage.getItem('loggedInAs');
+if (joinParam) startApp('');
+else if (savedUser === ACCOUNT.user) startApp(savedUser);
+else el('login').classList.remove('hidden');
 </script>
 </body>
 </html>
