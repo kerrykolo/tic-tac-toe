@@ -95,6 +95,9 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 .topbar-actions{display:flex;gap:8px}
 #leaveBtn,#logoutBtn{padding:7px 12px;font-size:14px}
 #room > #status{order:0}
+#room > #nameEdit{order:1;display:flex;gap:8px;align-items:center}
+#nameEdit input{flex:1;min-width:0}
+#room > #nameEdit.hidden{display:none}
 #room > #playersBox{order:1;margin:0}
 #playersBox summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);padding:4px 0;list-style:revert}
 #playersBox[open] summary{margin-bottom:4px}
@@ -172,6 +175,7 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 <section id="room" class="hidden">
   <p><button id="rejoinBtn" class="hidden" onclick="rejoinKicked()">Join again</button></p>
   <p id="status"></p>
+  <div id="nameEdit" class="hidden"><input id="newName" placeholder="Your name" maxlength="20"> <button onclick="changeName()">Change name</button></div>
   <p id="ask" class="hidden"><span id="askText"></span> <button onclick="accept()">Accept</button> <button onclick="decline()">Decline</button></p>
   <div id="rematchAsk" class="box hidden">
     <p id="rematchText" style="margin:0 0 8px"></p>
@@ -250,7 +254,9 @@ function joinRoom() {
   const typed = el('code').value.trim();
   if (!typed) return el('homeMsg').textContent = 'Type the code first';
   if (peer) peer.destroy();
-  myName = el('name').value.trim() || 'Friend';
+  // Use the name the friend last set (rejoin keeps it), else the name typed on the join screen.
+  myName = el('newName').value.trim() || el('name').value.trim() || 'Friend';
+  el('newName').value = myName;
   isHost = false; local = false; friendName = ''; declined = false; activeGame = null;
   code = typed;
   showSection('room');
@@ -382,6 +388,7 @@ function rejoinKicked() {
 
 function renderRoom() {
   el('playersBox').classList.toggle('hidden', !isHost);
+  el('nameEdit').classList.toggle('hidden', isHost || local);
   el('roomShare').classList.toggle('hidden', !(isHost && !local));
   if (local) {
     el('players').textContent = '';
@@ -557,7 +564,21 @@ function declineRematch() {
 
 // ---------- Messages ----------
 
+// The friend changed their name. Update the list, or the pending request if not accepted yet.
+function changeName() {
+  const name = el('newName').value.trim();
+  if (!name) return;
+  myName = name;
+  if (conn?.open) conn.send({ type: 'rename', name });
+  el('newName').value = name;
+}
+
 function onData(d) {
+  if (d.type === 'rename') {
+    if (conn?.open) { friendName = d.name; renderRoom(); }
+    else { pendingName = d.name; el('askText').textContent = d.name + ' wants to join.'; }
+    return;
+  }
   if (d.type === 'join') return askToJoin(d.name);
   if (d.type === 'accepted') {
     friendName = d.hostName;
