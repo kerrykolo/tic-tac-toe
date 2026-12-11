@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors</title>
+<style>
+body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
+button{font-size:16px;padding:8px 14px;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hidden{display:none !important}
+#status{margin:10px 0;font-weight:bold}
+#score{margin:6px 0}
+#result{min-height:1.5em;margin:6px 0}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+
+<p id="status">Connecting…</p>
+<p id="score"></p>
+<div class="row">
+  <button id="rock" onclick="pickMove('rock')">Rock</button>
+  <button id="paper" onclick="pickMove('paper')">Paper</button>
+  <button id="scissors" onclick="pickMove('scissors')">Scissors</button>
+</div>
+<p id="result"></p>
+<div class="row">
+  <button id="again" class="hidden" onclick="newMatch()">New match</button>
+  <button onclick="leave()">Leave</button>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const say = t => el('status').textContent = t;
+const PREFIX = 'rps-lobby-';
+const MOVES = ['rock', 'paper', 'scissors'];
+const NAMES = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
+
+let peer, conn, local = false, connected = false;
+let myPick = null, theirPick = null, localFirst = null;
+let myScore = 0, theirScore = 0, over = false;
+
+// Local: the two players are "Player 1" and "Player 2". Online: "You" and "Friend".
+const nameMe = () => local ? 'Player 1' : 'You';
+const nameThem = () => local ? 'Player 2' : 'Friend';
+const promptText = () => local ? 'Player 1: pick your move' : 'Pick your move';
+
+// Returns 1 if a beats b, -1 if b beats a, 0 for a tie.
+function compare(a, b) {
+  if (a === b) return 0;
+  return (a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper') ? 1 : -1;
+}
+
+function updateButtons() {
+  MOVES.forEach(m => el(m).disabled = over || (!local && (!connected || !!myPick)));
+}
+
+function showScore() {
+  el('score').textContent = nameMe() + ' ' + myScore + ' – ' + theirScore + ' ' + nameThem() + ' (first to 2 wins)';
+}
+
+// Both sides see the same two picks, so both compute the same result.
+function checkRound() {
+  if (!myPick || !theirPick) return;
+  const r = compare(myPick, theirPick);
+  if (r === 1) myScore++;
+  if (r === -1) theirScore++;
+  el('result').textContent = nameMe() + ': ' + NAMES[myPick] + ' · ' + nameThem() + ': ' + NAMES[theirPick] + ' → ' +
+    (r === 0 ? 'Tie' : r === 1 ? nameMe() + ' wins the round' : nameThem() + ' wins the round');
+  myPick = null;
+  theirPick = null;
+  showScore();
+  if (myScore === 2 || theirScore === 2) {
+    over = true;
+    say(myScore === 2 ? nameMe() + ' wins the match!' : nameThem() + ' wins the match');
+    el('again').classList.remove('hidden');
+  } else {
+    say(promptText());
+  }
+  updateButtons();
+}
+
+function pickMove(m) {
+  if (over) return;
+  if (local) {
+    if (!localFirst) {
+      localFirst = m;
+      say('Player 2: pick your move');
+      return;
+    }
+    myPick = localFirst;
+    theirPick = m;
+    localFirst = null;
+    checkRound();
+    return;
+  }
+  if (!conn?.open) return say('Not connected yet');
+  if (myPick) return;
+  myPick = m;
+  conn.send({ type: 'pick', m });
+  say('You picked. Waiting for your friend…');
+  checkRound();
+  updateButtons();
+}
+
+function resetMatch() {
+  myPick = theirPick = localFirst = null;
+  myScore = theirScore = 0;
+  over = false;
+  el('result').textContent = '';
+  el('again').classList.add('hidden');
+  showScore();
+  say(promptText());
+  updateButtons();
+}
+
+function newMatch() {
+  resetMatch();
+  if (!local && conn?.open) conn.send({ type: 'rematch' });
+}
+
+function onData(d) {
+  if (d.type === 'pick') {
+    theirPick = d.m;
+    if (myPick) checkRound();
+    else say('Friend picked. Your turn to pick.');
+  } else if (d.type === 'rematch') {
+    resetMatch();
+  }
+}
+
+function setup(c) {
+  conn = c;
+  c.on('open', () => {
+    connected = true;
+    resetMatch();
+  });
+  c.on('data', onData);
+  c.on('close', () => { connected = false; updateButtons(); say('Friend left'); });
+  c.on('error', e => say('Connection failed: ' + e.type));
+}
+
+// Online: the code comes from the index page.
+function host(code) {
+  showScore();
+  updateButtons();
+  say('Waiting for your friend to join…');
+  peer = new Peer(PREFIX + code);
+  peer.on('connection', c => conn?.open ? c.close() : setup(c));
+  peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Go back and create a new game.' : 'Error: ' + e.type));
+}
+
+function join(code) {
+  say('Connecting…');
+  showScore();
+  peer = new Peer();
+  peer.on('open', () => setup(peer.connect(PREFIX + code)));
+  peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No game with that code' : 'Error: ' + e.type));
+}
+
+function leave() {
+  location.href = 'index.html';
+}
+
+// Start from the index page: ?local=1, ?host=CODE or ?join=CODE.
+const params = new URLSearchParams(location.search);
+if (params.get('local')) {
+  local = true;
+  resetMatch();
+} else if (params.get('host')) {
+  host(params.get('host'));
+} else if (params.get('join')) {
+  join(params.get('join').trim());
+} else {
+  location.replace('index.html');
+}
+</script>
+</body>
+</html>

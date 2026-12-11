@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tic Tac Toe Game</title>
+<title>Tic Tac Toe</title>
 <style>
 body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
 button{font-size:16px;padding:6px 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hidden{display:none !important}
-#status{margin:10px 0}
+#status{margin:10px 0;font-weight:bold}
 #board{display:grid;gap:4px;margin:12px 0}
 #board button{aspect-ratio:1;height:auto;font-size:min(36px,9vw);padding:0;touch-action:manipulation}
 </style>
@@ -17,7 +17,6 @@ button{font-size:16px;padding:6px 10px}
 <body>
 
 <p id="status">Connecting…</p>
-<p id="linkRow" class="hidden"><a id="link"></a> <button id="copy" onclick="copyLink()">Copy</button></p>
 <div class="row">
   <button id="again" class="hidden" onclick="newRound()">New round</button>
   <button onclick="leave()">Leave</button>
@@ -30,7 +29,7 @@ const el = id => document.getElementById(id);
 const say = t => el('status').textContent = t;
 const PREFIX = 'ttt-lobby-';
 
-let peer, conn, me, turn = 'X', size = 3, win = 3, board = [], cellEls = [], LINES = [], over = false;
+let peer, conn, me, local = false, turn = 'X', size = 3, win = 3, board = [], cellEls = [], LINES = [], over = false;
 
 // All winning lines of length k on an n x n board (as cell indexes).
 function lines(n, k) {
@@ -82,13 +81,13 @@ function render(highlight = []) {
 function show() {
   const w = winnerLine();
   render(w ? w.line : []);
-  if (!me) return say('Connecting…');
+  if (!local && !me) return say('Connecting…');
   const full = board.every(Boolean);
   over = !!w || full;
   el('again').classList.toggle('hidden', !over);
-  if (w) say(w.mark === me ? 'You win!' : w.mark + ' wins!');
+  if (w) say(local ? w.mark + ' wins!' : (w.mark === me ? 'You win!' : w.mark + ' wins!'));
   else if (full) say('Draw');
-  else say('You are ' + me + '. Turn: ' + turn);
+  else say(local ? turn + ' to play' : 'You are ' + me + '. Turn: ' + turn);
 }
 
 function place(i, mark) {
@@ -98,9 +97,10 @@ function place(i, mark) {
 }
 
 function tap(i) {
+  if (over || board[i]) return;
+  if (local) return place(i, turn);
   if (!conn?.open) return say('Not connected yet');
   if (!me) return say('Connecting…');
-  if (over || board[i]) return;
   if (turn !== me) return say('Wait for ' + turn + ' (you are ' + me + ')');
   place(i, me);
   conn.send({ type: 'move', i });
@@ -115,7 +115,7 @@ function resetBoard() {
 
 function newRound() {
   resetBoard();
-  if (conn?.open) conn.send({ type: 'reset' });
+  if (!local && conn?.open) conn.send({ type: 'reset' });
 }
 
 function onData(d) {
@@ -146,21 +146,15 @@ function setup(c, asHost) {
   c.on('error', e => say('Connection failed: ' + e.type));
 }
 
-function host(n, k) {
-  const code = String(Math.floor(1000 + Math.random() * 9000));
+// Online: the code comes from the index page.
+function host(code, n, k) {
   me = Math.random() < 0.5 ? 'X' : 'O';
   buildBoard(n, k);
   show();
+  say('Waiting for your friend to join…');
   peer = new Peer(PREFIX + code);
-  peer.on('open', () => {
-    const url = location.href.split('?')[0].replace(/[^/]*$/, '') + 'game.html?join=' + code;
-    el('link').href = url;
-    el('link').textContent = url;
-    el('linkRow').classList.remove('hidden');
-    if (!conn?.open) say('Share this link with your friend (or code: ' + code + ')');
-  });
   peer.on('connection', c => conn?.open ? c.close() : setup(c, true));
-  peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Go back to the lobby and host again.' : 'Error: ' + e.type));
+  peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Go back and create a new game.' : 'Error: ' + e.type));
 }
 
 function join(code) {
@@ -171,24 +165,22 @@ function join(code) {
 }
 
 function leave() {
-  location.href = 'lobby.html';
+  location.href = 'index.html';
 }
 
-function copyLink() {
-  const text = el('link').href;
-  const done = () => { el('copy').textContent = 'Copied!'; setTimeout(() => el('copy').textContent = 'Copy', 2000); };
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt('Copy this link:', text));
-  else prompt('Copy this link:', text);
-}
-
-// Start from the link: ?join=CODE joins; ?host=1&size=N&win=K hosts.
+// Start from the index page: ?local=1, ?host=CODE or ?join=CODE.
 const params = new URLSearchParams(location.search);
-if (params.get('join')) {
-  join(params.get('join').trim());
+const n = +params.get('size') || 3, k = +params.get('win') || 3;
+if (params.get('local')) {
+  local = true;
+  buildBoard(n, k);
+  show();
 } else if (params.get('host')) {
-  host(+params.get('size') || 3, +params.get('win') || 3);
+  host(params.get('host'), n, k);
+} else if (params.get('join')) {
+  join(params.get('join').trim());
 } else {
-  location.replace('lobby.html');
+  location.replace('index.html');
 }
 </script>
 </body>

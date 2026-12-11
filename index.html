@@ -1,80 +1,160 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Lobby</title>
 <style>
-body{font-size:18px;margin:12px}
-input,button{font-size:16px}
-#board{display:grid;grid-template-columns:repeat(3,min(80px,28vw));gap:4px;max-width:100%}
-#board button{aspect-ratio:1;height:auto;font-size:min(40px,9vw);touch-action:manipulation}
+body{font-family:system-ui,sans-serif;font-size:18px;margin:12px;max-width:560px}
+h1{font-size:26px;margin:8px 0}
+h2{font-size:20px;margin:16px 0 6px}
+h3{font-size:16px;margin:16px 0 6px}
+input,select,button{font-size:16px;padding:6px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hidden{display:none !important}
+.games{display:flex;flex-direction:column;gap:8px;max-width:360px}
+.games button{text-align:left;padding:10px 14px}
+.games small{color:#555;display:block}
 </style>
-<button onclick="host()">Host</button>
-<input id="code" placeholder="Code">
-<button onclick="join()">Join</button>
-<p id="status"></p>
-<p><a id="link"></a> <button id="copy" onclick="copyLink()" style="display:none">Copy</button></p>
-<div id="board"></div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<h1>Game Lobby</h1>
+
+<section id="list">
+  <h2>Games</h2>
+  <div class="games">
+    <button onclick="chooseGame('ttt')">Tic Tac Toe<small>2 players · board size and win length</small></button>
+    <button onclick="chooseGame('rps')">Rock Paper Scissors<small>2 players · first to 2 wins</small></button>
+  </div>
+</section>
+
+<section id="panel" class="hidden">
+  <p><button onclick="backToList()">← All games</button></p>
+  <h2 id="gameName"></h2>
+
+  <div id="opts" class="row">
+    <label>Board
+      <select id="size">
+        <option value="3">3 × 3</option>
+        <option value="4">4 × 4</option>
+        <option value="5">5 × 5</option>
+      </select>
+    </label>
+    <label>Win in a row
+      <select id="win">
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <button onclick="showMode('online')">Play online</button>
+    <button onclick="showMode('local')">Play local</button>
+  </div>
+
+  <div id="online" class="hidden">
+    <h3>Create a game</h3>
+    <button onclick="createGame()">Create game</button>
+    <p id="linkRow" class="hidden"><a id="link"></a> <button id="copy" onclick="copyLink()">Copy</button></p>
+    <p id="createNote"></p>
+    <p><button id="openBtn" class="hidden" onclick="openGame()">Open my game</button></p>
+
+    <h3>Join with a code</h3>
+    <div class="row">
+      <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
+      <button onclick="joinGame()">Join</button>
+    </div>
+    <p id="joinMsg"></p>
+  </div>
+
+  <div id="local" class="hidden">
+    <h3>Play local</h3>
+    <p>Two people take turns on this device.</p>
+    <button onclick="startLocal()">Start</button>
+  </div>
+</section>
+
 <script>
-let peer, conn, me, turn = 'X';
-const el = id => document.getElementById(id);
-const say = t => el('status').textContent = t;
-const cells = [...Array(9)].map((_, i) => {
-  const b = el('board').appendChild(document.createElement('button'));
-  b.onclick = () => {
-    if (!conn?.open) return say('Not connected yet (conn open: ' + !!conn?.open + ')');
-    if (winner() || b.textContent) return;
-    if (turn !== me) return say('Wait for ' + turn + ' (you are ' + me + ')');
-    play(i); conn.send(i);
-  };
-  return b;
-});
-function winner() {
-  for (const l of ['012','345','678','036','147','258','048','246']) {
-    const [a,b,c] = [...l].map(i => cells[i].textContent);
-    if (a && a === b && b === c) return a;
-  }
+const GAMES = {
+  ttt: { name: 'Tic Tac Toe', page: 'tic-tac-toe.html', options: true },
+  rps: { name: 'Rock Paper Scissors', page: 'rock-paper-scissors.html', options: false }
+};
+let current = null;
+let pendingCode = null;
+
+function el(id) { return document.getElementById(id); }
+
+function chooseGame(key) {
+  current = GAMES[key];
+  el('gameName').textContent = current.name;
+  el('opts').classList.toggle('hidden', !current.options);
+  el('list').classList.add('hidden');
+  el('panel').classList.remove('hidden');
+  el('online').classList.add('hidden');
+  el('local').classList.add('hidden');
 }
-function play(i) {
-  cells[i].textContent = turn;
-  turn = turn === 'X' ? 'O' : 'X';
-  show();
+
+function backToList() {
+  el('panel').classList.add('hidden');
+  el('list').classList.remove('hidden');
 }
-function show() {
-  say(winner() ? winner() + ' wins!'
-    : cells.every(c => c.textContent) ? 'Draw'
-    : 'You are ' + me + '. Turn: ' + turn);
+
+function showMode(which) {
+  el('online').classList.toggle('hidden', which !== 'online');
+  el('local').classList.toggle('hidden', which !== 'local');
 }
-function setup(c, host) {
-  conn = c;
-  c.on('open', () => { if (host) { c.send({ you: me === 'X' ? 'O' : 'X' }); show(); } });
-  c.on('data', d => { if (typeof d === 'object') { me = d.you; show(); } else play(d); });
-  c.on('close', () => say('Friend left'));
-  c.on('error', e => say('Connection failed: ' + e.type));
+
+// Win length can't be longer than the board.
+function fixWin() {
+  const s = +el('size').value;
+  [...el('win').options].forEach(o => o.disabled = +o.value > s);
+  if (+el('win').value > s) el('win').value = String(s);
 }
-function host() {
-  const code = Math.floor(1000 + Math.random() * 9000);
-  me = Math.random() < 0.5 ? 'X' : 'O';
-  peer = new Peer('ttt-demo-' + code);
-  peer.on('open', () => {
-    say('Share this link with your friend (or code: ' + code + ')');
-    const url = location.origin + location.pathname + '?join=' + code;
-    el('link').href = url;
-    el('link').textContent = url;
-    el('copy').style.display = '';
-  });
-  peer.on('connection', c => conn ? c.close() : setup(c, true));
-  peer.on('error', e => say(e.type));
+el('size').onchange = fixWin;
+fixWin();
+
+function optionParams() {
+  return current.options ? '&size=' + el('size').value + '&win=' + el('win').value : '';
 }
-function join() {
-  peer = new Peer();
-  peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim()), false));
-  peer.on('error', e => say(e.type));
+
+// The link appears straight away; the game opens when you press "Open my game".
+function createGame() {
+  pendingCode = String(Math.floor(1000 + Math.random() * 9000));
+  const url = new URL(current.page + '?join=' + pendingCode, location.href).href;
+  el('link').href = url;
+  el('link').textContent = url;
+  el('linkRow').classList.remove('hidden');
+  el('openBtn').classList.remove('hidden');
+  el('createNote').textContent = 'Send this link to your friend. Then press Open my game and wait for them.';
 }
+
+function openGame() {
+  location.href = current.page + '?host=' + pendingCode + optionParams();
+}
+
+function joinGame() {
+  const code = el('code').value.trim();
+  if (!code) return el('joinMsg').textContent = 'Type the code first';
+  location.href = current.page + '?join=' + encodeURIComponent(code);
+}
+
+function startLocal() {
+  location.href = current.page + '?local=1' + optionParams();
+}
+
 function copyLink() {
   const text = el('link').href;
   const done = () => { el('copy').textContent = 'Copied!'; setTimeout(() => el('copy').textContent = 'Copy', 2000); };
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt('Copy this link:', text));
   else prompt('Copy this link:', text);
 }
-const joinCode = new URLSearchParams(location.search).get('join');
-if (joinCode) { el('code').value = joinCode; join(); }
+
+// Old links with ?join=CODE were for Tic Tac Toe; send them straight to its page.
+const old = new URLSearchParams(location.search).get('join');
+if (old) location.replace('tic-tac-toe.html?join=' + encodeURIComponent(old));
 </script>
+</body>
+</html>
