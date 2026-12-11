@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-#board{display:grid;grid-template-columns:repeat(3,80px);gap:4px}
-#board button{height:80px;font-size:40px}
+body{font-size:18px;margin:12px}
+input,button{font-size:16px}
+#board{display:grid;grid-template-columns:repeat(3,min(80px,28vw));gap:4px;max-width:100%}
+#board button{aspect-ratio:1;height:auto;font-size:min(40px,9vw);touch-action:manipulation}
 </style>
 <button onclick="host()">Host</button>
 <input id="code" placeholder="Code">
@@ -17,9 +19,10 @@ const say = t => el('status').textContent = t;
 const cells = [...Array(9)].map((_, i) => {
   const b = el('board').appendChild(document.createElement('button'));
   b.onclick = () => {
-    if (conn?.open && turn === me && !b.textContent && !winner()) {
-      play(i); conn.send(i);
-    }
+    if (!conn?.open) return say('Not connected yet (conn open: ' + !!conn?.open + ')');
+    if (winner() || b.textContent) return;
+    if (turn !== me) return say('Wait for ' + turn + ' (you are ' + me + ')');
+    play(i); conn.send(i);
   };
   return b;
 });
@@ -44,6 +47,7 @@ function setup(c) {
   c.on('open', show);
   c.on('data', play);
   c.on('close', () => say('Friend left'));
+  c.on('error', e => say('Connection failed: ' + e.type));
 }
 function host() {
   const code = Math.floor(1000 + Math.random() * 9000);
