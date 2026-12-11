@@ -10,7 +10,7 @@ input,button{font-size:16px}
 <input id="code" placeholder="Code">
 <button onclick="join()">Join</button>
 <p id="status"></p>
-<p><a id="link"></a></p>
+<p><a id="link"></a> <button id="copy" onclick="copyLink()" style="display:none">Copy</button></p>
 <div id="board"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -59,6 +59,7 @@ function host() {
     const url = location.origin + location.pathname + '?join=' + code;
     el('link').href = url;
     el('link').textContent = url;
+    el('copy').style.display = '';
   });
   peer.on('connection', c => conn ? c.close() : setup(c));
   peer.on('error', e => say(e.type));
@@ -68,6 +69,12 @@ function join() {
   peer = new Peer();
   peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim())));
   peer.on('error', e => say(e.type));
+}
+function copyLink() {
+  const text = el('link').href;
+  const done = () => { el('copy').textContent = 'Copied!'; setTimeout(() => el('copy').textContent = 'Copy', 2000); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt('Copy this link:', text));
+  else prompt('Copy this link:', text);
 }
 const joinCode = new URLSearchParams(location.search).get('join');
 if (joinCode) { el('code').value = joinCode; join(); }
