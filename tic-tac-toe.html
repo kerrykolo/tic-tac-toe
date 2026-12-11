@@ -18,6 +18,7 @@ button{font-size:16px;padding:6px 10px}
 
 <p id="status">Connecting…</p>
 <div class="row">
+  <button id="share" class="hidden" onclick="shareLink()">Share</button>
   <button id="again" class="hidden" onclick="newRound()">New round</button>
   <button onclick="leave()">Leave</button>
 </div>
@@ -135,6 +136,7 @@ function setup(c, asHost) {
   conn = c;
   c.on('open', () => {
     if (asHost) {
+      el('share').classList.add('hidden');
       c.send({ type: 'hello', you: me === 'X' ? 'O' : 'X', size, win });
       show();
     } else {
@@ -152,6 +154,8 @@ function host(code, n, k) {
   buildBoard(n, k);
   show();
   say('Waiting for your friend to join…');
+  el('share').dataset.url = location.href.split('?')[0] + '?join=' + code;
+  el('share').classList.remove('hidden');
   peer = new Peer(PREFIX + code);
   peer.on('connection', c => conn?.open ? c.close() : setup(c, true));
   peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Go back and create a new game.' : 'Error: ' + e.type));
@@ -162,6 +166,14 @@ function join(code) {
   peer = new Peer();
   peer.on('open', () => setup(peer.connect(PREFIX + code), false));
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No game with that code' : 'Error: ' + e.type));
+}
+
+// Share the join link (uses the phone's share sheet when available).
+function shareLink() {
+  const url = el('share').dataset.url;
+  if (navigator.share) return navigator.share({ url, title: 'Tic Tac Toe' }).catch(() => {});
+  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => say('Link copied. Send it to your friend.'), () => prompt('Copy this link:', url));
+  prompt('Copy this link:', url);
 }
 
 function leave() {

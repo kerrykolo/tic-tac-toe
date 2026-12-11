@@ -26,6 +26,7 @@ button:disabled{opacity:.5}
 </div>
 <p id="result"></p>
 <div class="row">
+  <button id="share" class="hidden" onclick="shareLink()">Share</button>
   <button id="again" class="hidden" onclick="newMatch()">New match</button>
   <button onclick="leave()">Leave</button>
 </div>
@@ -135,6 +136,7 @@ function setup(c) {
   conn = c;
   c.on('open', () => {
     connected = true;
+    el('share').classList.add('hidden');
     resetMatch();
   });
   c.on('data', onData);
@@ -147,6 +149,8 @@ function host(code) {
   showScore();
   updateButtons();
   say('Waiting for your friend to join…');
+  el('share').dataset.url = location.href.split('?')[0] + '?join=' + code;
+  el('share').classList.remove('hidden');
   peer = new Peer(PREFIX + code);
   peer.on('connection', c => conn?.open ? c.close() : setup(c));
   peer.on('error', e => say(e.type === 'unavailable-id' ? 'That code is taken. Go back and create a new game.' : 'Error: ' + e.type));
@@ -158,6 +162,14 @@ function join(code) {
   peer = new Peer();
   peer.on('open', () => setup(peer.connect(PREFIX + code)));
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No game with that code' : 'Error: ' + e.type));
+}
+
+// Share the join link (uses the phone's share sheet when available).
+function shareLink() {
+  const url = el('share').dataset.url;
+  if (navigator.share) return navigator.share({ url, title: 'Rock Paper Scissors' }).catch(() => {});
+  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => say('Link copied. Send it to your friend.'), () => prompt('Copy this link:', url));
+  prompt('Copy this link:', url);
 }
 
 function leave() {

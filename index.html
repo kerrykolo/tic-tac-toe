@@ -51,30 +51,16 @@ input,select,button{font-size:16px;padding:6px 10px}
   </div>
 
   <div class="row" style="margin-top:12px">
-    <button onclick="showMode('online')">Play online</button>
-    <button onclick="showMode('local')">Play local</button>
+    <button onclick="playOnline()">Play online</button>
+    <button onclick="playLocal()">Play local</button>
   </div>
 
-  <div id="online" class="hidden">
-    <h3>Create a game</h3>
-    <button onclick="createGame()">Create game</button>
-    <p id="linkRow" class="hidden"><a id="link"></a> <button id="copy" onclick="copyLink()">Copy</button></p>
-    <p id="createNote"></p>
-    <p><button id="openBtn" class="hidden" onclick="openGame()">Open my game</button></p>
-
-    <h3>Join with a code</h3>
-    <div class="row">
-      <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
-      <button onclick="joinGame()">Join</button>
-    </div>
-    <p id="joinMsg"></p>
+  <h3>Join with a code</h3>
+  <div class="row">
+    <input id="code" placeholder="Enter code" inputmode="numeric" maxlength="4">
+    <button onclick="joinGame()">Join</button>
   </div>
-
-  <div id="local" class="hidden">
-    <h3>Play local</h3>
-    <p>Two people take turns on this device.</p>
-    <button onclick="startLocal()">Start</button>
-  </div>
+  <p id="joinMsg"></p>
 </section>
 
 <script>
@@ -83,7 +69,6 @@ const GAMES = {
   rps: { name: 'Rock Paper Scissors', page: 'rock-paper-scissors.html', options: false }
 };
 let current = null;
-let pendingCode = null;
 
 function el(id) { return document.getElementById(id); }
 
@@ -93,18 +78,11 @@ function chooseGame(key) {
   el('opts').classList.toggle('hidden', !current.options);
   el('list').classList.add('hidden');
   el('panel').classList.remove('hidden');
-  el('online').classList.add('hidden');
-  el('local').classList.add('hidden');
 }
 
 function backToList() {
   el('panel').classList.add('hidden');
   el('list').classList.remove('hidden');
-}
-
-function showMode(which) {
-  el('online').classList.toggle('hidden', which !== 'online');
-  el('local').classList.toggle('hidden', which !== 'local');
 }
 
 // Win length can't be longer than the board.
@@ -120,19 +98,10 @@ function optionParams() {
   return current.options ? '&size=' + el('size').value + '&win=' + el('win').value : '';
 }
 
-// The link appears straight away; the game opens when you press "Open my game".
-function createGame() {
-  pendingCode = String(Math.floor(1000 + Math.random() * 9000));
-  const url = new URL(current.page + '?join=' + pendingCode, location.href).href;
-  el('link').href = url;
-  el('link').textContent = url;
-  el('linkRow').classList.remove('hidden');
-  el('openBtn').classList.remove('hidden');
-  el('createNote').textContent = 'Send this link to your friend. Then press Open my game and wait for them.';
-}
-
-function openGame() {
-  location.href = current.page + '?host=' + pendingCode + optionParams();
+// Goes straight to the game, which shows a Share button until your friend joins.
+function playOnline() {
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  location.href = current.page + '?host=' + code + optionParams();
 }
 
 function joinGame() {
@@ -141,15 +110,8 @@ function joinGame() {
   location.href = current.page + '?join=' + encodeURIComponent(code);
 }
 
-function startLocal() {
+function playLocal() {
   location.href = current.page + '?local=1' + optionParams();
-}
-
-function copyLink() {
-  const text = el('link').href;
-  const done = () => { el('copy').textContent = 'Copied!'; setTimeout(() => el('copy').textContent = 'Copy', 2000); };
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt('Copy this link:', text));
-  else prompt('Copy this link:', text);
 }
 
 // Old links with ?join=CODE were for Tic Tac Toe; send them straight to its page.
