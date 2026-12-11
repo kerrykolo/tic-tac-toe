@@ -199,12 +199,15 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
     <div id="players"></div>
   </details>
 
+  <div id="boxRoom" class="hidden">
+    <iframe id="boxFrame" title="Boxhead" style="width:100%;height:620px;border:0;border-radius:12px;background:#1f2328"></iframe>
+  </div>
   <div id="picker" class="hidden">
     <h2>Pick a game</h2>
     <div class="games">
       <button onclick="startOnline('ttt')">Tic Tac Toe<small>two players, with your friend online</small></button>
       <button onclick="startOnline('rps')">Rock Paper Scissors<small>two players, with your friend online</small></button>
-      <button onclick="window.open('Boxhead/index.html', '_blank')">Boxhead<small>one player, opens in a new tab</small></button>
+      <button onclick="startBoxhead()">Boxhead<small>one player, or co-op with your friend</small></button>
     </div>
   </div>
 
@@ -370,6 +373,7 @@ let kicked = false;     // this player was removed by the host
 let hostKicked = false; // this host removed the friend
 
 function onFriendLeft() {
+  closeBoxRoom();
   el('rematchAsk').classList.add('hidden');
   conn = null;
   friendName = '';
@@ -439,7 +443,7 @@ function renderRoom() {
     }
     pl.appendChild(d);
   });
-  el('picker').classList.toggle('hidden', !(isHost && !activeGame));
+  el('picker').classList.toggle('hidden', !(isHost && !activeGame) || boxOpen);
 }
 
 // Briefly change the Share button to "Copied!" so the player knows the link is copied.
@@ -473,6 +477,39 @@ function startOnline(key) {
   conn.send(msg);
   beginGame(key, { size: msg.size, win: msg.win, mine: msg.you === 'X' ? 'O' : 'X' });
 }
+
+// Boxhead: with a friend in the room, it runs inside the room. Alone, it opens its own page.
+let boxOpen = false;
+function openBoxRoom(role) {
+  boxOpen = true;
+  el('boxFrame').src = 'boxhead-room.html?role=' + role + '&name=' + encodeURIComponent(myName) + '&friend=' + encodeURIComponent(friendName || 'Friend');
+  el('boxRoom').classList.remove('hidden');
+  renderRoom();
+}
+function closeBoxRoom() {
+  if (!boxOpen) return;
+  boxOpen = false;
+  el('boxFrame').src = 'about:blank';
+  el('boxRoom').classList.add('hidden');
+  renderRoom();
+}
+function startBoxhead() {
+  if (!conn?.open || !friendName) return window.open('Boxhead/index.html', '_blank');
+  conn.send({ type: 'box-open' });
+  openBoxRoom('host');
+}
+// Messages from the Boxhead frame go over the room connection, and back again
+window.addEventListener('message', e => {
+  if (!boxOpen || e.source !== el('boxFrame').contentWindow) return;
+  const d = e.data || {};
+  if (d.t === 'leave') {
+    if (conn?.open) conn.send({ type: 'box-end' });
+    return closeBoxRoom();
+  }
+  if (!conn?.open) return;
+  if (d.t === 'state') conn.send({ type: 'box-state', g: d.g });
+  if (d.t === 'in') conn.send({ type: 'box-in', i: d.i, acts: d.acts });
+});
 
 // fromRoom: the host is alone in the room, so the host has no Leave button.
 let soloRoom = false;
@@ -609,6 +646,10 @@ function onData(d) {
   if (d.type === 'game') {
     return beginGame(d.game, { size: d.size, win: d.win, mine: d.you });
   }
+  if (d.type === 'box-open') { if (!boxOpen) openBoxRoom('guest'); return; }
+  if (d.type === 'box-state') { if (boxOpen) el('boxFrame').contentWindow.postMessage({ t: 'state', g: d.g }, '*'); return; }
+  if (d.type === 'box-in') { if (boxOpen) el('boxFrame').contentWindow.postMessage({ t: 'in', i: d.i, acts: d.acts }, '*'); return; }
+  if (d.type === 'box-end') return closeBoxRoom();
   if (d.type === 'end') return endGameView();
   if (d.type === 'kicked') {
     kicked = true;

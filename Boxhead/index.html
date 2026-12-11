@@ -56,15 +56,15 @@
   </div>
   <p class="help">Move: W A S D or arrow keys. Aim: mouse. Shoot: hold the mouse button.<br>
   Weapons: 1 pistol, 2 shotgun, 3 machine gun, 4 rifle, 5 rocket launcher, 6 grenade, 7 mine, 8 barrel, 9 wall.<br>
-  Grenades are thrown toward the mouse. Mines, barrels and walls are placed in front of your character. Barrels explode when shot.<br>
-  Crates: S shotgun, M machine gun, R rifle, K rockets, G grenades, X mines, B barrels, W walls, + heals you. P or Esc pauses.</p>
+  Red crates give a random weapon or item (you find out when you pick it up). Green crates heal you.</p>
 </div>
 
 <script>
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;          // what you see
-const WORLD_W = 1600, WORLD_H = 1000;               // the whole map
+const WORLD_W = 1200, WORLD_H = 800;                // the whole map
+const WALL_SCALE = 0.75;                            // the wall layout is designed for 1600x1000 and shrunk to fit
 
 const keys = {};
 const mouse = { x: W / 2, y: H / 2, wx: W / 2, wy: H / 2, down: false, inside: false };
@@ -85,31 +85,43 @@ const WEAPONS = {
 
 // Crates that can drop. "add" is how much ammo one crate gives.
 const CRATES = {
-  shotgun: { col: '#ffa657', label: 'S', add: 20 },
-  mg:      { col: '#d2a8ff', label: 'M', add: 120 },
-  rifle:   { col: '#7ee787', label: 'R', add: 30 },
-  rocket:  { col: '#ff7b72', label: 'K', add: 4 },
-  grenade: { col: '#bf8700', label: 'G', add: 3 },
-  mine:    { col: '#e3b341', label: 'X', add: 2 },
-  barrel:  { col: '#bd561d', label: 'B', add: 2 },
-  wall:    { col: '#8b949e', label: 'W', add: 3 },
-  health:  { col: '#f85149', label: '+' }
+  // Every ammo crate looks the same (red with a ?), so you find out what it is when you pick it up
+  shotgun: { col: '#f85149', label: '', add: 20 },
+  mg:      { col: '#f85149', label: '', add: 120 },
+  rifle:   { col: '#f85149', label: '', add: 30 },
+  rocket:  { col: '#f85149', label: '', add: 4 },
+  grenade: { col: '#f85149', label: '', add: 3 },
+  mine:    { col: '#f85149', label: '', add: 2 },
+  barrel:  { col: '#f85149', label: '', add: 2 },
+  wall:    { col: '#f85149', label: '', add: 3 },
+  health:  { col: '#3fb950', label: '' }
 };
 
 // Solid walls on the map. Bullets stop at them, and zombies and you cannot walk through.
 // You can also place your own walls, so WALLS is reset to this list each game.
 const BASE_WALLS = [
   { x: 300,  y: 200, w: 260, h: 24 }, { x: 1040, y: 200, w: 260, h: 24 },
-  { x: 300,  y: 776, w: 260, h: 24 }, { x: 1040, y: 776, w: 260, h: 24 },
+  { x: 1040, y: 776, w: 260, h: 24 },
   { x: 620,  y: 140, w: 24,  h: 200 }, { x: 956,  y: 660, w: 24,  h: 200 },
-  { x: 150,  y: 450, w: 24,  h: 100 }, { x: 1426, y: 450, w: 24,  h: 100 },
-  { x: 440,  y: 560, w: 24,  h: 150 }, { x: 1136, y: 290, w: 24,  h: 150 },
-  { x: 700,  y: 820, w: 200, h: 24 }, { x: 700,  y: 156, w: 200, h: 24 }
+  { x: 150,  y: 450, w: 24,  h: 100 },
+  { x: 1136, y: 290, w: 24,  h: 150 }
 ];
-let WALLS = BASE_WALLS.map(w => ({ ...w }));
+const scaleWall = w => ({ x: w.x * WALL_SCALE, y: w.y * WALL_SCALE, w: w.w * WALL_SCALE, h: w.h * WALL_SCALE });
+let WALLS = BASE_WALLS.map(scaleWall);
 
 let player, bullets, zombies, pickups, ammo, cur, score, wave, hp, shotCooldown, spawnTimer, hitFlash, running, paused, lastTime, toSpawn;
 let barrels, grenades, mines, effects;
+let particles = [], shake = 0;
+let notice = null;   // "Shotgun +20" message shown after picking up a crate
+
+// Little bits that fly out: blood, sparks, muzzle flashes
+function burst(x, y, color, n, speed) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = speed * (0.4 + Math.random());
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 20 + Math.random() * 20, max: 40, color });
+  }
+}
 
 function waveSize(w) { return 10 + w * 6; }
 
@@ -121,9 +133,12 @@ function reset() {
   grenades = [];
   mines = [];
   effects = [];
+  particles = [];
+  shake = 0;
+  notice = null;
   barrels = [];
   barrels = makeBarrels();
-  WALLS = BASE_WALLS.map(w => ({ ...w }));
+  WALLS = BASE_WALLS.map(scaleWall);
   ammo = { pistol: Infinity, shotgun: 0, mg: 0, rifle: 0, rocket: 0, grenade: 2, mine: 2, barrel: 2, wall: 3 };
   cur = 'pistol';
   score = 0;
@@ -143,7 +158,7 @@ function reset() {
 function makeBarrels() {
   const list = [];
   let tries = 0;
-  while (list.length < 16 && tries < 2000) {
+  while (list.length < 0 && tries < 2000) {
     tries++;
     const x = 60 + Math.random() * (WORLD_W - 120);
     const y = 60 + Math.random() * (WORLD_H - 120);
@@ -219,7 +234,7 @@ function spawnZombie() {
   } while ((Math.hypot(x - player.x, y - player.y) < 450 || hitsWall(x, y, 11)) && tries < 30);
   const speed = 0.7 + wave * 0.12 + Math.random() * 0.4;
   const hpZ = Math.min(4, 1 + Math.floor(wave / 4));   // zombie health never goes above 4
-  zombies.push({ x, y, s: 22, speed, hp: hpZ, stuck: 0, jitter: 0, jitterDir: 0 });
+  zombies.push({ x, y, s: 30, speed, hp: hpZ, stuck: 0, jitter: 0, jitterDir: 0 });
 }
 
 function damageZombie(z, dmg) {
@@ -229,6 +244,8 @@ function damageZombie(z, dmg) {
   if (z.hp <= 0) {
     z.dead = true;
     score += 10;
+    burst(z.x, z.y, '#3fb950', 10, 3);
+    burst(z.x, z.y, '#7ee787', 6, 2);
     if (Math.random() < 0.18) {
       const kinds = Object.keys(CRATES);
       pickups.push({ x: z.x, y: z.y, type: kinds[Math.floor(Math.random() * kinds.length)], life: 900 });
@@ -246,6 +263,9 @@ function detonateBarrel(b) {
 
 function explode(x, y, r, dmg) {
   effects.push({ x, y, r, life: 18, max: 18 });
+  burst(x, y, '#ffa657', 24, 6);
+  burst(x, y, '#ffd33d', 12, 4);
+  shake = Math.max(shake, 10);
   for (const z of zombies) {
     if (!z.dead && Math.hypot(z.x - x, z.y - y) < r + z.s / 2) damageZombie(z, dmg);
   }
@@ -315,7 +335,7 @@ function useItem(kind) {
     if (hitsWall(p.x, p.y, 20) || hitsMine(p.x, p.y, 20)) return false;
     // Not on top of you or a zombie
     if (player.x + player.r > rect.x && player.x - player.r < rect.x + rect.w && player.y + player.r > rect.y && player.y - player.r < rect.y + rect.h) return false;
-    if (zombies.some(z => z.x > rect.x - 11 && z.x < rect.x + rect.w + 11 && z.y > rect.y - 11 && z.y < rect.y + rect.h + 11)) return false;
+    if (zombies.some(z => z.x > rect.x - 16 && z.x < rect.x + rect.w + 16 && z.y > rect.y - 16 && z.y < rect.y + rect.h + 16)) return false;
     WALLS.push({ ...rect, hp: 5, placed: true });
     return true;
   }
@@ -335,8 +355,9 @@ function shoot() {
   }
   shotCooldown = w.cd;
   if (isFinite(ammo[cur])) ammo[cur]--;
+  burst(player.x + Math.cos(player.angle) * 22, player.y + Math.sin(player.angle) * 22, w.color, 4, 2);
   for (let i = 0; i < w.pellets; i++) {
-    const off = w.pellets === 1
+    const off =w.pellets === 1
       ? (Math.random() - 0.5) * 2 * w.spread
       : (i / (w.pellets - 1) - 0.5) * 2 * w.spread;
     const a = player.angle + off;
@@ -364,8 +385,13 @@ function throwGrenade() {
 
 // A crate adds ammo for that weapon, or heals you. It does not change the weapon you hold.
 function pickUp(type) {
-  if (type === 'health') hp = Math.min(100, hp + 25);
-  else ammo[type] += CRATES[type].add;
+  if (type === 'health') {
+    hp = Math.min(100, hp + 25);
+    notice = { text: 'Healed +25', life: 90 };
+  } else {
+    ammo[type] += CRATES[type].add;
+    notice = { text: WEAPONS[type].name + ' +' + CRATES[type].add, life: 90 };
+  }
   updateHud();
 }
 
@@ -505,6 +531,16 @@ function update(dt) {
     }
   }
 
+  // Particles fly and slow down, then fade
+  for (const p of particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.92; p.vy *= 0.92;
+    p.life -= dt;
+  }
+  particles = particles.filter(p => p.life > 0);
+  if (shake > 0) shake = Math.max(0, shake - dt * 0.8);
+  if (notice) { notice.life -= dt; if (notice.life <= 0) notice = null; }
+
   // Explosions fade out
   for (const e of effects) e.life -= dt;
   effects = effects.filter(e => e.life > 0);
@@ -558,7 +594,8 @@ function draw() {
 
   // Everything below is in map coordinates, so shift it by the camera
   ctx.save();
-  ctx.translate(-cam.x, -cam.y);
+  const sh = shake;
+  ctx.translate(-cam.x + (Math.random() - 0.5) * sh, -cam.y + (Math.random() - 0.5) * sh);
 
   ctx.fillStyle = '#1f2328';
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
@@ -576,6 +613,19 @@ function draw() {
     ctx.strokeStyle = nearlyBroken ? '#b07a45' : '#8b949e';
     ctx.lineWidth = 2;
     ctx.strokeRect(w.x, w.y, w.w, w.h);
+    // Brick pattern: rows of bricks, each row offset by half a brick
+    ctx.save();
+    ctx.beginPath(); ctx.rect(w.x, w.y, w.w, w.h); ctx.clip();
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+    ctx.lineWidth = 1;
+    for (let y = w.y; y < w.y + w.h; y += 8) {
+      const row = Math.round((y - w.y) / 8);
+      ctx.beginPath(); ctx.moveTo(w.x, y); ctx.lineTo(w.x + w.w, y); ctx.stroke();
+      for (let x = w.x + (row % 2) * 8; x < w.x + w.w; x += 16) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 8); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // Barrels
@@ -635,12 +685,30 @@ function draw() {
   }
 
   // Zombies (green boxes; flash white when hit)
+  const t = performance.now() / 1000;
   for (const z of zombies) {
+    const fa = Math.atan2(player.y - z.y, player.x - z.x);
+    const wob = Math.sin(t * 9 + z.x * 0.1) * 1.2;        // shuffling wobble
+    ctx.save();
+    ctx.translate(z.x, z.y + wob * 0.4);
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, z.s / 2 - 1, z.s / 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+    // body
     ctx.fillStyle = z.hit > 0 ? '#ffffff' : '#3fb950';
-    ctx.strokeStyle = '#7ee787';
+    ctx.strokeStyle = '#1a7f37';
     ctx.lineWidth = 2;
-    ctx.fillRect(z.x - z.s / 2, z.y - z.s / 2, z.s, z.s);
-    ctx.strokeRect(z.x - z.s / 2, z.y - z.s / 2, z.s, z.s);
+    ctx.beginPath(); ctx.roundRect(-z.s / 2, -z.s / 2, z.s, z.s, 6); ctx.fill(); ctx.stroke();
+    // eyes look where the zombie is heading
+    for (const side of [-1, 1]) {
+      const ex = Math.cos(fa) * 4 - Math.sin(fa) * side * 5;
+      const ey = Math.sin(fa) * 4 + Math.cos(fa) * side * 5;
+      ctx.fillStyle = '#f0f6f0';
+      ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b62324';
+      ctx.beginPath(); ctx.arc(ex + Math.cos(fa) * 1.2, ey + Math.sin(fa) * 1.2, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // Explosions
@@ -652,14 +720,38 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
+  // Particles: blood, sparks and muzzle flashes
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
   // Player (blue box with a gun pointing at the mouse)
+  const moving = keys['w'] || keys['a'] || keys['s'] || keys['d'] || keys['arrowup'] || keys['arrowdown'] || keys['arrowleft'] || keys['arrowright'];
+  const bob = moving ? Math.sin(t * 18) * 1.5 : 0;
   ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.fillStyle = hitFlash > 0 ? '#f85149' : '#58a6ff';
-  ctx.fillRect(-player.r, -player.r, player.r * 2, player.r * 2);
+  ctx.translate(player.x, player.y + bob * 0.3);
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, player.r, player.r, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // gun (drawn under the body, pointing at the mouse)
+  ctx.save();
   ctx.rotate(player.angle);
+  ctx.fillStyle = '#30363d';
+  ctx.fillRect(6, -4, 18, 8);
   ctx.fillStyle = '#e6edf3';
-  ctx.fillRect(4, -3, 16, 6);
+  ctx.fillRect(22, -3, 4, 6);
+  ctx.restore();
+  // body
+  ctx.fillStyle = hitFlash > 0 ? '#f85149' : '#58a6ff';
+  ctx.strokeStyle = '#1f6feb';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-player.r, -player.r, player.r * 2, player.r * 2, 7); ctx.fill(); ctx.stroke();
+  // helmet highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath(); ctx.roundRect(-player.r + 4, -player.r + 3, player.r * 2 - 8, 5, 3); ctx.fill();
   ctx.restore();
 
   ctx.restore();
@@ -675,6 +767,19 @@ function draw() {
     ctx.moveTo(mouse.x, mouse.y - 14); ctx.lineTo(mouse.x, mouse.y - 4);
     ctx.moveTo(mouse.x, mouse.y + 4); ctx.lineTo(mouse.x, mouse.y + 14);
     ctx.stroke();
+  }
+
+  // Pickup message, e.g. "Shotgun +20"
+  if (notice) {
+    ctx.globalAlpha = Math.min(1, notice.life / 30);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 22px system-ui';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(W / 2 - 110, 40, 220, 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(notice.text, W / 2, 60);
+    ctx.globalAlpha = 1;
   }
 
   if (paused) {
@@ -743,6 +848,18 @@ window.addEventListener('keydown', e => {
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// Scroll the mouse wheel to step through the weapons you have
+window.addEventListener('wheel', e => {
+  if (!running || paused) return;
+  e.preventDefault();
+  const order = ['pistol', 'shotgun', 'mg', 'rifle', 'rocket', 'grenade', 'mine', 'barrel', 'wall'];
+  const owned = order.filter(k => ammo[k] > 0);
+  let i = owned.indexOf(cur);
+  i = (i + (e.deltaY > 0 ? 1 : -1) + owned.length) % owned.length;
+  cur = owned[i];
+  updateHud();
+}, { passive: false });
 
 document.getElementById('pauseBtn').onclick = togglePause;
 document.getElementById('homeBtn').onclick = goHome;

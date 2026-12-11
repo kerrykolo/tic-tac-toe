@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxhead</title>
+<style>
+  :root { --ink:#1f2328; --muted:#57606a; --line:#d8dee4; --accent:#0969da; --page:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--page); color:var(--ink); }
+  .wrap { max-width:840px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:26px; margin:0; }
+  .title-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .icon-btn { width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center; background:#fff; color:var(--ink); border-color:var(--line); }
+  .icon-btn:hover { background:#f0f3f6; }
+  .hud { display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-weight:600; }
+  .bar { flex:1; min-width:140px; height:12px; background:#eaeef2; border-radius:6px; overflow:hidden; max-width:260px; }
+  .bar > div { height:100%; width:100%; background:#1a7f37; transition:width .15s; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; position:relative; }
+  canvas { display:block; width:100%; height:auto; border-radius:8px; background:#1f2328; cursor:none; touch-action:none; }
+  .msg { position:absolute; inset:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(255,255,255,.95); border-radius:8px; text-align:center; padding:16px; }
+  .msg p { margin:0; color:var(--muted); max-width:460px; }
+  .hidden { display:none !important; }
+  button { font:inherit; font-weight:600; font-size:15px; padding:9px 18px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:hover { background:#0858b8; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
+  button.ghost:hover { background:#f0f3f6; }
+  input { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:170px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  .code { font-size:30px; font-weight:700; letter-spacing:6px; }
+  .pause { padding:6px 14px; font-size:14px; background:#fff; color:var(--ink); border-color:var(--line); margin-left:auto; }
+  .pause:hover { background:#f0f3f6; }
+  .help { color:var(--muted); font-size:14px; margin:10px 2px 0; line-height:1.5; }
+  #friend { color:var(--muted); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title-row">
+    <button id="homeBtn" class="icon-btn" title="Home" aria-label="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <h1>Boxhead</h1>
+  </div>
+  <div class="hud">
+    <div>Score: <span id="score">0</span></div>
+    <div>Wave: <span id="wave">1</span></div>
+    <div class="bar"><div id="hp"></div></div>
+    <div>Weapon: <span id="weapon">Pistol</span></div>
+    <div id="friend" class="hidden"></div>
+    <button id="pauseBtn" class="pause">Pause</button>
+  </div>
+  <div class="card">
+    <canvas id="game" width="800" height="500"></canvas>
+
+    <div id="menu" class="msg">
+      <h2 style="margin:0">Boxhead</h2>
+      <p id="menuText"></p>
+      <button id="startCoop" class="hidden">Start game</button>
+    </div>
+
+    <div id="over" class="msg hidden">
+      <h2 style="margin:0">Game over</h2>
+      <p id="final"></p>
+      <button id="again">Play again</button>
+      <p id="overWait" class="hidden">Waiting for the host to start again...</p>
+    </div>
+  </div>
+  <p class="help">Move: W A S D or arrow keys. Aim: mouse. Shoot: hold the mouse button. Scroll the wheel, or press 1-9, to change weapon.<br>
+  Weapons: 1 pistol, 2 shotgun, 3 machine gun, 4 rifle, 5 rocket launcher, 6 grenade, 7 mine, 8 barrel, 9 wall.<br>
+  Red crates give a random weapon or item (you find out when you pick it up). Green crates heal you.</p>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;     // what you see
+const WORLD_W = 1200, WORLD_H = 800;           // the whole map
+const WALL_SCALE = 0.75;
+const BIG = 1e9;                               // "unlimited" pistol ammo (a number, so it can be sent over the network)
+const ORDER = ['pistol', 'shotgun', 'mg', 'rifle', 'rocket', 'grenade', 'mine', 'barrel', 'wall'];
+const TURNS = [0, 0.785, -0.785, 1.571, -1.571, 2.356, -2.356];
+
+const WEAPONS = {
+  pistol:  { name: 'Pistol',          cd: 14, pellets: 1, spread: 0.00, speed: 10, life: 70,  color: '#ffd33d' },
+  shotgun: { name: 'Shotgun',         cd: 45, pellets: 5, spread: 0.30, speed: 9,  life: 26,  color: '#ffa657' },
+  mg:      { name: 'Machine gun',     cd: 5,  pellets: 1, spread: 0.07, speed: 12, life: 60,  color: '#d2a8ff' },
+  rifle:   { name: 'Rifle',           cd: 9,  pellets: 1, spread: 0.00, speed: 16, life: 90,  dmg: 2, color: '#7ee787' },
+  rocket:  { name: 'Rocket launcher', cd: 40, pellets: 1, spread: 0.00, speed: 7,  life: 220, color: '#ff7b72', boom: { r: 70, dmg: 4 } },
+  grenade: { name: 'Grenade', kind: 'throw',  cd: 30 },
+  mine:    { name: 'Mine',    kind: 'mine',   cd: 30 },
+  barrel:  { name: 'Barrel',  kind: 'barrel', cd: 30 },
+  wall:    { name: 'Wall',    kind: 'wall',   cd: 30 }
+};
+
+// Crates: ammo for a weapon, or a heal. All red crates look the same, so you find out on pickup.
+const CRATES = {
+  shotgun: { col: '#f85149', add: 20 },
+  mg:      { col: '#f85149', add: 120 },
+  rifle:   { col: '#f85149', add: 30 },
+  rocket:  { col: '#f85149', add: 4 },
+  grenade: { col: '#f85149', add: 3 },
+  mine:    { col: '#f85149', add: 2 },
+  barrel:  { col: '#f85149', add: 2 },
+  wall:    { col: '#f85149', add: 3 },
+  health:  { col: '#3fb950' }
+};
+
+// Map walls (designed for 1600x1000, shrunk to fit the map)
+const BASE_WALLS = [
+  { x: 300,  y: 200, w: 260, h: 24 }, { x: 1040, y: 200, w: 260, h: 24 },
+  { x: 1040, y: 776, w: 260, h: 24 },
+  { x: 620,  y: 140, w: 24,  h: 200 }, { x: 956,  y: 660, w: 24,  h: 200 },
+  { x: 150,  y: 450, w: 24,  h: 100 },
+  { x: 1136, y: 290, w: 24,  h: 150 }
+];
+const scaleWall = w => ({ x: w.x * WALL_SCALE, y: w.y * WALL_SCALE, w: w.w * WALL_SCALE, h: w.h * WALL_SCALE, placed: false });
+
+// ---------- Input on this device ----------
+const keys = {};
+const mouse = { x: W / 2, y: H / 2, wx: W / 2, wy: H / 2, down: false, inside: false };
+const cam = { x: 0, y: 0 };
+const localActions = [];      // one-off things you did: 'use', 'weapon:shotgun', 'wheel+', 'wheel-'
+
+// ---------- Game state ----------
+// `game` is the whole world. The host (or a solo player) runs it. A guest only shows what the host sends.
+let game = null;
+let mode = 'solo';            // 'solo' | 'host' | 'guest'
+let myIndex = 0;              // which player is this device (host and solo = 0, guest = 1)
+let peer = null, conn = null;
+let roomCode = '';
+let guestName = '';
+let loopRunning = false, paused = false;
+let lastTime = 0, lastSend = 0;
+
+function waveSize(w) { return 10 + w * 6; }
+
+function newPlayer(name, i) {
+  const x = WORLD_W / 2 + (i === 0 ? -30 : 30), y = WORLD_H / 2;
+  return {
+    name, x, y, r: 14, speed: 3.2, angle: 0, hp: 100, cur: 'pistol',
+    ammo: { pistol: BIG, shotgun: 0, mg: 0, rifle: 0, rocket: 0, grenade: 2, mine: 2, barrel: 2, wall: 3 },
+    cd: 0, flash: 0, dead: false, notice: null,
+    input: { w: false, a: false, s: false, d: false, wx: x, wy: y, down: false },
+    actions: []
+  };
+}
+
+function newGame(names) {
+  return {
+    players: names.map((n, i) => newPlayer(n, i)),
+    zombies: [], bullets: [], barrels: [], mines: [], grenades: [], pickups: [], effects: [], particles: [],
+    walls: BASE_WALLS.map(scaleWall),
+    score: 0, wave: 1, toSpawn: waveSize(1) * names.length, spawnTimer: 0, shake: 0, over: false
+  };
+}
+
+function alivePlayers() { return game.players.filter(p => !p.dead); }
+
+// ---------- Collision and movement ----------
+function hitsWall(x, y, half) {
+  for (const w of game.walls) if (x + half > w.x && x - half < w.x + w.w && y + half > w.y && y - half < w.y + w.h) return true;
+  for (const b of game.barrels) if (x + half > b.x - 14 && x - half < b.x + 14 && y + half > b.y - 14 && y - half < b.y + 14) return true;
+  return false;
+}
+
+function hitsMine(x, y, half) {
+  return game.mines.some(m => Math.abs(x - m.x) < half + 7 && Math.abs(y - m.y) < half + 7);
+}
+
+// Move a box along x, then y. Zombies also stop at the edge of any living player.
+function moveEntity(e, dx, dy, half, isZombie) {
+  const blocked = (x, y) => hitsWall(x, y, half) ||
+    (isZombie && alivePlayers().some(p => Math.abs(x - p.x) < half + p.r && Math.abs(y - p.y) < half + p.r));
+  const nx = Math.min(WORLD_W - half, Math.max(half, e.x + dx));
+  if (!blocked(nx, e.y)) e.x = nx;
+  const ny = Math.min(WORLD_H - half, Math.max(half, e.y + dy));
+  if (!blocked(e.x, ny)) e.y = ny;
+}
+
+function canPlace(x, y, half) {
+  if (x - half < 0 || y - half < 0 || x + half > WORLD_W || y + half > WORLD_H) return false;
+  if (hitsWall(x, y, half)) return false;
+  if (alivePlayers().some(p => Math.abs(x - p.x) < half + p.r && Math.abs(y - p.y) < half + p.r)) return false;
+  return !game.zombies.some(z => Math.abs(x - z.x) < half + z.s / 2 && Math.abs(y - z.y) < half + z.s / 2);
+}
+
+function movePlayer(p, dt) {
+  const k = p.input;
+  let dx = 0, dy = 0;
+  if (k.w) dy -= 1;
+  if (k.s) dy += 1;
+  if (k.a) dx -= 1;
+  if (k.d) dx += 1;
+  if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+  moveEntity(p, dx * p.speed * dt, dy * p.speed * dt, p.r, false);
+  p.angle = Math.atan2(k.wy - p.y, k.wx - p.x);
+}
+
+// ---------- Zombies ----------
+function spawnZombie() {
+  let x, y, tries = 0;
+  do {
+    x = Math.random() * WORLD_W;
+    y = Math.random() * WORLD_H;
+    tries++;
+  } while ((alivePlayers().some(p => Math.hypot(x - p.x, y - p.y) < 450) || hitsWall(x, y, 15)) && tries < 30);
+  const speed = 0.7 + game.wave * 0.12 + Math.random() * 0.4;
+  const hp = Math.min(4, 1 + Math.floor(game.wave / 4));     // health never goes above 4
+  game.zombies.push({ x, y, s: 30, speed, hp, hit: 0, dead: false });
+}
+
+function damageZombie(z, dmg) {
+  if (z.dead) return;
+  z.hp -= dmg;
+  z.hit = 6;
+  if (z.hp <= 0) {
+    z.dead = true;
+    game.score += 10;
+    burst(z.x, z.y, '#3fb950', 10, 3);
+    burst(z.x, z.y, '#7ee787', 6, 2);
+    if (Math.random() < 0.18) {
+      const kinds = Object.keys(CRATES);
+      game.pickups.push({ x: z.x, y: z.y, type: kinds[Math.floor(Math.random() * kinds.length)], life: 900 });
+    }
+  }
+}
+
+// ---------- Explosions, bullets, particles ----------
+function burst(x, y, color, n, speed) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = speed * (0.4 + Math.random());
+    game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 20 + Math.random() * 20, max: 40, color });
+  }
+}
+
+function detonateBarrel(b) {
+  if (!game.barrels.includes(b)) return;
+  game.barrels = game.barrels.filter(q => q !== b);
+  game.score += 5;
+  explode(b.x, b.y, 70, 3);
+}
+
+function explode(x, y, r, dmg) {
+  game.effects.push({ x, y, r, life: 18, max: 18 });
+  burst(x, y, '#ffa657', 24, 6);
+  burst(x, y, '#ffd33d', 12, 4);
+  game.shake = Math.max(game.shake, 10);
+  for (const z of game.zombies) if (!z.dead && Math.hypot(z.x - x, z.y - y) < r + z.s / 2) damageZombie(z, dmg);
+  for (const p of alivePlayers()) {
+    if (Math.hypot(p.x - x, p.y - y) < r + p.r) { p.hp -= 12; p.flash = 6; }
+  }
+  for (const q of game.walls) {
+    if (!q.placed) continue;
+    const nx = Math.max(q.x, Math.min(x, q.x + q.w));
+    const ny = Math.max(q.y, Math.min(y, q.y + q.h));
+    if (Math.hypot(nx - x, ny - y) < r) q.hp -= dmg;
+  }
+  game.walls = game.walls.filter(q => !(q.placed && q.hp <= 0));
+  for (const b of game.barrels.slice()) if (Math.hypot(b.x - x, b.y - y) < r) detonateBarrel(b);
+}
+
+// A rocket explodes once, when it stops.
+function explodeBullet(b) {
+  b.life = 0;
+  if (b.boom && !b.exploded) {
+    b.exploded = true;
+    explode(b.x, b.y, b.boom.r, b.boom.dmg);
+  }
+}
+
+// ---------- Shooting and items for one player ----------
+function shootP(p) {
+  const w = WEAPONS[p.cur];
+  if (w.kind || p.cd > 0) return;
+  if (p.ammo[p.cur] <= 0) { p.cur = 'pistol'; return; }
+  p.cd = w.cd;
+  p.ammo[p.cur]--;
+  burst(p.x + Math.cos(p.angle) * 22, p.y + Math.sin(p.angle) * 22, w.color, 4, 2);
+  for (let i = 0; i < w.pellets; i++) {
+    const off = w.pellets === 1
+      ? (Math.random() - 0.5) * 2 * w.spread
+      : (i / (w.pellets - 1) - 0.5) * 2 * w.spread;
+    const a = p.angle + off;
+    const sp = w.speed * (0.9 + Math.random() * 0.2);
+    game.bullets.push({
+      x: p.x + Math.cos(p.angle) * 18, y: p.y + Math.sin(p.angle) * 18,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: w.life, dmg: w.dmg || 1, color: w.color, boom: w.boom || null, exploded: false
+    });
+  }
+}
+
+// Grenades fly toward the mouse (up to 300 away). Mines, barrels and walls go in front of you.
+function aimPoint(p) {
+  const dx = p.input.wx - p.x, dy = p.input.wy - p.y;
+  const d = Math.hypot(dx, dy);
+  const k = d > 300 ? 300 / d : 1;
+  return { x: p.x + dx * k, y: p.y + dy * k };
+}
+
+function frontPoint(p) {
+  return {
+    x: Math.min(WORLD_W - 10, Math.max(10, p.x + Math.cos(p.angle) * 45)),
+    y: Math.min(WORLD_H - 10, Math.max(10, p.y + Math.sin(p.angle) * 45))
+  };
+}
+
+function useItemP(p) {
+  const w = WEAPONS[p.cur];
+  if (!w.kind || p.cd > 0 || p.ammo[p.cur] <= 0) return;
+  let ok = true;
+  if (w.kind === 'throw') {
+    const t = aimPoint(p);
+    const T = 50;
+    const sp = Math.hypot(t.x - p.x, t.y - p.y) / T;
+    const ang = Math.atan2(t.y - p.y, t.x - p.x);
+    game.grenades.push({ x: p.x, y: p.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, timer: T });
+  } else {
+    const at = frontPoint(p);
+    if (w.kind === 'mine') {
+      game.mines.push({ x: at.x, y: at.y, arm: 60 });
+    } else if (w.kind === 'barrel') {
+      ok = canPlace(at.x, at.y, 14);
+      if (ok) game.barrels.push({ x: at.x, y: at.y });
+    } else if (w.kind === 'wall') {
+      ok = canPlace(at.x, at.y, 20) && !hitsMine(at.x, at.y, 20);
+      if (ok) game.walls.push({ x: at.x - 20, y: at.y - 20, w: 40, h: 40, hp: 5, placed: true });
+    }
+  }
+  if (ok) { p.cd = w.cd; p.ammo[p.cur]--; }
+}
+
+function pickUp(p, type) {
+  if (type === 'health') {
+    p.hp = Math.min(100, p.hp + 25);
+    p.notice = { text: 'Healed +25', life: 90 };
+  } else {
+    p.ammo[type] += CRATES[type].add;
+    p.notice = { text: WEAPONS[type].name + ' +' + CRATES[type].add, life: 90 };
+  }
+}
+
+// Carry out the one-off things a player did (weapon keys, wheel, click)
+function applyActions(p) {
+  for (const a of p.actions) {
+    if (a.startsWith('weapon:')) {
+      const k = a.slice(7);
+      if (p.ammo[k] > 0) p.cur = k;
+    } else if (a === 'wheel+' || a === 'wheel-') {
+      const owned = ORDER.filter(k => p.ammo[k] > 0);
+      let i = owned.indexOf(p.cur);
+      if (i < 0) i = 0;
+      i = (i + (a === 'wheel+' ? 1 : -1) + owned.length) % owned.length;
+      p.cur = owned[i];
+    } else if (a === 'use') {
+      useItemP(p);
+    }
+  }
+  p.actions = [];
+}
+
+// ---------- One step of the world (runs on the host, or in solo) ----------
+function simulate(dt) {
+  if (game.over) return;
+
+  for (const p of game.players) {
+    if (p.dead) continue;
+    applyActions(p);
+    movePlayer(p, dt);
+    if (p.cd > 0) { p.cd -= dt; if (p.cd < 0) p.cd = 0; }
+    if (p.input.down) shootP(p);
+    if (p.flash > 0) p.flash -= dt;
+    if (p.notice) { p.notice.life -= dt; if (p.notice.life <= 0) p.notice = null; }
+  }
+
+  // Spawn zombies
+  if (game.toSpawn > 0) {
+    game.spawnTimer -= dt;
+    if (game.spawnTimer <= 0) {
+      spawnZombie();
+      game.toSpawn--;
+      game.spawnTimer = Math.max(20, 70 - game.wave * 4);
+    }
+  }
+
+  // Bullets fly. They stop at walls, barrels and the map edge.
+  for (const b of game.bullets) {
+    if (b.life <= 0) continue;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.life -= dt;
+    const bar = game.barrels.find(q => Math.abs(b.x - q.x) < 14 && Math.abs(b.y - q.y) < 14);
+    if (bar) {
+      if (b.boom) explodeBullet(b);
+      else { b.life = 0; detonateBarrel(bar); }
+      continue;
+    }
+    const hitW = game.walls.find(q => q.placed && b.x > q.x && b.x < q.x + q.w && b.y > q.y && b.y < q.y + q.h);
+    if (hitW) {
+      hitW.hp -= b.dmg;
+      if (hitW.hp <= 0) game.walls = game.walls.filter(q => q !== hitW);
+      explodeBullet(b);
+      continue;
+    }
+    if (hitsWall(b.x, b.y, 0) || b.x < -20 || b.y < -20 || b.x > WORLD_W + 20 || b.y > WORLD_H + 20) explodeBullet(b);
+    if (b.life <= 0) explodeBullet(b);
+  }
+
+  // Bullets hit zombies
+  for (const b of game.bullets) {
+    if (b.life <= 0) continue;
+    for (const z of game.zombies) {
+      if (z.dead) continue;
+      if (Math.abs(b.x - z.x) < z.s / 2 && Math.abs(b.y - z.y) < z.s / 2) {
+        if (b.boom) explodeBullet(b);
+        else { damageZombie(z, b.dmg); b.life = 0; }
+        break;
+      }
+    }
+  }
+  game.bullets = game.bullets.filter(b => b.life > 0);
+
+  // Grenades fly, then explode
+  for (const g of game.grenades) {
+    g.timer -= dt;
+    const nx = g.x + g.vx * dt, ny = g.y + g.vy * dt;
+    if (!hitsWall(nx, ny, 4)) { g.x = nx; g.y = ny; }
+    else { g.vx = 0; g.vy = 0; }
+    if (g.timer <= 0) { explode(g.x, g.y, 85, 5); g.dead = true; }
+  }
+  game.grenades = game.grenades.filter(g => !g.dead);
+
+  // Mines go off when a zombie or a player steps on them (after arming)
+  for (const m of game.mines) {
+    m.arm -= dt;
+    const stepped = alivePlayers().some(p => Math.hypot(p.x - m.x, p.y - m.y) < p.r + 7);
+    const zed = game.zombies.some(z => !z.dead && Math.hypot(z.x - m.x, z.y - m.y) < 24);
+    if (m.arm <= 0 && (stepped || zed)) { explode(m.x, m.y, 75, 4); m.dead = true; }
+  }
+  game.mines = game.mines.filter(m => !m.dead);
+  game.zombies = game.zombies.filter(z => !z.dead);
+
+  // Zombies chase the nearest living player, and turn round walls when blocked
+  for (const z of game.zombies) {
+    let target = null, bd = Infinity;
+    for (const p of alivePlayers()) {
+      const d = Math.hypot(p.x - z.x, p.y - z.y);
+      if (d < bd) { bd = d; target = p; }
+    }
+    if (!target) break;
+    const toP = Math.atan2(target.y - z.y, target.x - z.x);
+    const step = z.speed * dt;
+    const bx = z.x, by = z.y;
+    for (const t of TURNS) {
+      const a = toP + t;
+      moveEntity(z, Math.cos(a) * step, Math.sin(a) * step, z.s / 2, true);
+      if (Math.hypot(z.x - bx, z.y - by) > step * 0.5) break;
+      z.x = bx; z.y = by;
+    }
+    z.hit = Math.max(0, z.hit - dt);
+  }
+
+  // Zombies push each other apart so they don't stack
+  const Z = game.zombies;
+  for (let i = 0; i < Z.length; i++) {
+    for (let j = i + 1; j < Z.length; j++) {
+      const a = Z[i], b = Z[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let d = Math.hypot(dx, dy);
+      if (d < 0.01) { const r = Math.random() * Math.PI * 2; dx = Math.cos(r); dy = Math.sin(r); d = 1; }
+      if (d < a.s) {
+        const push = (a.s - d) / 2, nx = dx / d, ny = dy / d;
+        moveEntity(a, -nx * push, -ny * push, a.s / 2, true);
+        moveEntity(b, nx * push, ny * push, b.s / 2, true);
+      }
+    }
+  }
+
+  // Zombies touching a player hurt them
+  for (const z of game.zombies) {
+    for (const p of alivePlayers()) {
+      if (Math.abs(p.x - z.x) < z.s / 2 + p.r + 2 && Math.abs(p.y - z.y) < z.s / 2 + p.r + 2) {
+        p.hp -= 0.35 * dt;
+        p.flash = 6;
+      }
+    }
+  }
+
+  // Crates: walk over them to pick them up
+  for (const pk of game.pickups) {
+    pk.life -= dt;
+    for (const p of alivePlayers()) {
+      if (pk.life > 0 && Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 12) {
+        pickUp(p, pk.type);
+        pk.life = 0;
+      }
+    }
+  }
+  game.pickups = game.pickups.filter(pk => pk.life > 0);
+
+  // Particles and explosions fade out
+  for (const q of game.particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; q.life -= dt; }
+  game.particles = game.particles.filter(q => q.life > 0);
+  for (const e of game.effects) e.life -= dt;
+  game.effects = game.effects.filter(e => e.life > 0);
+  if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 0.8);
+
+  // Next wave when every zombie in this wave is gone
+  if (game.toSpawn === 0 && game.zombies.length === 0) {
+    game.wave++;
+    game.toSpawn = waveSize(game.wave) * game.players.length;
+    game.spawnTimer = 60;
+    for (const p of alivePlayers()) p.hp = Math.min(100, p.hp + 15);
+  }
+
+  // Players who run out of health are down. The game ends when everyone is down.
+  for (const p of game.players) {
+    if (!p.dead && p.hp <= 0) { p.dead = true; p.hp = 0; p.flash = 0; }
+  }
+  if (game.players.every(p => p.dead)) game.over = true;
+}
+
+// ---------- Drawing ----------
+function drawWall(w) {
+  const nearlyBroken = w.placed && w.hp <= 2;   // your walls turn brown when about to break
+  ctx.fillStyle = nearlyBroken ? '#8b5a2b' : '#545d68';
+  ctx.fillRect(w.x, w.y, w.w, w.h);
+  ctx.strokeStyle = nearlyBroken ? '#b07a45' : '#8b949e';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(w.x, w.y, w.w, w.h);
+  // Brick pattern: rows of bricks, each row offset by half a brick
+  ctx.save();
+  ctx.beginPath(); ctx.rect(w.x, w.y, w.w, w.h); ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+  ctx.lineWidth = 1;
+  for (let y = w.y; y < w.y + w.h; y += 8) {
+    const row = Math.round((y - w.y) / 8);
+    ctx.beginPath(); ctx.moveTo(w.x, y); ctx.lineTo(w.x + w.w, y); ctx.stroke();
+    for (let x = w.x + (row % 2) * 8; x < w.x + w.w; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 8); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPlayer(p, isMe) {
+  const col = p.dead ? '#484f58' : p.flash > 0 ? '#f85149' : (isMe ? '#58a6ff' : '#f0883e');
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, p.r, p.r, 4, 0, 0, Math.PI * 2); ctx.fill();
+  if (!p.dead) {
+    ctx.save();
+    ctx.rotate(p.angle);
+    ctx.fillStyle = '#30363d';
+    ctx.fillRect(6, -4, 18, 8);
+    ctx.fillStyle = '#e6edf3';
+    ctx.fillRect(22, -3, 4, 6);
+    ctx.restore();
+  }
+  ctx.fillStyle = col;
+  ctx.strokeStyle = isMe ? '#1f6feb' : '#bd561d';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-p.r, -p.r, p.r * 2, p.r * 2, 7); ctx.fill(); ctx.stroke();
+  if (p.dead) {
+    ctx.strokeStyle = '#f85149';
+    ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = '600 12px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(p.name, 0, -p.r - 4);
+  ctx.restore();
+}
+
+function draw() {
+  if (!game) {
+    ctx.fillStyle = '#16191e';
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+  ctx.fillStyle = '#16191e';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  const sh = game.shake || 0;
+  ctx.translate(-cam.x + (Math.random() - 0.5) * sh, -cam.y + (Math.random() - 0.5) * sh);
+
+  // Floor
+  ctx.fillStyle = '#1f2328';
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  ctx.strokeStyle = '#2d333b';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= WORLD_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+  for (let y = 0; y <= WORLD_H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+  for (const w of game.walls) drawWall(w);
+
+  // Barrels
+  ctx.font = 'bold 12px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const b of game.barrels) {
+    ctx.fillStyle = '#bd561d';
+    ctx.beginPath(); ctx.arc(b.x, b.y, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffa657'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.fillText('B', b.x, b.y + 1);
+  }
+
+  // Mines (grey while arming, red when live)
+  for (const m of game.mines) {
+    ctx.fillStyle = m.arm > 0 ? '#484f58' : '#f85149';
+    ctx.beginPath(); ctx.arc(m.x, m.y, 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Crates
+  for (const pk of game.pickups) {
+    const c = pk.type === 'health' ? CRATES.health : CRATES.shotgun;
+    ctx.fillStyle = c.col;
+    ctx.fillRect(pk.x - 10, pk.y - 10, 20, 20);
+  }
+
+  // Grenades in the air
+  for (const g of game.grenades) {
+    ctx.fillStyle = '#3d444d';
+    ctx.strokeStyle = '#8b949e'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // Bullets and rockets, with a glow
+  for (const b of game.bullets) {
+    ctx.fillStyle = b.color;
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.boom ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Zombies
+  const t = performance.now() / 1000;
+  for (const z of game.zombies) {
+    let target = null, bd = Infinity;
+    for (const p of alivePlayers()) {
+      const d = Math.hypot(p.x - z.x, p.y - z.y);
+      if (d < bd) { bd = d; target = p; }
+    }
+    const fa = target ? Math.atan2(target.y - z.y, target.x - z.x) : 0;
+    const wob = Math.sin(t * 9 + z.x * 0.1) * 1.2;
+    ctx.save();
+    ctx.translate(z.x, z.y + wob * 0.4);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, z.s / 2 - 1, z.s / 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = z.hit > 0 ? '#ffffff' : '#3fb950';
+    ctx.strokeStyle = '#1a7f37';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-z.s / 2, -z.s / 2, z.s, z.s, 6); ctx.fill(); ctx.stroke();
+    for (const side of [-1, 1]) {
+      const ex = Math.cos(fa) * 4 - Math.sin(fa) * side * 5;
+      const ey = Math.sin(fa) * 4 + Math.cos(fa) * side * 5;
+      ctx.fillStyle = '#f0f6f0';
+      ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b62324';
+      ctx.beginPath(); ctx.arc(ex + Math.cos(fa) * 1.2, ey + Math.sin(fa) * 1.2, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Explosions
+  for (const e of game.effects) {
+    const k = 1 - e.life / e.max;
+    ctx.globalAlpha = 0.6 * (1 - k);
+    ctx.fillStyle = '#ffa657';
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * (0.4 + 0.6 * k), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Sparks and blood
+  for (const q of game.particles) {
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.fillStyle = q.color;
+    ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Players: you in blue, your friend in orange
+  game.players.forEach((p, i) => drawPlayer(p, i === myIndex));
+
+  ctx.restore();
+
+  // Aim marker and placement preview (screen position)
+  if (mouse.inside && !game.over) {
+    const me = game.players[myIndex];
+    const kind = me && WEAPONS[me.cur].kind;
+    if (kind === 'mine' || kind === 'barrel' || kind === 'wall') {
+      const at = frontPoint(me);
+      const sx = at.x - cam.x, sy = at.y - cam.y;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (kind === 'wall') ctx.rect(sx - 20, sy - 20, 40, 40);
+      else ctx.arc(sx, sy, kind === 'barrel' ? 14 : 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2);
+    ctx.moveTo(mouse.x - 14, mouse.y); ctx.lineTo(mouse.x - 4, mouse.y);
+    ctx.moveTo(mouse.x + 4, mouse.y); ctx.lineTo(mouse.x + 14, mouse.y);
+    ctx.moveTo(mouse.x, mouse.y - 14); ctx.lineTo(mouse.x, mouse.y - 4);
+    ctx.moveTo(mouse.x, mouse.y + 4); ctx.lineTo(mouse.x, mouse.y + 14);
+    ctx.stroke();
+  }
+
+  // Your pickup message, e.g. "Shotgun +20"
+  const mine = game.players[myIndex];
+  if (mine && mine.notice) {
+    ctx.globalAlpha = Math.min(1, mine.notice.life / 30);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 22px system-ui';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(W / 2 - 110, 40, 220, 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(mine.notice.text, W / 2, 60);
+    ctx.globalAlpha = 1;
+  }
+
+  if (paused && mode !== 'guest') {
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 32px system-ui';
+    ctx.fillText('Paused', W / 2, H / 2 - 4);
+    ctx.font = '16px system-ui';
+    ctx.fillText('Click Pause again to continue', W / 2, H / 2 + 26);
+  }
+}
+
+function updateCam() {
+  if (!game) return;
+  const p = game.players[myIndex] || game.players[0];
+  cam.x = Math.max(0, Math.min(WORLD_W - W, p.x - W / 2));
+  cam.y = Math.max(0, Math.min(WORLD_H - H, p.y - H / 2));
+}
+
+function updateHud() {
+  if (!game) return;
+  const p = game.players[myIndex];
+  document.getElementById('score').textContent = game.score;
+  document.getElementById('wave').textContent = game.wave;
+  const a = p.ammo[p.cur];
+  document.getElementById('weapon').textContent = WEAPONS[p.cur].name + ' (' + (a >= BIG / 2 ? '∞' : a) + ')';
+  const bar = document.getElementById('hp');
+  bar.style.width = Math.max(0, p.hp) + '%';
+  bar.style.background = p.hp > 50 ? '#1a7f37' : p.hp > 25 ? '#bf8700' : '#cf222e';
+  const friend = game.players.find((q, i) => i !== myIndex);
+  const fe = document.getElementById('friend');
+  if (friend) {
+    fe.classList.remove('hidden');
+    fe.textContent = friend.name + ': ' + (friend.dead ? 'down' : Math.round(friend.hp) + ' hp');
+  } else {
+    fe.classList.add('hidden');
+  }
+}
+
+function updateOverlay() {
+  const over = document.getElementById('over');
+  if (game && game.over) {
+    over.classList.remove('hidden');
+    document.getElementById('final').textContent = 'Score: ' + game.score + '   ·   Wave: ' + game.wave;
+    const isHost = mode !== 'guest';
+    document.getElementById('again').classList.toggle('hidden', !isHost);
+    document.getElementById('overWait').classList.toggle('hidden', isHost);
+  } else {
+    over.classList.add('hidden');
+  }
+}
+
+// ---------- Main loop ----------
+function readLocal() {
+  return {
+    w: !!(keys['w'] || keys['arrowup']),
+    a: !!(keys['a'] || keys['arrowleft']),
+    s: !!(keys['s'] || keys['arrowdown']),
+    d: !!(keys['d'] || keys['arrowright']),
+    wx: mouse.wx, wy: mouse.wy, down: mouse.down
+  };
+}
+
+function loop(now) {
+  if (!loopRunning) return;
+  const dt = Math.min(3, (now - lastTime) / 16.67);
+  lastTime = now;
+
+  if (mode === 'guest') {
+    if (now - lastSend > 50) {
+      send({ t: 'in', i: readLocal(), acts: localActions.splice(0) });
+      lastSend = now;
+    }
+  } else {
+    const p0 = game.players[0];
+    p0.input = readLocal();
+    p0.actions.push(...localActions.splice(0));
+    if (!paused) simulate(dt);
+    if (now - lastSend > 50) {
+      send({ t: 'state', g: game });
+      lastSend = now;
+    }
+  }
+
+  updateCam();
+  mouse.wx = mouse.x + cam.x;
+  mouse.wy = mouse.y + cam.y;
+  updateHud();
+  updateOverlay();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function beginPlay() {
+  localActions.length = 0;
+  paused = false;
+  document.getElementById('menu').classList.add('hidden');
+  if (!loopRunning) {
+    loopRunning = true;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+
+function togglePause() {
+  if (!game || game.over || mode === 'guest') return;
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+  if (!paused) lastTime = performance.now();
+}
+
+// ---------- Input events ----------
+function setAim(e) {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * (W / r.width);
+  mouse.y = (e.clientY - r.top) * (H / r.height);
+  mouse.wx = mouse.x + cam.x;
+  mouse.wy = mouse.y + cam.y;
+}
+canvas.addEventListener('pointermove', setAim);
+canvas.addEventListener('pointerdown', e => { setAim(e); mouse.down = true; localActions.push('use'); });
+canvas.addEventListener('pointerenter', () => { mouse.inside = true; });
+canvas.addEventListener('pointerleave', () => { mouse.inside = false; });
+window.addEventListener('pointerup', () => { mouse.down = false; });
+
+window.addEventListener('wheel', e => {
+  if (!game) return;
+  e.preventDefault();
+  localActions.push(e.deltaY > 0 ? 'wheel+' : 'wheel-');
+}, { passive: false });
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (!game) return;
+  if (k === 'p' || k === 'escape') togglePause();
+  if (/^[1-9]$/.test(k)) localActions.push('weapon:' + ORDER[Number(k) - 1]);
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+document.getElementById('pauseBtn').onclick = togglePause;
+document.getElementById('homeBtn').onclick = goHome;
+
+// Back to the home menu: close this tab if the game was opened from the room, else go to the home page.
+
+
+// ---------- Room version: this page runs inside the Games room. The room page carries the messages. ----------
+const params = new URLSearchParams(location.search);
+mode = params.get('role') === 'guest' ? 'guest' : 'host';
+myIndex = mode === 'guest' ? 1 : 0;
+const myDisplay = (params.get('name') || 'Player').slice(0, 12);
+const friendDisplay = (params.get('friend') || 'Friend').slice(0, 12);
+const send = m => parent.postMessage(m, '*');
+
+if (mode === 'host') {
+  document.getElementById('menuText').textContent = friendDisplay + ' is in the room. Press Start when ready.';
+  document.getElementById('startCoop').classList.remove('hidden');
+} else {
+  document.getElementById('menuText').textContent = 'Waiting for ' + friendDisplay + ' to start the game...';
+}
+
+document.getElementById('startCoop').onclick = () => {
+  game = newGame([myDisplay, friendDisplay]);
+  beginPlay();
+};
+document.getElementById('again').onclick = () => {
+  if (mode !== 'host') return;
+  game = newGame([myDisplay, friendDisplay]);
+  beginPlay();
+};
+
+// Messages from the room page: the host's world for the friend, and the friend's keys for the host
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.t === 'state' && mode === 'guest') {
+    game = d.g;
+    if (!loopRunning) beginPlay();
+  } else if (d.t === 'in' && mode === 'host' && game && game.players[1]) {
+    game.players[1].input = d.i;
+    game.players[1].actions.push(...d.acts);
+  }
+});
+
+// Leave: the room page closes this game for both players
+function goHome() { send({ t: 'leave' }); }
+
+draw();
+</script>
+</body>
+</html>
