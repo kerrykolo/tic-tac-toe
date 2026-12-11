@@ -70,6 +70,14 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 #status:empty{display:none}
 #result{color:var(--muted);font-size:15px}
 #score{color:var(--muted);font-size:15px}
+#score:not(.hidden){display:inline-block;margin:0 0 12px;padding:8px 12px;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600}
+/* Rock Paper Scissors: three big move tiles */
+#rpsRow:not(.hidden){display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}
+#rpsRow button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;font-size:16px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+#rpsRow button:hover:not(:disabled){border-color:var(--accent);background:#f6f9ff}
+#rpsRow button:disabled{opacity:.5}
+.move-icon{font-size:34px;line-height:1}
+#result{margin-top:12px}
 /* Players */
 #players{margin:12px 0;padding:0;font-size:16px}
 #players div{padding:6px 0;border-bottom:1px solid #eef1f4}
@@ -93,6 +101,8 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 16px}
 .topbar h1{margin:0}
 .topbar-actions{display:flex;gap:8px}
+.title-row{display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border-color:var(--line)}
 #leaveBtn,#logoutBtn{padding:7px 12px;font-size:14px}
 #room > #status{order:0}
 #room > #nameEdit{order:1;display:flex;gap:8px;align-items:center}
@@ -127,7 +137,10 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 <body>
 
 <div class="topbar">
-  <h1>Games</h1>
+  <div class="title-row">
+    <button id="homeBtn" class="icon-btn hidden" title="Home" aria-label="Home" onclick="chooseGame()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <h1>Games</h1>
+  </div>
   <div class="topbar-actions">
     <button id="leaveBtn" class="hidden" onclick="leaveRoom()">Leave</button>
     <button id="logoutBtn" class="hidden" onclick="logout()">Log out</button>
@@ -165,8 +178,7 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
   <h2>Play on this device</h2>
   <div class="games">
     <button onclick="startLocal('ttt')">Tic Tac Toe<small>two people take turns on this device</small></button>
-    <button onclick="startLocal('rps')">Rock Paper Scissors<small>two people take turns on this device</small></button>
-  </div>
+    <button onclick="startLocal('rps')">Rock Paper Scissors<small>two people take turns on this device</small></button>  </div>
 
   </div>
 </section>
@@ -192,6 +204,7 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
     <div class="games">
       <button onclick="startOnline('ttt')">Tic Tac Toe<small>two players, with your friend online</small></button>
       <button onclick="startOnline('rps')">Rock Paper Scissors<small>two players, with your friend online</small></button>
+      <button onclick="window.open('Boxhead/index.html', '_blank')">Boxhead<small>one player, opens in a new tab</small></button>
     </div>
   </div>
 
@@ -199,9 +212,9 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
     <p id="score" class="hidden"></p>
     <div id="board"></div>
     <div id="rpsRow" class="row hidden">
-      <button id="rock" onclick="pickMove('rock')">Rock</button>
-      <button id="paper" onclick="pickMove('paper')">Paper</button>
-      <button id="scissors" onclick="pickMove('scissors')">Scissors</button>
+      <button id="rock" onclick="pickMove('rock')"><span class="move-icon">✊</span>Rock</button>
+      <button id="paper" onclick="pickMove('paper')"><span class="move-icon">✋</span>Paper</button>
+      <button id="scissors" onclick="pickMove('scissors')"><span class="move-icon">✌️</span>Scissors</button>
     </div>
     <p id="result"></p>
     <div class="row">
@@ -387,6 +400,7 @@ function rejoinKicked() {
 }
 
 function renderRoom() {
+  if (el('game').classList.contains('hidden')) el('homeBtn').classList.add('hidden');
   el('playersBox').classList.toggle('hidden', !isHost);
   el('nameEdit').classList.toggle('hidden', isHost || local);
   el('roomShare').classList.toggle('hidden', !(isHost && !local));
@@ -478,6 +492,7 @@ function beginGame(key, opts) {
   el('playersBox').classList.add('hidden');
   el('ask').classList.add('hidden');
   el('game').classList.remove('hidden');
+  el('homeBtn').classList.toggle('hidden', !canChoose());
   if (!isHost && !soloRoom) el('leaveBtn').classList.remove('hidden');
   el('board').classList.toggle('hidden', key !== 'ttt');
   el('rpsRow').classList.toggle('hidden', key !== 'rps');
@@ -502,6 +517,7 @@ function chooseGame() {
     // Back from a solo game to the room's game picker.
     local = false; isHost = true; soloRoom = false; activeGame = null; over = false;
     el('game').classList.add('hidden');
+    say('');
     return renderRoom();
   }
   if (conn?.open) conn.send({ type: 'end' });
@@ -513,7 +529,7 @@ function endGameView() {
   over = false;
   el('game').classList.add('hidden');
   renderRoom();
-  if (!isHost) say('Waiting for the host to pick a game…');
+  say(isHost ? '' : 'Waiting for the host to pick a game…');
 }
 
 // The host logs out: back to the login screen.
