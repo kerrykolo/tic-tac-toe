@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width">
+<style>
+#board{display:grid;grid-template-columns:repeat(3,80px);gap:4px}
+#board button{height:80px;font-size:40px}
+</style>
+<button onclick="host()">Host</button>
+<input id="code" placeholder="Code">
+<button onclick="join()">Join</button>
+<p id="status"></p>
+<div id="board"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+let peer, conn, me, turn = 'X';
+const el = id => document.getElementById(id);
+const say = t => el('status').textContent = t;
+const cells = [...Array(9)].map((_, i) => {
+  const b = el('board').appendChild(document.createElement('button'));
+  b.onclick = () => {
+    if (conn?.open && turn === me && !b.textContent && !winner()) {
+      play(i); conn.send(i);
+    }
+  };
+  return b;
+});
+function winner() {
+  for (const l of ['012','345','678','036','147','258','048','246']) {
+    const [a,b,c] = [...l].map(i => cells[i].textContent);
+    if (a && a === b && b === c) return a;
+  }
+}
+function play(i) {
+  cells[i].textContent = turn;
+  turn = turn === 'X' ? 'O' : 'X';
+  show();
+}
+function show() {
+  say(winner() ? winner() + ' wins!'
+    : cells.every(c => c.textContent) ? 'Draw'
+    : 'You are ' + me + '. Turn: ' + turn);
+}
+function setup(c) {
+  conn = c;
+  c.on('open', show);
+  c.on('data', play);
+  c.on('close', () => say('Friend left'));
+}
+function host() {
+  const code = Math.floor(1000 + Math.random() * 9000);
+  me = 'X';
+  peer = new Peer('ttt-demo-' + code);
+  peer.on('open', () => say('Share code: ' + code));
+  peer.on('connection', c => conn ? c.close() : setup(c));
+  peer.on('error', e => say(e.type));
+}
+function join() {
+  me = 'O';
+  peer = new Peer();
+  peer.on('open', () => setup(peer.connect('ttt-demo-' + el('code').value.trim())));
+  peer.on('error', e => say(e.type));
+}
+</script>
