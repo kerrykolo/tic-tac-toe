@@ -448,6 +448,18 @@ function simulate(dt) {
       const d = Math.hypot(p.x - z.x, p.y - z.y);
       if (d < bd) { bd = d; target = p; }
     }
+    z.hit = Math.max(0, z.hit - dt);
+    // A zombie that has hardly moved for about a second wanders in a random direction for a moment
+    z.stuckT = (z.stuckT || 0) + dt;
+    if (z.stuckT >= 40) {
+      if (Math.hypot(z.x - (z.lx ?? z.x), z.y - (z.ly ?? z.y)) < 3) { z.wander = 30; z.wanderA = Math.random() * Math.PI * 2; }
+      z.stuckT = 0; z.lx = z.x; z.ly = z.y;
+    }
+    if (z.wander > 0) {
+      z.wander -= dt;
+      moveEntity(z, Math.cos(z.wanderA) * z.speed * dt, Math.sin(z.wanderA) * z.speed * dt, z.s / 2, true);
+      continue;
+    }
     if (!target) break;
     const toP = Math.atan2(target.y - z.y, target.x - z.x);
     const step = z.speed * dt;
@@ -458,7 +470,6 @@ function simulate(dt) {
       if (Math.hypot(z.x - bx, z.y - by) > step * 0.5) break;
       z.x = bx; z.y = by;
     }
-    z.hit = Math.max(0, z.hit - dt);
   }
 
   // Zombies push each other apart so they don't stack
