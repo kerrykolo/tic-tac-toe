@@ -2,11 +2,7 @@ const el = id => document.getElementById(id);
 const say = t => el('status').textContent = t;
 const ROOM = 'room-';
 
-// Each game plugs into the room through these steps.
-// start(opts): begin a new game. receive(data): handle a message from the other player.
-// reset(): clear for a rematch. rematchMsg: the message sent to the other player on a rematch.
 const GAME_HOOKS = {};
-// Each game in games.js gets the same steps: start it in the game frame, pass messages to it, and reset it.
 GAMES.forEach(g => {
   if (!g.file) return;
   GAME_HOOKS[g.key] = {
@@ -18,7 +14,6 @@ GAMES.forEach(g => {
   };
 });
 
-// Build the game buttons from games.js.
 function gameButton(name, text, onclick) {
   const b = document.createElement('button');
   b.textContent = name;
@@ -38,24 +33,16 @@ function buildGameButtons() {
 }
 buildGameButtons();
 
-// Room state
 let peer = null, conn = null, pending = null, pendingName = '';
 let isHost = false, local = false, myName = '', friendName = '', code = '', declined = false;
 let activeGame = null;
 
-// Tic Tac Toe state
-// Rock Paper Scissors state
-// Shared
 let over = false;
 
 function showSection(id) {
   ['home', 'room'].forEach(s => el(s).classList.toggle('hidden', s !== id));
 }
 
-
-// ---------- Room: invite, join, accept ----------
-
-// The room code and link show straight away; a friend can join with them at any time.
 function startRoom() {
   isHost = true; local = false; friendName = ''; declined = false; activeGame = null;
   myName = 'Host';
@@ -71,7 +58,6 @@ function joinRoom() {
   const typed = el('code').value.trim();
   if (!typed) return el('homeMsg').textContent = 'Type the code first';
   if (peer) peer.destroy();
-  // Use the name the friend last set (rejoin keeps it), else the name typed on the join screen.
   myName = el('newName').value.trim() || el('name').value.trim() || 'Friend';
   el('newName').value = myName;
   isHost = false; local = false; friendName = ''; declined = false; activeGame = null;
@@ -90,18 +76,14 @@ function joinRoom() {
     conn.on('data', onData);
     conn.on('close', onFriendLeft);
     conn.on('error', e => say('Connection failed: ' + e.type));
-    // If the host never answers, say so instead of staying on "Connecting…".
     const attempt = conn;
     setTimeout(() => { if (conn === attempt && !attempt.open) say('Could not reach the host. Press Join again.'); }, 10000);
   });
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No room with that code' : 'Error: ' + e.type));
 }
 
-// Host: someone tried to join. Keep them pending until the host accepts.
 function onIncoming(c) {
-  // A friend is already in the room: turn this one away.
   if (conn?.open) return c.close();
-  // A request is still waiting (for example, from a friend who reloaded): replace it with this one.
   if (pending) {
     const old = pending;
     pending = null;
@@ -120,7 +102,6 @@ function onIncoming(c) {
   });
 }
 
-// A join request waits until the game on screen ends, then shows.
 let pendingAsk = '';
 function askToJoin(name) {
   if (activeGame) { pendingAsk = name; return; }
@@ -155,14 +136,12 @@ function decline() {
   say('Waiting for a friend to join…');
 }
 
-// The host removed the friend from the room.
 function kickFriend() {
   const c = conn;
   if (!c) return;
   hostKicked = true;
   c.send({ type: 'kicked' });
   setTimeout(() => c.close(), 300);
-  // Update the host's screen now, so the friend is removed even if the close event is late.
   conn = null;
   friendName = '';
   activeGame = null;
@@ -173,8 +152,8 @@ function kickFriend() {
   say('Waiting for a friend to join…');
 }
 
-let kicked = false;     // this player was removed by the host
-let hostKicked = false; // this host removed the friend
+let kicked = false;
+let hostKicked = false;
 
 function onFriendLeft() {
   el('rematchAsk').classList.add('hidden');
@@ -184,7 +163,6 @@ function onFriendLeft() {
   over = false;
   el('game').classList.add('hidden');
   if (kicked) {
-    // Removed by the host: show only the message and Join again.
     el('leaveBtn').classList.add('hidden');
     el('playersBox').classList.add('hidden');
     el('rejoinBtn').classList.remove('hidden');
@@ -232,10 +210,8 @@ function renderRoom() {
     name.textContent = (isHost ? '• ' : '') + t;
     d.appendChild(name);
     if (!isHost) {
-      // Friend: the name shows large in a box above the wait message.
       d.style.cssText = 'font-size:18px;font-weight:700;border:1px solid #d8dee4;border-left:4px solid #0969da;border-radius:10px;padding:12px 16px;margin-bottom:12px';
     }
-    // The host can kick the friend (line 2). The host's own row has no button.
     if (isHost && !local && i === 1) {
       const k = document.createElement('button');
       k.className = 'kick';
@@ -249,7 +225,6 @@ function renderRoom() {
   el('picker').classList.toggle('hidden', !(isHost && !activeGame));
 }
 
-// Briefly change the Share button to "Copied!" so the player knows the link is copied.
 function flashCopied() {
   ['roomShare', 'share'].forEach(id => {
     const b = el(id);
@@ -264,11 +239,7 @@ function shareLink() {
   prompt('Copy this link:', url);
 }
 
-// ---------- Starting and ending games ----------
-
-// Host picks a game; the guest is told which game and their symbol.
 function startOnline(key) {
-  // No friend in the room: play the game on this device instead.
   if (!conn?.open || !friendName) return startLocal(key, true);
   const msg = { type: 'game', game: key };
   if (key === 'ttt') {
@@ -277,11 +248,10 @@ function startOnline(key) {
     msg.you = Math.random() < 0.5 ? 'X' : 'O';
   }
   conn.send(msg);
-  local = false; // an online game is never a one-device game
+  local = false;
   beginGame(key, { size: msg.size, win: msg.win, mine: msg.you === 'X' ? 'O' : 'X' });
 }
 
-// fromRoom: the host is alone in the room, so the host has no Leave button.
 let soloRoom = false;
 
 function startLocal(key, fromRoom) {
@@ -292,7 +262,6 @@ function startLocal(key, fromRoom) {
   beginGame(key, { size: 3, win: 3 });
 }
 
-// Games that are one file run in the game frame. The frame asks for "start" once it has loaded.
 let framePending = null;
 
 function openGameFrame(file, opts) {
@@ -322,21 +291,19 @@ function beginGame(key, opts) {
   el('picker').classList.add('hidden');
   el('playersBox').classList.add('hidden');
   el('ask').classList.add('hidden');
-  say(''); // no waiting or join messages while a game is on screen
+  say('');
   el('game').classList.remove('hidden');
   el('homeBtn').classList.toggle('hidden', !canChoose());
   if (!isHost && !soloRoom) el('leaveBtn').classList.remove('hidden');
   GAME_HOOKS[key].start(opts);
 }
 
-// The host can choose another game: in a room, or alone in the room.
 function canChoose() {
   return (isHost && !local) || soloRoom;
 }
 
 function chooseGame() {
   if (soloRoom) {
-    // Back from a solo game to the room's game picker.
     local = false; isHost = true; soloRoom = false; activeGame = null; over = false;
     el('game').classList.add('hidden');
     say('');
@@ -355,7 +322,6 @@ function endGameView() {
   if (pendingAsk) { const n = pendingAsk; pendingAsk = ''; askToJoin(n); }
 }
 
-// The host logs out: back to the login screen.
 function logout() {
   sessionStorage.removeItem('loggedInAs');
   location.href = 'index.html';
@@ -365,21 +331,18 @@ function leaveRoom() {
   location.reload();
 }
 
-// Set when this player has asked for a rematch and is waiting for the other.
 let wantRematch = false;
 
 function playAgain() {
-  // Online: either player asks. If both ask, the game restarts.
   if (local) return startRematch(false);
   if (wantRematch) return;
-  if (!el('rematchAsk').classList.contains('hidden')) return acceptRematch(); // they already asked
+  if (!el('rematchAsk').classList.contains('hidden')) return acceptRematch();
   wantRematch = true;
   if (conn?.open) conn.send({ type: 'rematch-request' });
   el('again').classList.add('hidden');
   say('Asked your friend for a rematch…');
 }
 
-// notify: tell the other player too (false when both already agreed).
 function startRematch(notify) {
   const hook = GAME_HOOKS[activeGame];
   if (!hook) return;
@@ -398,9 +361,6 @@ function declineRematch() {
   say('You said no to a rematch.');
 }
 
-// ---------- Messages ----------
-
-// The friend changed their name. Update the list, or the pending request if not accepted yet.
 function changeName() {
   const name = el('newName').value.trim();
   if (!name) return;
@@ -435,7 +395,7 @@ function onData(d) {
     return;
   }
   if (d.type === 'rematch-request') {
-    if (wantRematch) return startRematch(false); // both asked: restart
+    if (wantRematch) return startRematch(false);
     el('rematchText').textContent = (friendName || 'Your friend') + ' wants a rematch.';
     el('rematchAsk').classList.remove('hidden');
     return;
@@ -449,10 +409,6 @@ function onData(d) {
   const hook = GAME_HOOKS[activeGame];
   if (hook) hook.receive(d);
 }
-
-// ---------- Start from a shared link ----------
-
-// ---------- Log in ----------
 
 const ACCOUNT = { user: 'Kerry', pass: '1234' };
 
@@ -469,12 +425,10 @@ function login() {
 
 const joinParam = new URLSearchParams(location.search).get('join');
 
-// The host's name is the logged-in username. A friend types their own name and needs no login.
 function startApp(name) {
   el('login').classList.add('hidden');
   showSection('home');
   if (joinParam) {
-    // Friend's link: name box, Join button and the wait message only.
     el('nameBox').classList.remove('hidden');
     el('code').value = joinParam;
     el('hostBlock').classList.add('hidden');
@@ -482,7 +436,6 @@ function startApp(name) {
     el('joinBtn').classList.remove('hidden');
     el('homeMsg').textContent = 'Type your name and press Join. You will wait for the host to let you in.';
   } else {
-    // Host's page: name comes from the login.
     el('name').value = name;
     el('nameBox').classList.add('hidden');
     startRoom();

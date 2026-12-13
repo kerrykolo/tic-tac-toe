@@ -26,7 +26,6 @@
   button:disabled { opacity:.5; cursor:default; }
   button.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
   button.ghost:hover { background:#f0f3f6; }
-  /* Main actions: one blue accent, as on the Games page */
   #startCoop, #again { background:var(--accent); border-color:var(--accent); color:#fff; }
   #startCoop:hover:not(:disabled), #again:hover:not(:disabled) { background:#0858b8; border-color:#0858b8; }
   h2 { font-size:18px; font-weight:600; color:var(--ink); }
@@ -75,9 +74,6 @@
 </div>
 
 <script>
-// Boxhead: the game itself (zombies, weapons, map, crates). Used by the solo page and the room page.
-// When the page sits inside the Games room, the world is sent up to the room page; alone, nothing is sent.
-// Messages go to the room page in the shared form: { t: 'send', d: ... }.
 const send = m => {
   if (window.parent === window) return;
   const d = m.t === 'state' ? { type: 'box-state', g: m.g, paused }
@@ -87,10 +83,10 @@ const send = m => {
 };
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;     // what you see
-const WORLD_W = 1200, WORLD_H = 800;           // the whole map
+const W = canvas.width, H = canvas.height;
+const WORLD_W = 1200, WORLD_H = 800;
 const WALL_SCALE = 0.75;
-const BIG = 1e9;                               // "unlimited" pistol ammo (a number, so it can be sent over the network)
+const BIG = 1e9;
 const ORDER = ['pistol', 'shotgun', 'mg', 'rifle', 'rocket', 'grenade', 'mine', 'barrel', 'wall'];
 const TURNS = [0, 0.785, -0.785, 1.571, -1.571, 2.356, -2.356];
 
@@ -106,7 +102,6 @@ const WEAPONS = {
   wall:    { name: 'Wall',    kind: 'wall',   cd: 30 }
 };
 
-// Crates: ammo for a weapon, or a heal. All red crates look the same, so you find out on pickup.
 const CRATES = {
   shotgun: { col: '#f85149', add: 20 },
   mg:      { col: '#f85149', add: 120 },
@@ -119,7 +114,6 @@ const CRATES = {
   health:  { col: '#3fb950' }
 };
 
-// Map walls (designed for 1600x1000, shrunk to fit the map)
 const BASE_WALLS = [
   { x: 300,  y: 200, w: 260, h: 24 }, { x: 1040, y: 200, w: 260, h: 24 },
   { x: 1040, y: 776, w: 260, h: 24 },
@@ -129,20 +123,14 @@ const BASE_WALLS = [
 ];
 const scaleWall = w => ({ x: w.x * WALL_SCALE, y: w.y * WALL_SCALE, w: w.w * WALL_SCALE, h: w.h * WALL_SCALE, placed: false });
 
-// ---------- Input on this device ----------
 const keys = {};
 const mouse = { x: W / 2, y: H / 2, wx: W / 2, wy: H / 2, down: false, inside: false };
 const cam = { x: 0, y: 0 };
-const localActions = [];      // one-off things you did: 'use', 'weapon:shotgun', 'wheel+', 'wheel-'
+const localActions = [];
 
-// ---------- Game state ----------
-// `game` is the whole world. The host (or a solo player) runs it. A guest only shows what the host sends.
 let game = null;
-let mode = 'solo';            // 'solo' | 'host' | 'guest'
-let myIndex = 0;              // which player is this device (host and solo = 0, guest = 1)
-let peer = null, conn = null;
-let roomCode = '';
-let guestName = '';
+let mode = 'solo';
+let myIndex = 0;
 let loopRunning = false, paused = false;
 let lastTime = 0, lastSend = 0;
 
@@ -170,7 +158,6 @@ function newGame(names) {
 
 function alivePlayers() { return game.players.filter(p => !p.dead); }
 
-// ---------- Collision and movement ----------
 function hitsWall(x, y, half) {
   for (const w of game.walls) if (x + half > w.x && x - half < w.x + w.w && y + half > w.y && y - half < w.y + w.h) return true;
   for (const b of game.barrels) if (x + half > b.x - 14 && x - half < b.x + 14 && y + half > b.y - 14 && y - half < b.y + 14) return true;
@@ -181,7 +168,6 @@ function hitsMine(x, y, half) {
   return game.mines.some(m => Math.abs(x - m.x) < half + 7 && Math.abs(y - m.y) < half + 7);
 }
 
-// Move a box along x, then y. Zombies also stop at the edge of any living player.
 function moveEntity(e, dx, dy, half, isZombie) {
   const blocked = (x, y) => hitsWall(x, y, half) ||
     (isZombie && alivePlayers().some(p => Math.abs(x - p.x) < half + p.r && Math.abs(y - p.y) < half + p.r));
@@ -210,7 +196,6 @@ function movePlayer(p, dt) {
   p.angle = Math.atan2(k.wy - p.y, k.wx - p.x);
 }
 
-// ---------- Zombies ----------
 function spawnZombie() {
   let x, y, tries = 0;
   do {
@@ -219,7 +204,7 @@ function spawnZombie() {
     tries++;
   } while ((alivePlayers().some(p => Math.hypot(x - p.x, y - p.y) < 450) || hitsWall(x, y, 15)) && tries < 30);
   const speed = 0.7 + game.wave * 0.12 + Math.random() * 0.4;
-  const hp = Math.min(4, 1 + Math.floor(game.wave / 4));     // health never goes above 4
+  const hp = Math.min(4, 1 + Math.floor(game.wave / 4));
   game.zombies.push({ x, y, s: 30, speed, hp, hit: 0, dead: false });
 }
 
@@ -239,7 +224,6 @@ function damageZombie(z, dmg) {
   }
 }
 
-// ---------- Explosions, bullets, particles ----------
 function burst(x, y, color, n, speed) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -274,7 +258,6 @@ function explode(x, y, r, dmg) {
   for (const b of game.barrels.slice()) if (Math.hypot(b.x - x, b.y - y) < r) detonateBarrel(b);
 }
 
-// A rocket explodes once, when it stops.
 function explodeBullet(b) {
   b.life = 0;
   if (b.boom && !b.exploded) {
@@ -283,7 +266,6 @@ function explodeBullet(b) {
   }
 }
 
-// ---------- Shooting and items for one player ----------
 function shootP(p) {
   const w = WEAPONS[p.cur];
   if (w.kind || p.cd > 0) return;
@@ -305,7 +287,6 @@ function shootP(p) {
   }
 }
 
-// Grenades fly toward the mouse (up to 300 away). Mines, barrels and walls go in front of you.
 function aimPoint(p) {
   const dx = p.input.wx - p.x, dy = p.input.wy - p.y;
   const d = Math.hypot(dx, dy);
@@ -355,7 +336,6 @@ function pickUp(p, type) {
   }
 }
 
-// Carry out the one-off things a player did (weapon keys, wheel, click)
 function applyActions(p) {
   for (const a of p.actions) {
     if (a.startsWith('weapon:')) {
@@ -374,7 +354,6 @@ function applyActions(p) {
   p.actions = [];
 }
 
-// ---------- One step of the world (runs on the host, or in solo) ----------
 function simulate(dt) {
   if (game.over) return;
 
@@ -388,7 +367,6 @@ function simulate(dt) {
     if (p.notice) { p.notice.life -= dt; if (p.notice.life <= 0) p.notice = null; }
   }
 
-  // Spawn zombies
   if (game.toSpawn > 0) {
     game.spawnTimer -= dt;
     if (game.spawnTimer <= 0) {
@@ -398,7 +376,6 @@ function simulate(dt) {
     }
   }
 
-  // Bullets fly. They stop at walls, barrels and the map edge.
   for (const b of game.bullets) {
     if (b.life <= 0) continue;
     b.x += b.vx * dt;
@@ -421,7 +398,6 @@ function simulate(dt) {
     if (b.life <= 0) explodeBullet(b);
   }
 
-  // Bullets hit zombies
   for (const b of game.bullets) {
     if (b.life <= 0) continue;
     for (const z of game.zombies) {
@@ -435,7 +411,6 @@ function simulate(dt) {
   }
   game.bullets = game.bullets.filter(b => b.life > 0);
 
-  // Grenades fly, then explode
   for (const g of game.grenades) {
     g.timer -= dt;
     const nx = g.x + g.vx * dt, ny = g.y + g.vy * dt;
@@ -445,7 +420,6 @@ function simulate(dt) {
   }
   game.grenades = game.grenades.filter(g => !g.dead);
 
-  // Mines go off when a zombie or a player steps on them (after arming)
   for (const m of game.mines) {
     m.arm -= dt;
     const stepped = alivePlayers().some(p => Math.hypot(p.x - m.x, p.y - m.y) < p.r + 7);
@@ -455,7 +429,6 @@ function simulate(dt) {
   game.mines = game.mines.filter(m => !m.dead);
   game.zombies = game.zombies.filter(z => !z.dead);
 
-  // Zombies chase the nearest living player, and turn round walls when blocked
   for (const z of game.zombies) {
     let target = null, bd = Infinity;
     for (const p of alivePlayers()) {
@@ -463,7 +436,6 @@ function simulate(dt) {
       if (d < bd) { bd = d; target = p; }
     }
     z.hit = Math.max(0, z.hit - dt);
-    // A zombie that has hardly moved for about a second wanders in a random direction for a moment
     z.stuckT = (z.stuckT || 0) + dt;
     if (z.stuckT >= 40) {
       if (Math.hypot(z.x - (z.lx ?? z.x), z.y - (z.ly ?? z.y)) < 3) { z.wander = 30; z.wanderA = Math.random() * Math.PI * 2; }
@@ -486,7 +458,6 @@ function simulate(dt) {
     }
   }
 
-  // Zombies push each other apart so they don't stack
   const Z = game.zombies;
   for (let i = 0; i < Z.length; i++) {
     for (let j = i + 1; j < Z.length; j++) {
@@ -502,7 +473,6 @@ function simulate(dt) {
     }
   }
 
-  // Zombies touching a player hurt them
   for (const z of game.zombies) {
     for (const p of alivePlayers()) {
       if (Math.abs(p.x - z.x) < z.s / 2 + p.r + 2 && Math.abs(p.y - z.y) < z.s / 2 + p.r + 2) {
@@ -512,7 +482,6 @@ function simulate(dt) {
     }
   }
 
-  // Crates: walk over them to pick them up
   for (const pk of game.pickups) {
     pk.life -= dt;
     for (const p of alivePlayers()) {
@@ -524,14 +493,12 @@ function simulate(dt) {
   }
   game.pickups = game.pickups.filter(pk => pk.life > 0);
 
-  // Particles and explosions fade out
   for (const q of game.particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; q.life -= dt; }
   game.particles = game.particles.filter(q => q.life > 0);
   for (const e of game.effects) e.life -= dt;
   game.effects = game.effects.filter(e => e.life > 0);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 0.8);
 
-  // Players cannot walk through each other: push overlapping players apart
   const alive = alivePlayers();
   for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
     const a = alive[i], b = alive[j];
@@ -546,32 +513,27 @@ function simulate(dt) {
     }
   }
 
-  // Next wave when every zombie in this wave is gone
   if (game.toSpawn === 0 && game.zombies.length === 0) {
     game.wave++;
     game.toSpawn = waveSize(game.wave) * game.players.length;
     game.spawnTimer = 60;
     for (const p of alivePlayers()) p.hp = Math.min(100, p.hp + 15);
-    // Dead players come back at the new wave, with a pistol and more health each wave
     for (const p of game.players) if (p.dead) { p.dead = false; p.hp = Math.min(100, 30 + game.wave * 5); p.cur = 'pistol'; }
   }
 
-  // Players who run out of health are down. The game ends when everyone is down.
   for (const p of game.players) {
     if (!p.dead && p.hp <= 0) { p.dead = true; p.hp = 0; p.flash = 0; }
   }
   if (game.players.every(p => p.dead)) game.over = true;
 }
 
-// ---------- Drawing ----------
 function drawWall(w) {
-  const nearlyBroken = w.placed && w.hp <= 2;   // your walls turn brown when about to break
+  const nearlyBroken = w.placed && w.hp <= 2;
   ctx.fillStyle = nearlyBroken ? '#8b5a2b' : '#545d68';
   ctx.fillRect(w.x, w.y, w.w, w.h);
   ctx.strokeStyle = nearlyBroken ? '#b07a45' : '#8b949e';
   ctx.lineWidth = 2;
   ctx.strokeRect(w.x, w.y, w.w, w.h);
-  // Brick pattern: rows of bricks, each row offset by half a brick
   ctx.save();
   ctx.beginPath(); ctx.rect(w.x, w.y, w.w, w.h); ctx.clip();
   ctx.strokeStyle = 'rgba(0,0,0,0.28)';
@@ -630,7 +592,6 @@ function draw() {
   const sh = game.shake || 0;
   ctx.translate(-cam.x + (Math.random() - 0.5) * sh, -cam.y + (Math.random() - 0.5) * sh);
 
-  // Floor
   ctx.fillStyle = '#1f2328';
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
   ctx.strokeStyle = '#2d333b';
@@ -640,7 +601,6 @@ function draw() {
 
   for (const w of game.walls) drawWall(w);
 
-  // Barrels
   ctx.font = 'bold 12px system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -652,27 +612,23 @@ function draw() {
     ctx.fillText('B', b.x, b.y + 1);
   }
 
-  // Mines (grey while arming, red when live)
   for (const m of game.mines) {
     ctx.fillStyle = m.arm > 0 ? '#484f58' : '#f85149';
     ctx.beginPath(); ctx.arc(m.x, m.y, 7, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Crates
   for (const pk of game.pickups) {
     const c = pk.type === 'health' ? CRATES.health : CRATES.shotgun;
     ctx.fillStyle = c.col;
     ctx.fillRect(pk.x - 10, pk.y - 10, 20, 20);
   }
 
-  // Grenades in the air
   for (const g of game.grenades) {
     ctx.fillStyle = '#3d444d';
     ctx.strokeStyle = '#8b949e'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // Bullets and rockets, with a glow
   for (const b of game.bullets) {
     ctx.fillStyle = b.color;
     ctx.shadowColor = b.color;
@@ -681,7 +637,6 @@ function draw() {
     ctx.shadowBlur = 0;
   }
 
-  // Zombies
   const t = performance.now() / 1000;
   for (const z of game.zombies) {
     let target = null, bd = Infinity;
@@ -710,7 +665,6 @@ function draw() {
     ctx.restore();
   }
 
-  // Explosions
   for (const e of game.effects) {
     const k = 1 - e.life / e.max;
     ctx.globalAlpha = 0.6 * (1 - k);
@@ -719,7 +673,6 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
-  // Sparks and blood
   for (const q of game.particles) {
     ctx.globalAlpha = Math.max(0, q.life / q.max);
     ctx.fillStyle = q.color;
@@ -727,12 +680,10 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // Players: you in blue, your friend in orange
   game.players.forEach((p, i) => drawPlayer(p, i === myIndex));
 
   ctx.restore();
 
-  // Aim marker and placement preview (screen position)
   if (mouse.inside && !game.over) {
     const me = game.players[myIndex];
     const kind = me && WEAPONS[me.cur].kind;
@@ -759,7 +710,6 @@ function draw() {
     ctx.stroke();
   }
 
-  // Your pickup message, e.g. "Shotgun +20"
   const mine = game.players[myIndex];
   if (mine && mine.notice) {
     ctx.globalAlpha = Math.min(1, mine.notice.life / 30);
@@ -826,7 +776,6 @@ function updateOverlay() {
   }
 }
 
-// ---------- Main loop ----------
 function readLocal() {
   return {
     w: !!(keys['w'] || keys['arrowup']),
@@ -880,13 +829,12 @@ function beginPlay() {
 
 function togglePause() {
   if (!game || game.over) return;
-  if (mode === 'guest') return send({ t: 'pause' }); // the host decides, and tells the friend
+  if (mode === 'guest') return send({ t: 'pause' });
   paused = !paused;
   document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
   if (!paused) lastTime = performance.now();
 }
 
-// ---------- Input events ----------
 function setAim(e) {
   const r = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - r.left) * (W / r.width);
@@ -919,21 +867,14 @@ window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 document.getElementById('pauseBtn').onclick = togglePause;
 document.getElementById('homeBtn').onclick = () => goHome();
 
-// Back to the home menu: close this tab if the game was opened from the room, else go to the home page.
-
-
-
 </script>
 <script>
-// ---------- Room version: this page can run inside the Games room frame. ----------
-// The room page sends { t: "start", opts } and { t: "recv", d }. This page sends { t: "send", d }, { t: "choose" } and { t: "ready" }.
 const inRoom = window.parent !== window;
 const params = new URLSearchParams(location.search);
 let solo = !inRoom || params.has("solo");
 mode = solo ? "solo" : "host";
 myIndex = 0;
 let myDisplay = "Player", friendDisplay = "Friend";
-// Inside the Games room the page title is not needed
 document.querySelector(".title-row h1").style.display = "none";
 if (inRoom) document.getElementById("homeBtn").style.display = "none";
 
@@ -962,7 +903,6 @@ document.getElementById("again").onclick = () => {
   beginPlay();
 };
 
-// Messages from the room page
 window.addEventListener("message", e => {
   if (e.source !== window.parent) return;
   const m = e.data || {};
@@ -990,7 +930,6 @@ window.addEventListener("message", e => {
   }
 });
 
-// Home: in the room, the room page ends the game for both players. Solo, it leaves this page.
 function goHome() {
   if (!solo) return window.parent.postMessage({ t: "choose" }, "*");
   if (window.opener) window.close(); else location.href = "index.html";

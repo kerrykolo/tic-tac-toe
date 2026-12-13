@@ -32,9 +32,6 @@
   <button id="choose" class="hidden">Choose another game</button>
 </div>
 <script>
-// Rock Paper Scissors: the picks, the scores and the rounds.
-// The room page (index.html) opens this file and sends it "start", "recv" and "reset" messages.
-// This file sends back "send" (a pick), "again", "choose", and "ready" (when it has loaded).
 
 const MOVES = ['rock', 'paper', 'scissors'];
 const RPS_NAMES = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
@@ -44,7 +41,6 @@ let myPick = null, theirPick = null, localFirst = null, myScore = 0, theirScore 
 const say = t => document.getElementById('status').textContent = t;
 const toRoom = msg => parent.postMessage(msg, '*');
 
-// Returns 1 if a beats b, -1 if b beats a, 0 for a tie.
 function compare(a, b) {
   if (a === b) return 0;
   return (a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper') ? 1 : -1;
@@ -62,7 +58,6 @@ function showScore() {
   document.getElementById('score').textContent = nameMe() + ' ' + myScore + ' – ' + theirScore + ' ' + nameThem() + ' (first to 2 wins)';
 }
 
-// Both sides see the same two picks, so both compute the same result.
 function checkRound() {
   if (!myPick || !theirPick) return;
   const r = compare(myPick, theirPick);
@@ -118,7 +113,6 @@ function resetRps() {
   updateButtons();
 }
 
-// Picks from the other player.
 function receive(d) {
   if (d.type === 'pick') {
     theirPick = d.m;

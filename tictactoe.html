@@ -23,9 +23,6 @@
   <button id="choose" class="hidden">Choose another game</button>
 </div>
 <script>
-// Tic Tac Toe: the board, the moves and the rules.
-// The room page (index.html) opens this file and sends it "start", "recv" and "reset" messages.
-// This file sends back "send" (a move), "again", "choose", and "ready" (when it has loaded).
 
 let me = null, local = false, canChooseNow = false, turn = 'X', size = 3, win = 3, board = [], cellEls = [], LINES = [], over = false;
 
@@ -113,7 +110,6 @@ function resetTTT() {
   showTTT();
 }
 
-// Moves from the other player.
 function receive(d) {
   if (d.type === 'move') {
     if (over || board[d.i]) return;

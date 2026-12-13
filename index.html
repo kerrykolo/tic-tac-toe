@@ -19,7 +19,6 @@ input,select,button{font-size:16px;padding:6px 10px}
 #status{margin:10px 0;font-weight:bold}
 button:disabled{opacity:.5}
 
-/* Layout clean-up: one neutral palette, consistent spacing and button style */
 body{color:#1f2328;background:#fff;padding:0 16px 40px;margin:0 auto;max-width:520px;line-height:1.4}
 h1{font-size:28px;font-weight:700;margin:24px 0 8px;letter-spacing:-0.01em}
 h2{font-size:18px;font-weight:600;margin:24px 0 10px;color:#1f2328}
@@ -40,7 +39,6 @@ button:hover:not(:disabled){background:#eaeef2}
 .box{border:1px solid #d0d7de;border-left:4px solid #0969da;border-radius:8px;padding:14px 16px;margin:14px 0;background:#f6f8fa;max-width:none}
 #rematchAsk button,#ask button{margin-top:4px}
 
-/* Design pass: light page, white cards, one blue accent for main actions */
 :root{--ink:#1f2328;--muted:#57606a;--line:#d8dee4;--accent:#0969da;--accent-ink:#fff;--card:#fff;--page:#f4f6f8}
 body{background:var(--page);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;padding:24px 16px 56px;max-width:560px}
 h1{font-size:26px;font-weight:700;margin:0 0 16px;color:var(--ink)}
@@ -54,28 +52,21 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(9,
 button{font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:9px 16px;cursor:pointer;transition:background .12s,border-color .12s}
 button:hover:not(:disabled){background:#f0f3f6;border-color:#c3ccd5}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* Main actions */
 #joinBtn,#rejoinBtn,#again,#choose,#rematchAsk button:first-child,#ask button:first-child,
 section > .row > button[onclick="login()"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 #joinBtn:hover,#rejoinBtn:hover,#again:hover,#choose:hover{background:#0858b8;border-color:#0858b8}
-/* Status line */
 #status{font-size:15px;font-weight:600;color:var(--ink);background:#eef4ff;border-radius:8px;padding:10px 12px;margin:12px 0}
 #status:empty{display:none}
-/* Players */
 #players{margin:12px 0;padding:0;font-size:16px}
 #players div{padding:6px 0;border-bottom:1px solid #eef1f4}
 #players div:last-child{border-bottom:none}
-/* Game picker cards */
 .games{gap:10px;max-width:none}
 .games button{display:block;width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .games button:hover:not(:disabled){border-color:var(--accent);background:#f6f9ff}
 .games small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:4px}
-/* Invite and request boxes */
 .box{background:#fff8e6;border:1px solid #f0d68a;border-left:4px solid #d4a017;border-radius:10px;padding:14px 16px;margin:14px 0}
-/* Placement: room card is a column; Leave sits top-right, actions sit under the player list */
 #room{display:flex;flex-direction:column;gap:12px}
 #room > p{margin:0}
-/* Header: title on the left, Leave and Log out on the right, on the same line */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 16px}
 .topbar h1{margin:0}
 .topbar-actions{display:flex;gap:8px}
@@ -97,11 +88,9 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 #room #roomShare{padding:7px 14px;font-size:14px}
 .kick{margin-left:10px;padding:3px 10px;font-size:13px;color:#cf222e;border-color:#f0c4c8;background:#fff}
 .kick:hover:not(:disabled){background:#fff5f5;border-color:#cf222e}
-/* Row spacing and small text */
 .row{gap:10px;margin:6px 0}
 #homeMsg{color:var(--muted);font-size:15px}
 #loginMsg{color:#cf222e;font-size:14px;margin:8px 0 0}
-/* Login card: labels stacked above full-width fields, one full-width button */
 #login{max-width:420px}
 #login h2{margin:0 0 16px}
 #login .row{display:block;margin:0 0 14px}
