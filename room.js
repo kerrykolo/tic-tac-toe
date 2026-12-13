@@ -60,7 +60,8 @@ function joinRoom() {
   if (peer) peer.destroy();
   myName = el('newName').value.trim() || el('name').value.trim() || 'Friend';
   el('newName').value = myName;
-  isHost = false; local = false; friendName = ''; declined = false; activeGame = null;
+  isHost = false; local = false; friendName = ''; declined = false; full = false; activeGame = null;
+  el('rejoinBtn').classList.add('hidden');
   code = typed;
   showSection('room');
   el('game').classList.add('hidden');
@@ -77,13 +78,20 @@ function joinRoom() {
     conn.on('close', onFriendLeft);
     conn.on('error', e => say('Connection failed: ' + e.type));
     const attempt = conn;
-    setTimeout(() => { if (conn === attempt && !attempt.open) say('Could not reach the host. Press Join again.'); }, 10000);
+    setTimeout(() => {
+      if (conn === attempt && !attempt.open) { el('rejoinBtn').classList.remove('hidden'); say('Could not reach the host. Press Join again.'); }
+    }, 10000);
   });
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No room with that code' : 'Error: ' + e.type));
 }
 
 function onIncoming(c) {
-  if (conn?.open) return c.close();
+  if (conn?.open) {
+    // Room full: tell the joiner, then close.
+    const reply = () => { c.send({ type: 'full' }); setTimeout(() => c.close(), 300); };
+    if (c.open) reply(); else c.on('open', reply);
+    return;
+  }
   if (pending) {
     const old = pending;
     pending = null;
@@ -153,6 +161,7 @@ function kickFriend() {
 }
 
 let kicked = false;
+let full = false;
 let hostKicked = false;
 
 function onFriendLeft() {
@@ -170,6 +179,7 @@ function onFriendLeft() {
   }
   renderRoom();
   if (declined) return say('The host did not let you in.');
+  if (full) return;
   if (hostKicked) {
     hostKicked = false;
     return renderRoom();
@@ -398,6 +408,11 @@ function onData(d) {
     el('leaveBtn').classList.remove('hidden');
     renderRoom();
     return say('Waiting for the host to pick a game…');
+  }
+  if (d.type === 'full') {
+    full = true;
+    el('rejoinBtn').classList.remove('hidden');
+    return say('The room is full. Only two players can be in a room.');
   }
   if (d.type === 'declined') {
     declined = true;
