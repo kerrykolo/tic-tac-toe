@@ -9,23 +9,27 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--page); color:var(--ink); }
   .wrap { max-width:840px; margin:0 auto; padding:24px 16px 40px; }
-  h1 { font-size:26px; margin:0; }
+  h1 { font-size:26px; font-weight:700; margin:0; color:var(--ink); }
   .title-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
   .icon-btn { width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center; background:#fff; color:var(--ink); border-color:var(--line); }
   .icon-btn:hover { background:#f0f3f6; }
   .hud { display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-weight:600; }
   .bar { flex:1; min-width:140px; height:12px; background:#eaeef2; border-radius:6px; overflow:hidden; max-width:260px; }
   .bar > div { height:100%; width:100%; background:#1a7f37; transition:width .15s; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; position:relative; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; position:relative; box-shadow:0 1px 2px rgba(31,35,40,.05); }
   canvas { display:block; width:100%; height:auto; border-radius:8px; background:#1f2328; cursor:none; touch-action:none; }
   .msg { position:absolute; inset:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(255,255,255,.95); border-radius:8px; text-align:center; padding:16px; }
   .msg p { margin:0; color:var(--muted); max-width:460px; }
   .hidden { display:none !important; }
-  button { font:inherit; font-weight:600; font-size:15px; padding:9px 18px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
-  button:hover { background:#0858b8; }
+  button { font:inherit; font-weight:600; font-size:15px; padding:9px 16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; transition:background .12s,border-color .12s; }
+  button:hover:not(:disabled) { background:#f0f3f6; border-color:#c3ccd5; }
   button:disabled { opacity:.5; cursor:default; }
   button.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
   button.ghost:hover { background:#f0f3f6; }
+  /* Main actions: one blue accent, as on the Games page */
+  #startCoop, #again { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #startCoop:hover:not(:disabled), #again:hover:not(:disabled) { background:#0858b8; border-color:#0858b8; }
+  h2 { font-size:18px; font-weight:600; color:var(--ink); }
   input { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:170px; }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
   .code { font-size:30px; font-weight:700; letter-spacing:6px; }
@@ -71,6 +75,16 @@
 </div>
 
 <script>
+// Boxhead: the game itself (zombies, weapons, map, crates). Used by the solo page and the room page.
+// When the page sits inside the Games room, the world is sent up to the room page; alone, nothing is sent.
+// Messages go to the room page in the shared form: { t: 'send', d: ... }.
+const send = m => {
+  if (window.parent === window) return;
+  const d = m.t === 'state' ? { type: 'box-state', g: m.g, paused }
+    : m.t === 'pause' ? { type: 'box-pause' }
+    : { type: 'box-in', i: m.i, acts: m.acts };
+  window.parent.postMessage({ t: 'send', d }, '*');
+};
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;     // what you see
@@ -517,12 +531,29 @@ function simulate(dt) {
   game.effects = game.effects.filter(e => e.life > 0);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 0.8);
 
+  // Players cannot walk through each other: push overlapping players apart
+  const alive = alivePlayers();
+  for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
+    const a = alive[i], b = alive[j];
+    let dx = b.x - a.x, dy = b.y - a.y;
+    let dist = Math.hypot(dx, dy);
+    if (dist === 0) { dx = 1; dy = 0; dist = 1; }
+    const min = a.r + b.r;
+    if (dist < min) {
+      const push = (min - dist) / 2, nx = dx / dist, ny = dy / dist;
+      a.x -= nx * push; a.y -= ny * push;
+      b.x += nx * push; b.y += ny * push;
+    }
+  }
+
   // Next wave when every zombie in this wave is gone
   if (game.toSpawn === 0 && game.zombies.length === 0) {
     game.wave++;
     game.toSpawn = waveSize(game.wave) * game.players.length;
     game.spawnTimer = 60;
     for (const p of alivePlayers()) p.hp = Math.min(100, p.hp + 15);
+    // Dead players come back at the new wave, with a pistol and more health each wave
+    for (const p of game.players) if (p.dead) { p.dead = false; p.hp = Math.min(100, 30 + game.wave * 5); p.cur = 'pistol'; }
   }
 
   // Players who run out of health are down. The game ends when everyone is down.
@@ -742,7 +773,7 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
-  if (paused && mode !== 'guest') {
+  if (paused) {
     ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
@@ -776,7 +807,7 @@ function updateHud() {
   const fe = document.getElementById('friend');
   if (friend) {
     fe.classList.remove('hidden');
-    fe.textContent = friend.name + ': ' + (friend.dead ? 'down' : Math.round(friend.hp) + ' hp');
+    fe.textContent = friend.name + ': ' + (friend.dead ? 'down' : 'live');
   } else {
     fe.classList.add('hidden');
   }
@@ -848,7 +879,8 @@ function beginPlay() {
 }
 
 function togglePause() {
-  if (!game || game.over || mode === 'guest') return;
+  if (!game || game.over) return;
+  if (mode === 'guest') return send({ t: 'pause' }); // the host decides, and tells the friend
   paused = !paused;
   document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
   if (!paused) lastTime = performance.now();
@@ -885,53 +917,86 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
 document.getElementById('pauseBtn').onclick = togglePause;
-document.getElementById('homeBtn').onclick = goHome;
+document.getElementById('homeBtn').onclick = () => goHome();
 
 // Back to the home menu: close this tab if the game was opened from the room, else go to the home page.
 
 
-// ---------- Room version: this page runs inside the Games room. The room page carries the messages. ----------
+
+</script>
+<script>
+// ---------- Room version: this page can run inside the Games room frame. ----------
+// The room page sends { t: "start", opts } and { t: "recv", d }. This page sends { t: "send", d }, { t: "choose" } and { t: "ready" }.
+const inRoom = window.parent !== window;
 const params = new URLSearchParams(location.search);
-mode = params.get('role') === 'guest' ? 'guest' : 'host';
-myIndex = mode === 'guest' ? 1 : 0;
-const myDisplay = (params.get('name') || 'Player').slice(0, 12);
-const friendDisplay = (params.get('friend') || 'Friend').slice(0, 12);
-const send = m => parent.postMessage(m, '*');
+let solo = !inRoom || params.has("solo");
+mode = solo ? "solo" : "host";
+myIndex = 0;
+let myDisplay = "Player", friendDisplay = "Friend";
 // Inside the Games room the page title is not needed
-document.querySelector('.title-row h1').style.display = 'none';
+document.querySelector(".title-row h1").style.display = "none";
+if (inRoom) document.getElementById("homeBtn").style.display = "none";
 
-if (mode === 'host') {
-  document.getElementById('menuText').textContent = friendDisplay + ' is in the room. Press Start when ready.';
-  document.getElementById('startCoop').classList.remove('hidden');
-} else {
-  document.getElementById('menuText').textContent = 'Waiting for ' + friendDisplay + ' to start the game...';
+function setupMenu() {
+  if (solo) {
+    document.getElementById("menuText").textContent = "Zombie boxes come from every side. The map is bigger than the screen, so move around.";
+    document.getElementById("startCoop").textContent = "Start";
+    document.getElementById("startCoop").classList.remove("hidden");
+  } else if (mode === "host") {
+    document.getElementById("menuText").textContent = friendDisplay + " is in the room. Press Start when ready.";
+    document.getElementById("startCoop").classList.remove("hidden");
+  } else {
+    document.getElementById("menuText").textContent = "Waiting for " + friendDisplay + " to start the game...";
+    document.getElementById("startCoop").classList.add("hidden");
+  }
 }
+setupMenu();
 
-document.getElementById('startCoop').onclick = () => {
-  game = newGame([myDisplay, friendDisplay]);
+document.getElementById("startCoop").onclick = () => {
+  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
   beginPlay();
 };
-document.getElementById('again').onclick = () => {
-  if (mode !== 'host') return;
-  game = newGame([myDisplay, friendDisplay]);
+document.getElementById("again").onclick = () => {
+  if (mode === "guest") return;
+  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
   beginPlay();
 };
 
-// Messages from the room page: the host's world for the friend, and the friend's keys for the host
-window.addEventListener('message', e => {
-  const d = e.data || {};
-  if (d.t === 'state' && mode === 'guest') {
-    game = d.g;
-    if (!loopRunning) beginPlay();
-  } else if (d.t === 'in' && mode === 'host' && game && game.players[1]) {
-    game.players[1].input = d.i;
-    game.players[1].actions.push(...d.acts);
+// Messages from the room page
+window.addEventListener("message", e => {
+  if (e.source !== window.parent) return;
+  const m = e.data || {};
+  if (m.t === "start") {
+    const o = m.opts;
+    solo = !!o.local;
+    mode = solo ? "solo" : (o.role === "guest" ? "guest" : "host");
+    myIndex = mode === "guest" ? 1 : 0;
+    myDisplay = (o.myName || "Player").slice(0, 12);
+    friendDisplay = (o.friendName || "Friend").slice(0, 12);
+    setupMenu();
+  } else if (m.t === "recv") {
+    const d = m.d;
+    if (d.type === "box-state" && mode === "guest") {
+      game = d.g;
+      if (!loopRunning) beginPlay();
+      paused = !!d.paused;
+      document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause";
+    } else if (d.type === "box-pause" && mode === "host") {
+      togglePause();
+    } else if (d.type === "box-in" && mode === "host" && game && game.players[1]) {
+      game.players[1].input = d.i;
+      game.players[1].actions.push(...d.acts);
+    }
   }
 });
 
-// Leave: the room page closes this game for both players
-function goHome() { send({ t: 'leave' }); }
+// Home: in the room, the room page ends the game for both players. Solo, it leaves this page.
+function goHome() {
+  if (!solo) return window.parent.postMessage({ t: "choose" }, "*");
+  if (window.opener) window.close(); else location.href = "index.html";
+}
 
+if (inRoom) window.parent.postMessage({ t: "ready" }, "*");
 draw();
 </script>
 </body>

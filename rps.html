@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; color: #1f2328; background: #fff; text-align: center; }
+  #status { font-size: 18px; margin: 0 0 8px; min-height: 24px; }
+  #score { font-size: 15px; margin: 0 0 12px; }
+  #result { font-size: 14px; color: #57606a; min-height: 20px; margin: 0 0 12px; }
+  .moves { display: flex; gap: 10px; justify-content: center; }
+  .moves button { width: 110px; padding: 16px 8px; border: 1px solid #d0d7de; border-radius: 12px; background: #f6f8fa; cursor: pointer; font-size: 16px; }
+  .moves button:disabled { opacity: 0.5; cursor: default; }
+  .move-icon { display: block; font-size: 32px; margin-bottom: 4px; }
+  .row { margin-top: 12px; display: flex; gap: 8px; justify-content: center; }
+  .row button { padding: 8px 14px; border: 1px solid #d0d7de; border-radius: 8px; background: #f6f8fa; cursor: pointer; font-size: 14px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<p id="status">Connecting…</p>
+<p id="score"></p>
+<p id="result"></p>
+<div class="moves">
+  <button id="rock"><span class="move-icon">✊</span>Rock</button>
+  <button id="paper"><span class="move-icon">✋</span>Paper</button>
+  <button id="scissors"><span class="move-icon">✌️</span>Scissors</button>
+</div>
+<div class="row">
+  <button id="again" class="hidden">Rematch</button>
+  <button id="choose" class="hidden">Choose another game</button>
+</div>
+<script>
+// Rock Paper Scissors: the picks, the scores and the rounds.
+// The room page (index.html) opens this file and sends it "start", "recv" and "reset" messages.
+// This file sends back "send" (a pick), "again", "choose", and "ready" (when it has loaded).
+
+const MOVES = ['rock', 'paper', 'scissors'];
+const RPS_NAMES = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
+let local = false, canChooseNow = false, myName = '', friendName = '';
+let myPick = null, theirPick = null, localFirst = null, myScore = 0, theirScore = 0, over = false;
+
+const say = t => document.getElementById('status').textContent = t;
+const toRoom = msg => parent.postMessage(msg, '*');
+
+// Returns 1 if a beats b, -1 if b beats a, 0 for a tie.
+function compare(a, b) {
+  if (a === b) return 0;
+  return (a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper') ? 1 : -1;
+}
+
+const nameMe = () => local ? 'Player 1' : myName;
+const nameThem = () => local ? 'Player 2' : (friendName || 'Friend');
+const promptText = () => local ? 'Player 1: pick your move' : 'Pick your move';
+
+function updateButtons() {
+  MOVES.forEach(m => document.getElementById(m).disabled = over || (!local && !!myPick));
+}
+
+function showScore() {
+  document.getElementById('score').textContent = nameMe() + ' ' + myScore + ' – ' + theirScore + ' ' + nameThem() + ' (first to 2 wins)';
+}
+
+// Both sides see the same two picks, so both compute the same result.
+function checkRound() {
+  if (!myPick || !theirPick) return;
+  const r = compare(myPick, theirPick);
+  if (r === 1) myScore++;
+  if (r === -1) theirScore++;
+  document.getElementById('result').textContent = nameMe() + ': ' + RPS_NAMES[myPick] + ' · ' + nameThem() + ': ' + RPS_NAMES[theirPick] + ' → ' +
+    (r === 0 ? 'Tie' : r === 1 ? nameMe() + ' wins the round' : nameThem() + ' wins the round');
+  myPick = null;
+  theirPick = null;
+  showScore();
+  if (myScore === 2 || theirScore === 2) {
+    over = true;
+    say(myScore === 2 ? nameMe() + ' wins the match!' : nameThem() + ' wins the match');
+    document.getElementById('again').classList.remove('hidden');
+    document.getElementById('choose').classList.toggle('hidden', !canChooseNow);
+  } else {
+    say(promptText());
+  }
+  updateButtons();
+}
+
+function pickMove(m) {
+  if (over) return;
+  if (local) {
+    if (!localFirst) {
+      localFirst = m;
+      say('Player 2: pick your move');
+      return;
+    }
+    myPick = localFirst;
+    theirPick = m;
+    localFirst = null;
+    checkRound();
+    return;
+  }
+  if (myPick) return;
+  myPick = m;
+  toRoom({ t: 'send', d: { type: 'pick', m } });
+  say('You picked. Waiting for your friend…');
+  checkRound();
+  updateButtons();
+}
+
+function resetRps() {
+  myPick = theirPick = localFirst = null;
+  myScore = theirScore = 0;
+  over = false;
+  document.getElementById('result').textContent = '';
+  document.getElementById('again').classList.add('hidden');
+  document.getElementById('choose').classList.add('hidden');
+  showScore();
+  say(promptText());
+  updateButtons();
+}
+
+// Picks from the other player.
+function receive(d) {
+  if (d.type === 'pick') {
+    theirPick = d.m;
+    if (myPick) checkRound();
+    else say('Friend picked. Your turn to pick.');
+  } else if (d.type === 'rematch' || d.type === 'reset') {
+    resetRps();
+  }
+}
+
+MOVES.forEach(m => document.getElementById(m).onclick = () => pickMove(m));
+document.getElementById('again').onclick = () => toRoom({ t: 'again' });
+document.getElementById('choose').onclick = () => toRoom({ t: 'choose' });
+
+window.addEventListener('message', e => {
+  if (e.source !== parent) return;
+  const m = e.data || {};
+  if (m.t === 'start') {
+    const o = m.opts;
+    local = !!o.local;
+    canChooseNow = !!o.canChoose;
+    myName = o.myName || 'Host';
+    friendName = o.friendName || '';
+    resetRps();
+  } else if (m.t === 'recv') {
+    receive(m.d);
+  } else if (m.t === 'reset') {
+    resetRps();
+  }
+});
+
+toRoom({ t: 'ready' });
+</script>
+</body>
+</html>
