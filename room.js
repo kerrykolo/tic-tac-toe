@@ -369,7 +369,24 @@ function changeName() {
   el('newName').value = name;
 }
 
+// A friend who closes the tab may send no close event, so each side sends a quiet ping
+// and treats a friend who has gone silent for 7 seconds as left.
+let lastPing = Date.now(), pingConn = null;
+setInterval(() => {
+  if (!conn?.open) return;
+  if (pingConn !== conn) { pingConn = conn; lastPing = Date.now(); }
+  conn.send({ type: 'ping' });
+  if (Date.now() - lastPing > 7000) {
+    const c = conn;
+    conn = null;
+    try { c.close(); } catch (e) {}
+    onFriendLeft();
+  }
+}, 2000);
+
 function onData(d) {
+  lastPing = Date.now();
+  if (d.type === 'ping') return;
   if (d.type === 'rename') {
     if (conn?.open) { friendName = d.name; renderRoom(); }
     else { pendingName = d.name; el('askText').textContent = d.name + ' wants to join.'; }
