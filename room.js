@@ -86,16 +86,12 @@ function joinRoom() {
 }
 
 function onIncoming(c) {
-  if (conn?.open) {
+  // Two players already: a connected friend, or a friend still waiting to be let in.
+  if (conn?.open || pending) {
     // Room full: tell the joiner, then close.
     const reply = () => { c.send({ type: 'full' }); setTimeout(() => c.close(), 300); };
     if (c.open) reply(); else c.on('open', reply);
     return;
-  }
-  if (pending) {
-    const old = pending;
-    pending = null;
-    old.close();
   }
   pending = c;
   c.on('data', onData);
@@ -383,7 +379,8 @@ function changeName() {
 // and treats a friend who has gone silent for 7 seconds as left.
 let lastPing = Date.now(), pingConn = null;
 setInterval(() => {
-  if (!conn?.open) return;
+  // Only check once the host has let the friend in; a waiting friend gets no pings.
+  if (!conn?.open || !friendName) return;
   if (pingConn !== conn) { pingConn = conn; lastPing = Date.now(); }
   conn.send({ type: 'ping' });
   if (Date.now() - lastPing > 7000) {
