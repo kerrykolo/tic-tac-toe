@@ -77,10 +77,6 @@ function joinRoom() {
     conn.on('data', onData);
     conn.on('close', onFriendLeft);
     conn.on('error', e => say('Connection failed: ' + e.type));
-    const attempt = conn;
-    setTimeout(() => {
-      if (conn === attempt && !attempt.open) { el('rejoinBtn').classList.remove('hidden'); say('Could not reach the host. Press Join again.'); }
-    }, 10000);
   });
   peer.on('error', e => say(e.type === 'peer-unavailable' ? 'No room with that code' : 'Error: ' + e.type));
 }
