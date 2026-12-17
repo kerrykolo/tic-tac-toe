@@ -136,8 +136,8 @@ let lastTime = 0, lastSend = 0;
 
 function waveSize(w) { return 10 + w * 6; }
 
-function newPlayer(name, i) {
-  const x = WORLD_W / 2 + (i === 0 ? -30 : 30), y = WORLD_H / 2;
+function newPlayer(name, i, n) {
+  const x = WORLD_W / 2 + (i - (n - 1) / 2) * 60, y = WORLD_H / 2;
   return {
     name, x, y, r: 14, speed: 3.2, angle: 0, hp: 100, cur: 'pistol',
     ammo: { pistol: BIG, shotgun: 0, mg: 0, rifle: 0, rocket: 0, grenade: 2, mine: 2, barrel: 2, wall: 3 },
@@ -149,7 +149,7 @@ function newPlayer(name, i) {
 
 function newGame(names) {
   return {
-    players: names.map((n, i) => newPlayer(n, i)),
+    players: names.map((n, i) => newPlayer(n, i, names.length)),
     zombies: [], bullets: [], barrels: [], mines: [], grenades: [], pickups: [], effects: [], particles: [],
     walls: BASE_WALLS.map(scaleWall),
     score: 0, wave: 1, toSpawn: waveSize(1) * names.length, spawnTimer: 0, shake: 0, over: false
@@ -518,7 +518,7 @@ function simulate(dt) {
     game.toSpawn = waveSize(game.wave) * game.players.length;
     game.spawnTimer = 60;
     for (const p of alivePlayers()) p.hp = Math.min(100, p.hp + 15);
-    for (const p of game.players) if (p.dead) { p.dead = false; p.hp = Math.min(100, 30 + game.wave * 5); p.cur = 'pistol'; }
+    for (const p of game.players) if (p.dead && !p.gone) { p.dead = false; p.hp = Math.min(100, 30 + game.wave * 5); p.cur = 'pistol'; }
   }
 
   for (const p of game.players) {
@@ -753,11 +753,11 @@ function updateHud() {
   const bar = document.getElementById('hp');
   bar.style.width = Math.max(0, p.hp) + '%';
   bar.style.background = p.hp > 50 ? '#1a7f37' : p.hp > 25 ? '#bf8700' : '#cf222e';
-  const friend = game.players.find((q, i) => i !== myIndex);
+  const others = game.players.filter((q, i) => i !== myIndex);
   const fe = document.getElementById('friend');
-  if (friend) {
+  if (others.length) {
     fe.classList.remove('hidden');
-    fe.textContent = friend.name + ': ' + (friend.dead ? 'down' : 'live');
+    fe.textContent = others.map(q => q.name + ': ' + (q.gone ? 'left' : q.dead ? 'down' : 'live')).join(' · ');
   } else {
     fe.classList.add('hidden');
   }
@@ -874,7 +874,7 @@ const params = new URLSearchParams(location.search);
 let solo = !inRoom || params.has("solo");
 mode = solo ? "solo" : "host";
 myIndex = 0;
-let myDisplay = "Player", friendDisplay = "Friend";
+let myDisplay = "Player", names = ["Player"];
 document.querySelector(".title-row h1").style.display = "none";
 if (inRoom) document.getElementById("homeBtn").style.display = "none";
 
@@ -884,22 +884,22 @@ function setupMenu() {
     document.getElementById("startCoop").textContent = "Start";
     document.getElementById("startCoop").classList.remove("hidden");
   } else if (mode === "host") {
-    document.getElementById("menuText").textContent = friendDisplay + " is in the room. Press Start when ready.";
+    document.getElementById("menuText").textContent = (names.length - 1) + (names.length === 2 ? " friend is" : " friends are") + " in the room. Press Start when ready.";
     document.getElementById("startCoop").classList.remove("hidden");
   } else {
-    document.getElementById("menuText").textContent = "Waiting for " + friendDisplay + " to start the game...";
+    document.getElementById("menuText").textContent = "Waiting for the host to start the game...";
     document.getElementById("startCoop").classList.add("hidden");
   }
 }
 setupMenu();
 
 document.getElementById("startCoop").onclick = () => {
-  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
+  game = newGame(solo ? [myDisplay] : names);
   beginPlay();
 };
 document.getElementById("again").onclick = () => {
   if (mode === "guest") return;
-  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
+  game = newGame(solo ? [myDisplay] : names);
   beginPlay();
 };
 
@@ -910,9 +910,9 @@ window.addEventListener("message", e => {
     const o = m.opts;
     solo = !!o.local;
     mode = solo ? "solo" : (o.role === "guest" ? "guest" : "host");
-    myIndex = mode === "guest" ? 1 : 0;
-    myDisplay = (o.myName || "Player").slice(0, 12);
-    friendDisplay = (o.friendName || "Friend").slice(0, 12);
+    names = (o.players || [o.myName || "Player"]).map(n => String(n).slice(0, 12));
+    myIndex = solo ? 0 : (o.myIndex || 0);
+    myDisplay = names[myIndex] || "Player";
     setupMenu();
   } else if (m.t === "recv") {
     const d = m.d;
@@ -923,10 +923,13 @@ window.addEventListener("message", e => {
       document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause";
     } else if (d.type === "box-pause" && mode === "host") {
       togglePause();
-    } else if (d.type === "box-in" && mode === "host" && game && game.players[1]) {
-      game.players[1].input = d.i;
-      game.players[1].actions.push(...d.acts);
+    } else if (d.type === "box-in" && mode === "host" && game && game.players[m.from]) {
+      game.players[m.from].input = d.i;
+      game.players[m.from].actions.push(...d.acts);
     }
+  } else if (m.t === "left" && mode === "host" && game && game.players[m.index]) {
+    const p = game.players[m.index];
+    p.dead = true; p.gone = true; p.hp = 0;
   }
 });
 
