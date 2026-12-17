@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet War</title>
+<style>
+  :root { --ink:#1f2328; --muted:#57606a; --line:#d8dee4; --accent:#0969da; --page:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--page); color:var(--ink); padding:12px; font-size:15px; }
+  button { font:inherit; font-weight:600; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); padding:8px 14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#f0f3f6; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover:not(:disabled) { background:#0858b8; }
+  .hidden { display:none !important; }
+  #status { font-weight:700; font-size:17px; margin:0 0 10px; text-align:center; background:#eef4ff; border-radius:8px; padding:8px 10px; }
+  .players { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
+  .pl { background:#fff; border:2px solid var(--line); border-radius:10px; padding:5px 10px; font-size:13px; text-align:center; min-width:92px; }
+  .pl.turn { box-shadow:0 0 0 3px rgba(9,105,218,.35); }
+  .pl.out { opacity:.4; text-decoration:line-through; }
+  .pl b { display:block; font-size:14px; }
+  .line { display:flex; gap:8px; justify-content:center; margin:6px 0 2px; }
+  .slotbox { width:96px; text-align:center; }
+  .aim { height:20px; font-size:16px; }
+  .slot { height:104px; border:2px solid var(--line); border-radius:10px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; padding:4px; position:relative; }
+  .slot .em { font-size:34px; line-height:1.1; }
+  .slot.forest { background:#e7f3e7; border-style:dashed; }
+  .slot.ok { outline:3px solid var(--accent); cursor:pointer; }
+  .slot.aimed { background:#fff1f0; }
+  .slot .tags { font-size:13px; min-height:16px; }
+  .mine { height:20px; font-size:14px; }
+  .front { text-align:center; color:var(--muted); font-size:12px; margin:0 0 2px; }
+  .counts { text-align:center; color:var(--muted); font-size:13px; margin:8px 0; }
+  .hand { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0; }
+  .card { width:136px; text-align:left; padding:8px 10px; border:2px solid #d4a017; background:#fffbe6; border-radius:10px; font-weight:400; }
+  .card b { display:block; font-size:14px; margin-bottom:2px; }
+  .card small { color:var(--muted); font-size:12px; line-height:1.25; display:block; }
+  .card.sel { outline:3px solid var(--accent); }
+  .controls { text-align:center; margin:8px 0; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  .log { font-size:12px; color:var(--muted); margin-top:10px; border-top:1px solid var(--line); padding-top:6px; }
+  .log div { padding:1px 0; }
+  .picks { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:10px 0; }
+  .pick { text-align:left; border-width:2px; }
+  .pick small { display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:2px; }
+  .cover { position:fixed; inset:0; background:rgba(244,246,248,.97); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:5; text-align:center; padding:20px; }
+  .cover h2 { margin:0; }
+  .help { color:var(--muted); font-size:13px; text-align:center; margin:4px 0; }
+</style>
+</head>
+<body>
+<div id="setup" class="hidden" style="text-align:center">
+  <h2>Pet War</h2>
+  <p class="help">Take turns on this device. Last player with a surviving pet wins.</p>
+  <p>Players: <select id="count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></p>
+  <button class="primary" id="goLocal">Start</button>
+</div>
+
+<div id="main" class="hidden">
+  <p id="status"></p>
+  <div id="playersRow" class="players"></div>
+  <div id="pickArea" class="hidden"></div>
+  <div id="playArea" class="hidden">
+    <p class="front">◀ front of the Pet Line</p>
+    <div id="line" class="line"></div>
+    <div id="counts" class="counts"></div>
+    <div id="controls" class="controls"></div>
+    <div id="choices" class="picks"></div>
+    <div id="hand" class="hand"></div>
+  </div>
+  <div id="overArea" class="controls hidden"></div>
+  <div id="log" class="log"></div>
+</div>
+
+<div id="cover" class="cover hidden"></div>
+
+<script>
+const LINE = 5, HAND = 3;
+const CHARS = {
+  scavenger: { name: 'Scavenger', emoji: '🎒', color: '#8b6b3d', pets: [['Rat','🐀'],['Raccoon','🦝'],['Vulture','🦅'],['Stray Dog','🐕'],['Crow','🐦']] },
+  bat:       { name: 'Bat',       emoji: '🦇', color: '#6f42c1', pets: [['Fruit Bat','🦇'],['Owl','🦉'],['Spider','🕷️'],['Moth','🦋'],['Shrew','🐁']] },
+  cat:       { name: 'Cat',       emoji: '🐱', color: '#e8912d', pets: [['Tabby','🐱'],['Lion','🦁'],['Tiger','🐯'],['Leopard','🐆'],['Lynx','🐈']] },
+  machine:   { name: 'Machine',   emoji: '🤖', color: '#57606a', pets: [['Drone','🛸'],['Gearbot','⚙️'],['Sparky','🔌'],['Tractorbot','🚜'],['Radarbot','📡']] },
+  zombie:    { name: 'Zombie',    emoji: '🧟', color: '#2da44e', pets: [['Ghoul','🧟'],['Skull','💀'],['Brainbug','🧠'],['Bone Dog','🦴'],['Ghost','👻']] },
+  bomber:    { name: 'Bomber',    emoji: '💣', color: '#cf222e', pets: [['Bomblet','💣'],['Dynamite','🧨'],['Flame','🔥'],['Rocket','🚀'],['Blast','💥']] }
+};
+const CARDS = {
+  aim:      { n: 'Aim',            c: 8, d: 'Mark a pet in the line as a target.' },
+  boom:     { n: 'Boom',           c: 7, d: 'Blow up a pet that has an Aim on it.' },
+  twoboom:  { n: 'Two Boom',       c: 2, d: 'Blow up two aimed pets at once.' },
+  missfire: { n: 'Miss Fire',      c: 3, d: 'Move an Aim to a different spot.' },
+  doom:     { n: 'Doom',           c: 2, d: 'Hit any pet. No Aim needed.' },
+  mine:     { n: 'Mine',           c: 3, d: 'Put a mine under a spot. Kills the pet that Running brings there.' },
+  hide:     { n: 'Hide',           c: 4, d: 'One of your pets cannot die until your next turn.' },
+  armor:    { n: 'Armor',          c: 4, d: 'One of your pets survives its next hit.' },
+  getcover: { n: 'Get Cover',      c: 3, d: 'Tuck your pet behind the pet next to it. It cannot be targeted.' },
+  bumpl:    { n: 'Bump Left',      c: 3, d: 'Move an Aim one spot left.' },
+  bumpr:    { n: 'Bump Right',     c: 3, d: 'Move an Aim one spot right.' },
+  lunch:    { n: 'Lunch Time',     c: 2, d: 'Remove every Aim.' },
+  fwd:      { n: 'Go Forward',     c: 3, d: 'Move a pet one spot toward the front.' },
+  back:     { n: 'Go Backward',    c: 3, d: 'Move a pet one spot toward the back.' },
+  running:  { n: 'Running',        c: 3, d: 'Every pet moves forward. The front one goes to the back of the deck.' },
+  typhoon:  { n: 'Typhoon',        c: 2, d: 'Shuffle the Pet Line back in and reveal a new one.' },
+  resurrect:{ n: 'Resurrect',      c: 2, d: 'Bring back one of your eliminated pets.' },
+  reshuffle:{ n: 'Reshuffle Hand', c: 1, d: 'Everyone\'s hands are shuffled together and dealt again.' },
+  switch:   { n: 'Switch Ranger',  c: 1, d: 'Swap your character and pets with another player.' }
+};
+
+// ---------- game logic (shared by the host and by every screen, which only reads) ----------
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const P = (g, id) => g.pets.find(p => p.id === id);
+const petAt = (g, pos) => { const it = g.line[pos]; return it && it.k === 'pet' ? P(g, it.id) : null; };
+const slotOf = (g, pet) => g.line.findIndex(it => it.k === 'pet' && it.id === pet.id);
+const say = (g, t) => { g.log.push(t); if (g.log.length > 40) g.log.shift(); };
+const who = (g, i) => g.players[i].name;
+
+function newGame(names) {
+  return { phase: 'pick', players: names.map(n => ({ name: n, char: null, hand: [], out: false, left: false })),
+    pets: [], line: [], deck: [], actionDeck: [], discard: [], aims: [], mines: [], turn: 0, winner: null, log: [] };
+}
+
+function reveal(g) { while (g.line.length < LINE && g.deck.length) g.line.push(g.deck.shift()); }
+
+function draw(g) {
+  if (!g.actionDeck.length && g.discard.length) g.actionDeck = shuffle(g.discard.splice(0));
+  return g.actionDeck.shift() || null;
+}
+function drawUp(g, i) {
+  const h = g.players[i].hand;
+  while (h.length < HAND) { const c = draw(g); if (!c) break; h.push(c); }
+}
+
+function startPlay(g) {
+  g.pets = []; g.aims = []; g.mines = []; g.discard = []; g.log = []; g.winner = null;
+  g.players.forEach((p, i) => {
+    p.hand = []; p.out = !!p.left;
+    if (p.out) return;
+    CHARS[p.char].pets.forEach(([name, emoji], k) =>
+      g.pets.push({ id: i + '-' + k, owner: i, name, emoji, dead: false, armor: false, hidden: false, covering: null, covered: false }));
+  });
+  const items = g.pets.map(p => ({ k: 'pet', id: p.id }));
+  for (let i = 0; i < g.players.filter(p => !p.out).length + 2; i++) items.push({ k: 'forest' });
+  g.deck = shuffle(items); g.line = []; reveal(g);
+  g.actionDeck = [];
+  Object.keys(CARDS).forEach(k => { for (let i = 0; i < CARDS[k].c; i++) g.actionDeck.push(k); });
+  shuffle(g.actionDeck);
+  g.players.forEach((p, i) => { if (!p.out) drawUp(g, i); });
+  const first = g.line.map(it => it.k === 'pet' ? P(g, it.id).owner : -1).find(o => o >= 0);
+  g.turn = first === undefined ? g.players.findIndex(p => !p.out) : first;
+  g.phase = 'play';
+  say(g, 'The war begins. ' + who(g, g.turn) + ' goes first.');
+}
+
+function steps(g, pi, key) {
+  switch (key) {
+    case 'aim': return ['unaimed'];
+    case 'boom': return ['aimedPet'];
+    case 'twoboom': return Array(Math.min(2, g.aims.filter(a => petAt(g, a)).length)).fill('aimedPet');
+    case 'missfire': return ['aimed', 'dest'];
+    case 'doom': return ['anyPet'];
+    case 'mine': return ['mineSlot'];
+    case 'hide': case 'armor': return ['ownPet'];
+    case 'getcover': return ['ownFree', 'adj'];
+    case 'bumpl': case 'bumpr': return ['bump'];
+    case 'fwd': case 'back': return ['swapPet'];
+    case 'resurrect': return ['deadPet'];
+    case 'switch': return ['player'];
+    default: return [];
+  }
+}
+const SLOT_KINDS = ['unaimed', 'aimedPet', 'aimed', 'dest', 'anyPet', 'mineSlot', 'ownPet', 'ownFree', 'adj', 'bump', 'swapPet'];
+
+// Only offer picks that can still be finished.
+function opts(g, pi, key, picks) {
+  const list = rawOpts(g, pi, key, picks);
+  return picks.length + 1 < steps(g, pi, key).length ? list.filter(v => canComplete(g, pi, key, picks.concat([v]))) : list;
+}
+function rawOpts(g, pi, key, picks) {
+  const st = steps(g, pi, key)[picks.length];
+  if (!st) return [];
+  const n = g.line.length, slots = [...Array(n).keys()];
+  const dir = key === 'bumpl' ? -1 : 1;
+  switch (st) {
+    case 'unaimed': return slots.filter(i => petAt(g, i) && !g.aims.includes(i));
+    case 'aimedPet': return slots.filter(i => g.aims.includes(i) && petAt(g, i) && !picks.includes(i));
+    case 'aimed': return slots.filter(i => g.aims.includes(i));
+    case 'dest': return slots.filter(i => i !== picks[0] && !g.aims.includes(i));
+    case 'anyPet': return slots.filter(i => petAt(g, i));
+    case 'mineSlot': return [...Array(LINE).keys()].filter(i => !g.mines.includes(i));
+    case 'ownPet': return slots.filter(i => petAt(g, i)?.owner === pi);
+    case 'ownFree': return slots.filter(i => petAt(g, i)?.owner === pi && !petAt(g, i).covering);
+    case 'adj': return [picks[0] - 1, picks[0] + 1].filter(i => i >= 0 && i < n && petAt(g, i) && !petAt(g, i).covering);
+    case 'bump': return slots.filter(i => g.aims.includes(i) && i + dir >= 0 && i + dir < n && !g.aims.includes(i + dir));
+    case 'swapPet': return slots.filter(i => petAt(g, i) && (key === 'fwd' ? i > 0 : i < n - 1));
+    case 'deadPet': return g.pets.filter(p => p.owner === pi && p.dead).map(p => p.id);
+    case 'player': return g.players.map((p, i) => i).filter(i => i !== pi && !g.players[i].out);
+  }
+  return [];
+}
+function canComplete(g, pi, key, picks) {
+  const st = steps(g, pi, key);
+  if (key === 'twoboom' && !st.length) return false;
+  if (picks.length === st.length) return true;
+  return rawOpts(g, pi, key, picks).some(v => canComplete(g, pi, key, picks.concat([v])));
+}
+const playable = (g, pi, key) => canComplete(g, pi, key, []);
+const anyPlayable = (g, pi) => g.players[pi].hand.some(k => playable(g, pi, k));
+
+function eliminate(g, pet) {
+  pet.dead = true; pet.hidden = false; pet.armor = false;
+  if (pet.covered) { g.pets.forEach(q => { if (q.covering === pet.id) q.covering = null; }); pet.covered = false; }
+  const pos = slotOf(g, pet);
+  if (pos >= 0) {
+    g.line.splice(pos, 1);
+    if (pet.covering) {
+      const c = P(g, pet.covering);
+      c.covered = false; pet.covering = null;
+      g.line.splice(pos, 0, { k: 'pet', id: c.id });
+    } else reveal(g);
+  }
+  say(g, pet.emoji + ' ' + who(g, pet.owner) + '\'s ' + pet.name + ' was eliminated.');
+}
+function hit(g, pet) {
+  if (pet.dead) return;
+  if (pet.hidden) return say(g, pet.emoji + ' ' + pet.name + ' was hiding and survived.');
+  if (pet.armor) { pet.armor = false; return say(g, pet.emoji + ' ' + pet.name + '\'s armor broke.'); }
+  eliminate(g, pet);
+}
+
+function apply(g, pi, key, picks) {
+  const me = who(g, pi), name = CARDS[key].n;
+  const pet = i => petAt(g, i);
+  switch (key) {
+    case 'aim': g.aims.push(picks[0]); say(g, me + ' aimed at ' + pet(picks[0]).name + '.'); break;
+    case 'boom': {
+      const p = pet(picks[0]); g.aims = g.aims.filter(a => a !== picks[0]);
+      say(g, me + ' played Boom on ' + p.name + '.'); hit(g, p); break;
+    }
+    case 'twoboom': {
+      const ps = picks.map(pet); g.aims = g.aims.filter(a => !picks.includes(a));
+      say(g, me + ' played Two Boom.'); ps.forEach(p => hit(g, p)); break;
+    }
+    case 'missfire': g.aims = g.aims.map(a => a === picks[0] ? picks[1] : a); say(g, me + ' moved an Aim with Miss Fire.'); break;
+    case 'doom': { const p = pet(picks[0]); say(g, me + ' played Doom on ' + p.name + '.'); hit(g, p); break; }
+    case 'mine': g.mines.push(picks[0]); say(g, me + ' laid a mine.'); break;
+    case 'hide': pet(picks[0]).hidden = true; say(g, me + ' hid ' + pet(picks[0]).name + '.'); break;
+    case 'armor': pet(picks[0]).armor = true; say(g, me + ' gave ' + pet(picks[0]).name + ' armor.'); break;
+    case 'getcover': {
+      const p = pet(picks[0]), q = pet(picks[1]);
+      g.line.splice(picks[0], 1); p.covered = true; q.covering = p.id; reveal(g);
+      say(g, me + '\'s ' + p.name + ' took cover behind ' + q.name + '.'); break;
+    }
+    case 'bumpl': case 'bumpr': {
+      const d = key === 'bumpl' ? -1 : 1;
+      g.aims = g.aims.map(a => a === picks[0] ? a + d : a); say(g, me + ' bumped an Aim.'); break;
+    }
+    case 'lunch': g.aims = []; say(g, me + ' called Lunch Time. All Aims are gone.'); break;
+    case 'fwd': case 'back': {
+      const i = picks[0], j = key === 'fwd' ? i - 1 : i + 1;
+      [g.line[i], g.line[j]] = [g.line[j], g.line[i]]; say(g, me + ' moved ' + pet(j).name + '.'); break;
+    }
+    case 'running': {
+      g.deck.push(g.line.shift()); reveal(g);
+      say(g, me + ' sent everyone running.');
+      g.mines.slice().forEach(m => {
+        const p = pet(m);
+        if (p) { g.mines = g.mines.filter(x => x !== m); say(g, 'A mine went off!'); hit(g, p); }
+      });
+      break;
+    }
+    case 'typhoon': g.deck = shuffle(g.deck.concat(g.line)); g.line = []; reveal(g); say(g, me + ' called a Typhoon. The line is new.'); break;
+    case 'resurrect': {
+      const p = P(g, picks[0]); p.dead = false; g.deck.push({ k: 'pet', id: p.id }); reveal(g);
+      say(g, me + ' brought back ' + p.name + '.'); break;
+    }
+    case 'reshuffle': {
+      const alive = g.players.map((p, i) => i).filter(i => !g.players[i].out);
+      const pool = shuffle(alive.flatMap(i => g.players[i].hand.splice(0)));
+      alive.forEach(i => { while (g.players[i].hand.length < HAND && pool.length) g.players[i].hand.push(pool.pop()); });
+      g.discard.push(...pool);
+      alive.forEach(i => drawUp(g, i));
+      say(g, me + ' reshuffled every hand.'); break;
+    }
+    case 'switch': {
+      const t = picks[0], a = g.players[pi], b = g.players[t];
+      [a.char, b.char] = [b.char, a.char];
+      g.pets.forEach(p => { if (p.owner === pi) p.owner = t; else if (p.owner === t) p.owner = pi; });
+      say(g, me + ' switched rangers with ' + who(g, t) + '.'); break;
+    }
+  }
+}
+
+function checkOuts(g) {
+  g.players.forEach((p, i) => {
+    if (!p.out && !g.pets.some(x => x.owner === i && !x.dead)) {
+      p.out = true; g.discard.push(...p.hand.splice(0));
+      say(g, who(g, i) + ' is out of pets!');
+    }
+  });
+  const alive = g.players.map((p, i) => i).filter(i => !g.players[i].out);
+  if (alive.length <= 1) { g.phase = 'over'; g.winner = alive.length ? alive[0] : -1; say(g, alive.length ? who(g, alive[0]) + ' wins the war!' : 'Nobody is left. A draw.'); return true; }
+  return false;
+}
+
+function endTurn(g) {
+  if (!g.players[g.turn].out) drawUp(g, g.turn);
+  let n = g.turn;
+  do { n = (n + 1) % g.players.length; } while (g.players[n].out);
+  g.turn = n;
+  g.pets.forEach(p => { if (p.owner === n) p.hidden = false; });
+}
+
+function removePlayer(g, pi) {
+  const p = g.players[pi];
+  p.left = true;
+  if (g.phase === 'pick') { p.char = null; p.out = true; return; }
+  if (g.phase !== 'play' || p.out) return;
+  g.pets.filter(x => x.owner === pi && !x.dead).forEach(x => eliminate(g, x));
+  say(g, p.name + ' left the game.');
+  if (checkOuts(g)) return;
+  if (g.turn === pi) endTurn(g);
+}
+
+// One action from a player. Returns true if the game changed.
+function act(g, pi, a) {
+  const p = g.players[pi];
+  if (!p || p.out) return false;
+  if (g.phase === 'pick') {
+    if (a.kind !== 'pick' || !CHARS[a.char]) return false;
+    if (g.players.some((q, i) => i !== pi && q.char === a.char)) return false;
+    p.char = a.char; return true;
+  }
+  if (g.phase !== 'play' || g.turn !== pi) return false;
+  const key = p.hand[a.card];
+  if (!key) return false;
+  if (a.kind === 'discard') {
+    if (anyPlayable(g, pi)) return false;
+    p.hand.splice(a.card, 1); g.discard.push(key); say(g, p.name + ' had no move and discarded a card.');
+  } else if (a.kind === 'play') {
+    const picks = a.picks || [];
+    if (picks.length !== steps(g, pi, key).length) return false;
+    for (let i = 0; i < picks.length; i++) if (!opts(g, pi, key, picks.slice(0, i)).includes(picks[i])) return false;
+    p.hand.splice(a.card, 1); g.discard.push(key);
+    apply(g, pi, key, picks);
+  } else return false;
+  if (checkOuts(g)) return true;
+  endTurn(g);
+  return true;
+}
+
+function view(g, me) {
+  return {
+    phase: g.phase, me, turn: g.turn, winner: g.winner,
+    players: g.players.map((p, i) => ({ name: p.name, char: p.char, out: p.out, left: p.left, handCount: p.hand.length, hand: i === me ? p.hand : null })),
+    pets: g.pets, line: g.line, aims: g.aims, mines: g.mines, log: g.log.slice(-8),
+    deckCount: g.deck.length, actionCount: g.actionDeck.length, discardCount: g.discard.length
+  };
+}
+
+// ---------- screen ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toRoom = msg => parent.postMessage(msg, '*');
+const inRoom = window.parent !== window;
+
+let g = null, V = null, local = false, host = true, canChoose = false, names = [], myIndex = 0, revealed = false;
+let ui = { sel: null, key: null, picks: [] };
+
+const STEP_TEXT = {
+  unaimed: 'Pick a pet to aim at.', aimedPet: 'Pick an aimed pet.', aimed: 'Pick an Aim.', dest: 'Pick the new spot.',
+  anyPet: 'Pick a pet.', mineSlot: 'Pick a spot for the mine.', ownPet: 'Pick one of your pets.', ownFree: 'Pick your pet that will take cover.',
+  adj: 'Pick the neighbor to hide behind.', bump: 'Pick an Aim to move.', swapPet: 'Pick a pet to move.',
+  deadPet: 'Pick a pet to bring back.', player: 'Pick a player.'
+};
+
+function resetSel() { ui = { sel: null, key: null, picks: [] }; }
+function curPlayer() { return local ? g.turn : myIndex; }
+
+// ---- host: owns the game ----
+function hostChanged() {
+  if (!local) for (let i = 1; i < names.length; i++) toRoom({ t: 'send', d: { type: 'pw-state', v: view(g, i) }, to: i });
+  resetSel();
+  render();
+}
+function hostAct(pi, a) {
+  if (!g) return;
+  if (a.kind === 'start') {
+    if (!(local || pi === 0) || g.phase !== 'pick') return;
+    const ps = g.players.filter(p => !p.left);
+    if (ps.length < 2 || ps.some(p => !p.char)) return;
+    startPlay(g); revealed = false; return hostChanged();
+  }
+  if (a.kind === 'restart') {
+    if (!(local || pi === 0) || g.phase !== 'over') return;
+    const old = g.players; g = newGame(names); g.players.forEach((p, i) => { p.left = old[i].left; p.out = p.left; });
+    return hostChanged();
+  }
+  const before = g.turn, phase = g.phase;
+  if (act(g, pi, a)) { if (local && (g.turn !== before || g.phase !== phase)) revealed = false; hostChanged(); }
+}
+function submit(a) {
+  if (host) return hostAct(local ? (g.phase === 'pick' ? g.players.findIndex(p => !p.char) : g.turn) : 0, a);
+  toRoom({ t: 'send', d: { type: 'pw-act', a } });
+}
+
+// ---- drawing ----
+function render() {
+  if (!local && host && g) V = view(g, 0);
+  if (local && g) V = view(g, g.phase === 'play' && revealed ? g.turn : -1);
+  $('setup').classList.toggle('hidden', !!V || !local || !!g);
+  $('main').classList.toggle('hidden', !V);
+  if (!V) return;
+  const cover = $('cover');
+  const needCover = local && V.phase === 'play' && !revealed;
+  cover.classList.toggle('hidden', !needCover);
+  if (needCover) cover.innerHTML = '<h2>Pass the device to ' + esc(V.players[V.turn].name) + '</h2><p class="help">Everyone else, look away.</p><button class="primary" id="showHand">Show my hand</button>';
+
+  $('status').textContent = statusText();
+  $('playersRow').innerHTML = V.players.filter(p => !p.left || V.phase !== 'pick').map((p, i0) => {
+    const i = V.players.indexOf(p), c = p.char && CHARS[p.char];
+    const alive = V.pets.filter(x => x.owner === i && !x.dead).length;
+    return '<div class="pl' + (V.phase === 'play' && V.turn === i ? ' turn' : '') + (p.out ? ' out' : '') + '" style="border-color:' + (c ? c.color : '#d8dee4') + '">' +
+      (c ? c.emoji + ' ' : '') + '<b>' + esc(p.name) + (i === V.me ? ' (you)' : '') + '</b>' +
+      (V.phase === 'pick' ? (c ? c.name : 'choosing…') : '🐾 ' + alive + '/5 · 🃏 ' + p.handCount) + '</div>';
+  }).join('');
+  $('pickArea').classList.toggle('hidden', V.phase !== 'pick');
+  $('playArea').classList.toggle('hidden', V.phase === 'pick');
+  $('overArea').classList.toggle('hidden', V.phase !== 'over');
+  if (V.phase === 'pick') drawPick();
+  else { drawLine(); drawControls(); drawHand(); }
+  if (V.phase === 'over') drawOver();
+  $('log').innerHTML = V.log.slice().reverse().map(l => '<div>' + esc(l) + '</div>').join('');
+}
+
+function statusText() {
+  if (V.phase === 'pick') return local ? pickerName() + ', choose your character' : 'Choose your character';
+  if (V.phase === 'over') return V.winner >= 0 ? V.players[V.winner].name + ' wins the war!' : 'Nobody is left. A draw.';
+  if (V.turn === V.me) return 'Your turn: play one card';
+  return V.players[V.turn].name + '\'s turn';
+}
+function pickerName() { const i = V.players.findIndex(p => !p.char && !p.left); return i >= 0 ? V.players[i].name : ''; }
+
+function drawPick() {
+  const taken = c => V.players.find(p => p.char === c);
+  const mineChar = V.me >= 0 ? V.players[V.me].char : null;
+  let html = '<div class="picks">' + Object.keys(CHARS).map(k => {
+    const c = CHARS[k], t = taken(k);
+    const mineHere = V.me >= 0 && V.players[V.me].char === k;
+    return '<button class="pick" data-char="' + k + '" style="border-color:' + c.color + '"' + (t && !mineHere ? ' disabled' : '') + '>' +
+      '<span style="font-size:24px">' + c.emoji + '</span> <b>' + c.name + '</b>' +
+      '<small>' + c.pets.map(p => p[1]).join(' ') + '</small>' +
+      '<small>' + (t ? 'Taken by ' + esc(t.name) : (mineChar === k ? 'Your choice' : 'Available')) + '</small></button>';
+  }).join('') + '</div>';
+  const ready = V.players.filter(p => !p.left);
+  const canStart = host && ready.length >= 2 && ready.every(p => p.char);
+  if (host) html += '<div class="controls"><button class="primary" id="startWar"' + (canStart ? '' : ' disabled') + '>Start the war</button></div>' +
+    '<p class="help">' + (canStart ? 'Everyone has picked.' : 'Waiting for everyone to pick a character.') + '</p>';
+  else html += '<p class="help">The host starts the war when everyone has picked.</p>';
+  $('pickArea').innerHTML = html;
+}
+
+function validSlots() {
+  if (ui.sel == null) return [];
+  const st = steps(V, V.me, ui.key)[ui.picks.length];
+  return st && SLOT_KINDS.includes(st) ? opts(V, V.me, ui.key, ui.picks) : [];
+}
+
+function drawLine() {
+  const ok = validSlots();
+  let html = '';
+  for (let i = 0; i < LINE; i++) {
+    const it = V.line[i];
+    let inner = '', cls = 'slot', style = '';
+    if (!it) cls += ' forest', inner = '<span class="em" style="opacity:.25">·</span>';
+    else if (it.k === 'forest') cls += ' forest', inner = '<span class="em">🌲</span>Forest';
+    else {
+      const p = V.pets.find(x => x.id === it.id), c = V.players[p.owner].char && CHARS[V.players[p.owner].char];
+      style = 'border-color:' + (c ? c.color : '#d8dee4');
+      const under = V.pets.find(x => x.id === p.covering);
+      inner = '<span class="em">' + p.emoji + '</span><b>' + esc(p.name) + '</b>' + esc(V.players[p.owner].name) +
+        '<span class="tags">' + (p.armor ? '🛡️' : '') + (p.hidden ? '💨' : '') + (under ? ' behind:' + under.emoji : '') + '</span>';
+    }
+    if (V.aims.includes(i)) cls += ' aimed';
+    if (ok.includes(i)) cls += ' ok';
+    html += '<div class="slotbox"><div class="aim">' + (V.aims.includes(i) ? '🎯' : '') + '</div>' +
+      '<div class="' + cls + '" style="' + style + '" data-slot="' + i + '">' + inner + '</div>' +
+      '<div class="mine">' + (V.mines.includes(i) ? '🧨 mine' : '') + '</div></div>';
+  }
+  $('line').innerHTML = html;
+  $('counts').textContent = 'Action deck ' + V.actionCount + ' · Discard ' + V.discardCount + ' · Pet deck ' + V.deckCount;
+}
+
+function drawControls() {
+  const c = $('controls'), ch = $('choices');
+  c.innerHTML = ''; ch.innerHTML = '';
+  const mine = V.phase === 'play' && V.turn === V.me && V.me >= 0;
+  if (!mine) return;
+  const hand = V.players[V.me].hand;
+  if (ui.sel == null) {
+    c.innerHTML = anyPlayable(V, V.me) ? '<span class="help">Pick a card from your hand.</span>' : '<span class="help">No card can be played. Click a card to discard it.</span>';
+    return;
+  }
+  const st = steps(V, V.me, ui.key), cur = st[ui.picks.length];
+  const text = cur ? STEP_TEXT[cur] : CARDS[ui.key].n + ': ready.';
+  c.innerHTML = '<span><b>' + CARDS[ui.key].n + '</b>. ' + text + '</span>' +
+    (!st.length ? '<button class="primary" id="playIt">Play it</button>' : '') + '<button id="cancel">Cancel</button>';
+  if (cur === 'deadPet') ch.innerHTML = opts(V, V.me, ui.key, ui.picks).map(id => { const p = V.pets.find(x => x.id === id); return '<button class="pick" data-val="' + id + '">' + p.emoji + ' ' + esc(p.name) + '</button>'; }).join('');
+  if (cur === 'player') ch.innerHTML = opts(V, V.me, ui.key, ui.picks).map(i => { const p = V.players[i], k = p.char && CHARS[p.char]; return '<button class="pick" data-val="' + i + '">' + (k ? k.emoji + ' ' : '') + esc(p.name) + '</button>'; }).join('');
+}
+
+function drawHand() {
+  const h = $('hand');
+  if (V.me < 0) { h.innerHTML = ''; return; }
+  const hand = V.players[V.me].hand || [], mine = V.turn === V.me && V.phase === 'play';
+  const any = mine && anyPlayable(V, V.me);
+  h.innerHTML = hand.map((k, i) => {
+    const can = mine && (any ? playable(V, V.me, k) : true);
+    return '<button class="card' + (ui.sel === i ? ' sel' : '') + '" data-card="' + i + '"' + (can ? '' : ' disabled') + '><b>' + CARDS[k].n + '</b><small>' + CARDS[k].d + '</small></button>';
+  }).join('');
+}
+
+function drawOver() {
+  let html = '';
+  if (host) html += '<button class="primary" id="again">Play again</button>';
+  else html += '<span class="help">Waiting for the host to start another war…</span>';
+  if (canChoose) html += '<button id="choose">Choose another game</button>';
+  $('overArea').innerHTML = html;
+}
+
+// ---- clicks ----
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, .slot');
+  if (!t) return;
+  if (t.id === 'goLocal') {
+    const n = Number($('count').value);
+    names = Array.from({ length: n }, (_, i) => 'Player ' + (i + 1));
+    g = newGame(names); return hostChanged();
+  }
+  if (t.id === 'showHand') { revealed = true; return render(); }
+  if (t.id === 'startWar') return submit({ kind: 'start' });
+  if (t.id === 'again') return submit({ kind: 'restart' });
+  if (t.id === 'choose') return toRoom({ t: 'choose' });
+  if (t.dataset.char) return submit({ kind: 'pick', char: t.dataset.char });
+  if (!V || V.phase !== 'play' || V.turn !== V.me) return;
+  if (t.id === 'cancel') { resetSel(); return render(); }
+  if (t.id === 'playIt') return play();
+  if (t.dataset.card !== undefined) {
+    const i = Number(t.dataset.card), key = V.players[V.me].hand[i];
+    if (!anyPlayable(V, V.me)) return submit({ kind: 'discard', card: i });
+    if (!playable(V, V.me, key)) return;
+    ui = { sel: i, key, picks: [] };
+    return render();
+  }
+  if (ui.sel == null) return;
+  if (t.dataset.slot !== undefined) {
+    const i = Number(t.dataset.slot);
+    if (validSlots().includes(i)) { ui.picks.push(i); return nextPick(); }
+  }
+  if (t.dataset.val !== undefined) {
+    const raw = t.dataset.val, cur = steps(V, V.me, ui.key)[ui.picks.length];
+    ui.picks.push(cur === 'player' ? Number(raw) : raw); return nextPick();
+  }
+});
+function nextPick() {
+  if (ui.picks.length === steps(V, V.me, ui.key).length) return play();
+  render();
+}
+function play() {
+  const a = { kind: 'play', card: ui.sel, picks: ui.picks };
+  resetSel();
+  submit(a);
+  if (!host) render();
+}
+
+// ---- room messages ----
+window.addEventListener('message', e => {
+  if (e.source !== parent) return;
+  const m = e.data || {};
+  if (m.t === 'start') {
+    const o = m.opts;
+    local = !!o.local; host = local || o.role === 'host'; canChoose = !!o.canChoose;
+    names = (o.players || [o.myName || 'Player']).map(n => String(n).slice(0, 14));
+    myIndex = o.myIndex || 0;
+    if (local) { render(); }
+    else if (host) { g = newGame(names); hostChanged(); }
+    else { $('main').classList.remove('hidden'); $('status').textContent = 'Waiting for the host…'; toRoom({ t: 'send', d: { type: 'pw-hello' } }); }
+  } else if (m.t === 'recv') {
+    const d = m.d;
+    if (!host && d.type === 'pw-state') { const turnChanged = !V || V.turn !== d.v.turn || V.phase !== d.v.phase; V = d.v; if (turnChanged) resetSel(); render(); }
+    else if (host && d.type === 'pw-act') hostAct(m.from, d.a);
+    else if (host && d.type === 'pw-hello' && g) toRoom({ t: 'send', d: { type: 'pw-state', v: view(g, m.from) }, to: m.from });
+  } else if (m.t === 'left' && host && g && g.players[m.index]) {
+    removePlayer(g, m.index); hostChanged();
+  }
+});
+
+// Guests can miss a state while their screen loads, so the host repeats it.
+setInterval(() => {
+  if (host && !local && g) for (let i = 1; i < names.length; i++) toRoom({ t: 'send', d: { type: 'pw-state', v: view(g, i) }, to: i });
+}, 3000);
+
+if (inRoom) toRoom({ t: 'ready' });
+else { local = true; host = true; render(); }
+</script>
+</body>
+</html>

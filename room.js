@@ -1,7 +1,7 @@
 const el = id => document.getElementById(id);
 const say = t => el('status').textContent = t;
 const ROOM = 'room-';
-const MAX_PLAYERS = 4;
+const MAX_PLAYERS = 6;
 
 const GAME_HOOKS = {};
 GAMES.forEach(g => {
@@ -289,9 +289,10 @@ function gameName(key) { return GAMES.find(g => g.key === key)?.name || key; }
 
 function startOnline(key) {
   if (!friends.length) return startLocal(key, true);
-  const two = GAMES.find(g => g.key === key)?.maxPlayers === 2;
+  const max = GAMES.find(g => g.key === key)?.maxPlayers || 2;
+  const two = max === 2;
   const opp = two ? (friends.find(f => f.c.peer === el('opponent').value) || friends[0]) : null;
-  gamePlayers = two ? [opp] : friends.slice();
+  gamePlayers = two ? [opp] : friends.slice(0, max - 1);
   const names = [myName].concat(gamePlayers.map(f => f.name));
   const guestMark = Math.random() < 0.5 ? 'X' : 'O';
   friends.forEach(f => {
@@ -330,9 +331,9 @@ function frameSend(msg) {
 }
 
 // Send a game message to everyone playing (host) or to the host (guest).
-function sendGame(d) {
+function sendGame(d, to) {
   if (isHost) {
-    gamePlayers.forEach(f => { if (friends.includes(f) && f.c.open) f.c.send(d); });
+    gamePlayers.forEach((f, i) => { if ((to === undefined || to === i + 1) && friends.includes(f) && f.c.open) f.c.send(d); });
   } else if (conn?.open) {
     conn.send(d);
   }
@@ -342,7 +343,7 @@ window.addEventListener('message', e => {
   if (e.source !== el('gameFrame').contentWindow) return;
   const m = e.data || {};
   if (m.t === 'ready') return frameSend({ t: 'start', opts: framePending });
-  if (m.t === 'send') return sendGame(m.d);
+  if (m.t === 'send') return sendGame(m.d, m.to);
   if (m.t === 'again') return playAgain();
   if (m.t === 'choose') return chooseGame();
 });
