@@ -1,0 +1,514 @@
+
+.board-screen:not([data-testing]) .map-view-tools { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0; }
+.map-view-tools button { width:auto; min-height:36px; padding:4px 9px; }
+.board-screen[data-testing] .map-view-tools, .board-screen[data-testing] #unit-card-info { display:none!important; }
+.board-screen[data-top-collapsed] :is(.battlefield-actions,#hud-settings,.hud-faction-region,.hud-victory-region,#victory-standings,#deployment-legend,#review-armies,.unit-help-wrap) { display:none!important; }
+.board-screen[data-left-collapsed] :is(.battlefield-sidebar,.battlefield-splitter) { display:none!important; }
+.board-screen[data-left-collapsed] .battlefield-workspace { grid-template-columns:minmax(0,1fr); }
+.board-screen[data-left-collapsed] .battlefield-main { grid-column:1; }
+.board-screen[data-map-focus] .battlefield-viewport { height:var(--battlefield-height, 300px); }
+.board-screen[data-map-focus] .battlefield-viewport { touch-action:none; }
+.board-screen[data-map-focus] [data-hud-resize="viewer"] { display:none; }
+.board-screen[data-top-collapsed] #review-armies:not([hidden]) { display:inline-block!important; }
+.board-screen[data-map-focus][data-left-collapsed] :is(#command-panel,#season-indicator,#board-title) { display:none!important; }
+.board-screen[data-left-collapsed][data-portrait-hud] :is(#command-panel,#season-indicator) { display:none!important; }
+.board-screen[data-top-collapsed] .map-view-tools { position:sticky; top:0; z-index:5; background:#211c24; }
+.patch-info-wrap { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.patch-info-wrap > .patch-info-button, #unit-card-info { width:auto; min-width:30px; min-height:30px; padding:2px 6px; flex:none; }
+.patch-info-wrap[hidden], #host-lobby [hidden] { display:none!important; }
+.patch-info-wrap > .patch-info-text { display:none!important; }
+.patch-info-wrap[data-info-open] > .patch-info-text { display:block!important; flex:1 0 100%; }
+.board-screen[data-testing] .patch-info-wrap > .patch-info-button { display:none!important; }
+.board-screen[data-testing] .patch-info-wrap > .patch-info-text { display:block!important; }
+.battle-bonus-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.battle-bonus-columns section { min-width:0; overflow-wrap:anywhere; }
+.battle-bonus-columns ul { margin:4px 0; padding-inline-start:16px; }
+.battle-bonus-columns h4 { margin:0; font-size:.85rem; }
+.unit-resource-row { display:flex; align-items:center; gap:4px; }
+.unit-resource-row p { flex:1; }
+.unit-actions:has(#selected-unit-card:not([hidden])) { width: min(264px, calc(100vw - 16px)); grid-template-columns: minmax(0, 1fr); }
+:is(#selected-unit-card, #enemy-inspection article) {
+  width: 100%; min-height: 0; margin: 0; padding: 8px;
+  background: var(--hud-inset); color: var(--hud-text);
+  border: 1px solid var(--hud-border); border-radius: 0;
+  grid-template-rows: auto auto auto; gap: 7px; box-shadow: none;
+}
+:is(#selected-unit-card, #enemy-inspection article)[hidden], :is(#selected-unit-card, #enemy-inspection article)::before { display:none; }
+:is(#selected-unit-card, #enemy-inspection article) h4 {
+  margin: 0; padding: 0; text-align: left; color: var(--hud-gold);
+  font: 400 1.12rem/1.15 var(--ui-font);
+}
+:is(#selected-unit-card, #enemy-inspection article) dl {
+  margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px; font-size: .8rem; line-height: 1.35;
+}
+:is(#selected-unit-card, #enemy-inspection article) dl > div { overflow-wrap: anywhere; }
+:is(#selected-unit-card, #enemy-inspection article) dl > div:only-child,
+:is(#selected-unit-card, #enemy-inspection article) dl > div:last-child,
+:is(#selected-unit-card, #enemy-inspection article) dl:has(> div:nth-child(2):last-child) > div { grid-column: 1 / -1; }
+:is(#selected-unit-card, #enemy-inspection article) dt { color: var(--hud-muted); font-weight: 500; }
+:is(#selected-unit-card, #enemy-inspection article) dd { font-weight: 600; }
+#selected-unit-effects { margin: 0; padding-top: 6px; border-top: 1px solid var(--hud-border); font-size: .75rem; line-height: 1.3; color:var(--hud-gold); }
+#selected-unit-effects:empty { display:none; }
+td.river[data-river-control="1"] { box-shadow:inset 0 0 0 3px #e49483; }
+td.river[data-river-control="2"] { box-shadow:inset 0 0 0 3px #58a5db; }
+td.river[data-river-control="3"] { box-shadow:inset 0 0 0 3px #9cb759; }
+td.river[data-river-control="4"] { box-shadow:inset 0 0 0 3px #bf8ed2; }
+td.river[data-river-control="contested"] { box-shadow:inset 0 0 0 3px #e3c46c; }
+#battle-dialog[data-online] #auto-battle { display:inline-block; }
+#battle-dialog[data-online][data-encirclement] #auto-battle { display:none; }
+
+
+/* Build 1.1.4.66: opening cinematic and main-menu preferences. */
+.intro-controls { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); display:flex; align-items:center; gap:12px; z-index:2; font-size:.85rem; }
+.intro-controls label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.intro-controls input { accent-color:var(--accent); width:16px; height:16px; margin:0; }
+.intro-controls button { width:auto; min-height:34px; padding:5px 10px; font-size:.85rem; background:#211c24d9; }
+ .intro-update-controls { display:flex; flex-direction:column; align-items:stretch; gap:2px; position:relative; }
+.intro-controls { align-items:flex-start; }
+.intro-controls label { min-height:34px; }
+.intro-controls :is(#check-for-updates, #patch-notes) { background:transparent; border-color:transparent; font-size:.72rem; min-height:44px; padding:3px 6px; opacity:.82; }
+.intro-controls :is(#check-for-updates, #patch-notes):hover, .intro-controls :is(#check-for-updates, #patch-notes):focus-visible { opacity:1; text-decoration:underline; }
+#save-dialog-body .patch-release { display:grid; gap:5px; padding:8px 0; }
+#save-dialog-body .patch-release + .patch-release { border-top:1px solid #8886; }
+#update-check-status { position:absolute; top:100%; right:0; width:min(240px,80vw); text-align:right; font-size:.72rem; pointer-events:none; }
+@media(max-width:600px),(max-height:650px) {
+  main:has(.menu:not([hidden])) { padding-top:max(112px,calc(env(safe-area-inset-top) + 100px)); }
+}
+
+html.intro-active { overflow:hidden; }
+#opening-cinematic[hidden] { display:none!important; }
+#opening-cinematic { position:fixed; inset:0; z-index:10000; isolation:isolate; display:grid; align-items:safe center; justify-items:center; padding:clamp(16px,5vw,88px); padding-bottom:max(58px,env(safe-area-inset-bottom)); background:#100f14; color:#f6ebd7; overflow:auto; outline:none; font-family:Georgia,'Times New Roman',serif; cursor:pointer; }
+#opening-cinematic .intro-art { position:fixed; inset:0; z-index:-3; background-position:center; background-size:cover; opacity:0; transition:opacity 1.5s ease; pointer-events:none; }
+#opening-cinematic .intro-art.intro-visible { opacity:1; animation:intro-camera 18s ease-out both; }
+@keyframes intro-camera { from { transform:scale(1); } to { transform:scale(1.18); } }
+#opening-cinematic .intro-art.intro-visible.intro-zoom-out { animation-direction:reverse; }
+#opening-cinematic[data-scene="title"] .intro-title-fade { animation:intro-title-opacity 2.5s ease-in-out both; }
+@keyframes intro-title-opacity { from { opacity:0; } to { opacity:1; } }
+#opening-cinematic.intro-closing { background:#000; padding:clamp(20px,5vw,75px); padding-bottom:max(65px,env(safe-area-inset-bottom)); align-items:stretch; }
+#opening-cinematic.intro-closing::before,#opening-cinematic.intro-closing::after { background:#000; opacity:1; }
+#opening-cinematic.intro-closing .intro-art { visibility:hidden; }
+#opening-cinematic.intro-closing .intro-heading,#opening-cinematic.intro-closing .intro-caption { display:none; }
+#opening-cinematic.intro-closing .intro-content { width:min(100%,1500px); min-height:0; display:flex; flex-direction:column; justify-content:center; }
+#opening-cinematic.intro-closing .intro-copy { display:grid; grid-template-rows:minmax(min-content,1fr); align-items:center; gap:clamp(12px,2.8vh,30px); min-height:min(70vh,650px); font-size:clamp(2rem,5vw,3.6rem); }
+#opening-cinematic.intro-closing .intro-copy p { margin:0; max-width:85%; text-align:center; justify-self:center; }
+#opening-cinematic.intro-closing .intro-copy p:first-child { justify-self:center; text-align:center; }
+#opening-cinematic.intro-closing .intro-copy p:last-child.intro-gold { justify-self:center; text-align:center; }
+@media(max-height:500px) { #opening-cinematic.intro-closing .intro-copy { min-height:0; gap:12px; font-size:clamp(1.25rem,3.8vw,2rem); } }
+@media(prefers-reduced-motion:reduce) { #opening-cinematic .intro-title-fade { animation:none!important; } }
+#opening-cinematic::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at center,#100e13b0 0%,#100e138c 55%,#09090bd9 100%); }
+#opening-cinematic::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:#000; opacity:0; transition:opacity 1.5s ease; }
+#opening-cinematic.intro-dim::before { opacity:.58; }
+#opening-cinematic.intro-black::before,#opening-cinematic[data-scene="quote"]::before { opacity:1; }
+.intro-content { position:relative; width:min(100%,1500px); text-align:center; text-shadow:0 2px 10px #000; transition:opacity .8s ease; }
+.intro-heading { color:#f0cb91; font-size:clamp(1.1rem,2.7vw,2.1rem); font-weight:400; letter-spacing:.035em; margin:0 0 1.25rem; }
+.intro-heading:empty,.intro-caption:empty { display:none; }
+.intro-copy { font-size:clamp(2.12rem,4.6vw,3.5rem); line-height:1.5; overflow-wrap:break-word; }
+.intro-copy p { margin:0 0 .75em; }
+.intro-copy p:last-child { margin-bottom:0; }
+.intro-copy .intro-emphasis { font-size:1.2em; font-style:italic; }
+.intro-copy .intro-gold { color:#f4d19b; }
+.intro-caption { color:#e8cda3; font-size:clamp(1.9rem,3.4vw,2.5rem); font-style:italic; margin:1.6rem 0 0; }
+.intro-cue { animation:intro-reveal .5s ease both; }
+.intro-cue.intro-emphasis { animation-duration:.8s; }
+@keyframes intro-reveal { from { opacity:0; } to { opacity:1; } }
+#opening-cinematic[data-scene="title"] .intro-content { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(96vw,1600px); }
+#opening-cinematic[data-scene="title"] .intro-heading { font-family:var(--ui-font); font-size:clamp(.8rem,1.5vw,1.2rem); letter-spacing:.2em; margin:0; }
+#opening-cinematic[data-scene="title"] .intro-copy:empty { display:none; }
+#opening-cinematic .intro-heading.intro-studio-out { opacity:0; transition:opacity 2s ease-in-out; }
+#opening-cinematic[data-scene="title"].intro-scene-out .intro-content { transition-duration:2s; }
+#opening-cinematic[data-scene="title"].intro-black::before { transition-duration:2s; }
+#opening-cinematic[data-scene="title"] .intro-copy { color:#f4d19b; font-size:clamp(2.8rem,9vw,9rem); line-height:1.08; letter-spacing:.045em; }
+#opening-cinematic[data-scene="title"] .intro-copy .intro-emphasis { font-size:1em; font-style:normal; }
+@media(max-width:600px) { #opening-cinematic[data-scene="title"] .intro-copy { font-size:clamp(1.8rem,9vw,3.5rem); } }
+@media(prefers-reduced-motion:reduce) { #opening-cinematic .intro-heading.intro-studio-out { transition:none!important; } }
+#opening-cinematic[data-scene="quote"] .intro-copy { font-size:clamp(2.6rem,6vw,5rem); font-style:italic; line-height:1.5; }
+#opening-cinematic[data-scene="quote"] .intro-copy .intro-emphasis { font-size:1.45em; }
+#opening-cinematic.intro-all:not([data-scene="title"]):not([data-scene="quote"]):not(.intro-closing) .intro-copy { font-size:clamp(1.96rem,3.3vw,2.7rem); line-height:1.35; }
+#opening-cinematic.intro-all:not(.intro-closing) .intro-copy .intro-emphasis { font-size:1.05em; }
+/* Cinematic chapter titles are independent of the narrative group. */
+.intro-word { display:inline-block; max-width:100%; }
+.intro-letter { animation:intro-reveal 600ms ease-out both; }
+.intro-copy,.intro-caption { transition:opacity .8s ease; }
+#opening-cinematic .intro-sentence-out { opacity:0; transition:opacity var(--sentence-fade,1500ms) ease-in-out; }
+#opening-cinematic .intro-caption { margin:0; }
+#opening-cinematic .intro-copy:empty { display:none; }
+@media(prefers-reduced-motion:reduce) { #opening-cinematic .intro-sentence-out { transition:none!important; } }
+#opening-cinematic.intro-between .intro-copy,#opening-cinematic.intro-between .intro-caption { opacity:0; }
+#opening-cinematic.intro-scene-out .intro-content { opacity:0; transition:opacity 1.5s ease; }
+#opening-cinematic.intro-title-centred .intro-heading,#opening-cinematic.intro-title-anchored .intro-heading {
+  position:fixed; z-index:1; left:50%; width:min(90%,1500px); margin:0;
+  transform:translate(-50%,-50%); top:50%; transition:top 1.5s ease,font-size 1.5s ease;
+}
+#opening-cinematic.intro-title-centred .intro-heading { font-size:clamp(3rem,8vw,6.4rem); }
+#opening-cinematic.intro-title-anchored .intro-heading { top:clamp(66px,12vh,110px); }
+#opening-cinematic.intro-title-anchored { padding-top:clamp(120px,22vh,190px); }
+#opening-cinematic[data-scene="quote"] { background:#000; }
+#opening-cinematic[data-scene="quote"] .intro-art { visibility:hidden; }
+#opening-cinematic[data-scene="quote"]::after { background:#000; }
+#opening-cinematic.intro-title-anchored .intro-copy { font-size:clamp(1rem,2vw,1.55rem); }
+#opening-cinematic.intro-all.intro-title-anchored .intro-copy { font-size:clamp(.92rem,1.6vw,1.25rem); }
+@media(prefers-reduced-motion:reduce) { #opening-cinematic .intro-letter,#opening-cinematic .intro-heading,#opening-cinematic .intro-copy,#opening-cinematic .intro-caption { animation:none!important;transition:none!important; } }
+#opening-cinematic.intro-ending { opacity:0; transition:opacity 1.5s ease; }
+#intro-enable-music { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:2; width:auto; min-height:36px; padding:6px 12px; font: .8rem var(--ui-font); color:#f6ebd7; background:#211c24e0; border:1px solid #78655c; }
+#intro-enable-music[hidden] { display:none!important; }
+#intro-skip-now { position:fixed; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); z-index:2; width:auto; min-height:36px; padding:6px 10px; font: .75rem var(--ui-font); color:#e1cbb1; background:#100f14b0; border:1px solid #78655c; border-radius:3px; }
+#intro-skip-now:hover,#intro-skip-now:focus-visible { color:#fff; border-color:#f4d19b; }
+#intro-skip-now:disabled { pointer-events:none; opacity:.4; }
+@media(max-width:600px) { #opening-cinematic .intro-hint { left:max(12px,env(safe-area-inset-left)); right:108px; transform:none; text-align:left; max-width:none; } }
+.intro-launch-card { display:none; text-align:center; width:min(100%,700px); }
+#opening-cinematic.intro-launch { background:#080808; }
+#opening-cinematic.intro-launch::before { opacity:1; }
+#opening-cinematic.intro-launch .intro-content,#opening-cinematic.intro-launch .intro-hint,#opening-cinematic.intro-launch #intro-enable-music { display:none!important; }
+#opening-cinematic.intro-launch .intro-launch-card { display:block; }
+.intro-launch-credit { color:#e8c58e; font:400 clamp(1.1rem,3.8vw,2rem) Georgia,serif; letter-spacing:.18em; margin:0 0 clamp(48px,13vh,100px); }
+#intro-begin { width:auto; min-height:44px; display:inline-flex; justify-content:center; padding:12px 18px; margin:auto; border:1px solid #78655c; background:transparent; color:#e8c58e; font:500 clamp(.78rem,2vw,1rem) var(--ui-font); letter-spacing:.12em; text-align:center; }
+#intro-begin:hover,#intro-begin:focus-visible { border-color:#e8c58e; background:#221d18; }
+.intro-launch-note { color:#b7aea0; font: .8rem var(--ui-font); margin:24px 0 0; }
+.intro-hint { position:fixed; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); max-width:95%; padding:4px 9px; background:#100f14aa; color:#e1cbb1; font: .75rem var(--ui-font); text-align:center; pointer-events:none; border-radius:4px; }
+@media(max-height:500px) { .intro-heading { margin-bottom:.55rem; } .intro-copy { font-size:clamp(1.25rem,3.8vw,2rem); line-height:1.3; } }
+@media(max-width:700px) {
+  #opening-cinematic:not([data-scene="title"]) .intro-copy { font-size:clamp(1.25rem,4.8vw,2.3rem); line-height:1.3; }
+  #opening-cinematic.intro-title-centred .intro-heading { font-size:clamp(1.8rem,7vw,3rem); }
+  #opening-cinematic .intro-caption { font-size:clamp(1.15rem,4vw,1.8rem); }
+  #opening-cinematic.intro-closing .intro-copy { gap:12px; }
+}
+@media(prefers-reduced-motion:reduce) { #opening-cinematic,#opening-cinematic::before,#opening-cinematic .intro-art,#opening-cinematic .intro-content,#opening-cinematic .intro-cue { animation:none!important; transition:none!important; } }
+
+/* CPU spectator presentation. Keep the shared open/close lifecycle intact. */
+dialog[data-cpu-presentation][open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 40;
+  box-shadow: 0 0 0 100vmax #0c0a0d80;
+}
+#bad-harvest-dialog[data-cpu-presentation][open] { z-index: 41; }
+body[data-cpu-instant] dialog[data-cpu-presentation][open]:not(:has(#cpu-execution-diagnostic)) { display: none !important; }
+#cpu-skip-result[hidden] { display: none !important; }
+
+/* A suspended local spectator match retains logical dialogs on the main menu. */
+body[data-match-suspended] dialog[data-cpu-presentation][open] { display:none !important; }
+
+/* Universal match menu: native modal above gameplay dialogs; no game state changes. */
+#pause-menu-dialog {
+  box-sizing:border-box; width:min(380px, calc(100% - 24px)); max-width:100%;
+  max-height:calc(100% - 24px); max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px));
+  overflow:auto; overscroll-behavior:contain; margin:auto; padding:clamp(14px,4vw,26px);
+  background:#211c24; color:#f7eadb; border:1px solid #9b8066; border-radius:8px;
+  text-align:center;
+}
+#pause-menu-dialog::backdrop { background:#0c0a0dbd; }
+#pause-menu-dialog h2 { margin:8px 0; font:400 clamp(1.65rem,6vw,2.4rem)/1.15 var(--ui-font); }
+.pause-menu-brand { margin:0; color:var(--accent); font-size:.85rem; letter-spacing:.09em; text-transform:uppercase; }
+#pause-menu-status { margin:0 0 16px; overflow-wrap:anywhere; }
+.pause-menu-actions { display:grid; gap:8px; }
+.pause-menu-actions button { width:100%; min-height:48px; white-space:normal; touch-action:manipulation; }
+.pause-menu-actions button:disabled { opacity:.5; cursor:default; }
+#pause-menu-cpu-speed-field:not([hidden]) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:center; text-align:left; margin-top:12px; padding-top:12px; border-top:1px solid #62543e; }
+#pause-menu-cpu-speed { min-height:48px; width:100%; min-width:0; font-size:1rem; touch-action:manipulation; }
+.pause-menu-hint { margin:14px 0 0; font-size:.85rem; opacity:.85; }
+.gameplay-menu-button { display:block; width:auto; min-height:44px; margin:0 0 8px auto; padding:6px 14px; touch-action:manipulation; }
+#open-pause-menu,#open-pause-menu-testing { min-height:44px; touch-action:manipulation; }
+.board-screen:not([data-testing]) #open-pause-menu-testing { display:none; }
+dialog[data-pause-suspended-dialog][open] { display:none !important; }
+@media (max-height:480px) {
+  #pause-menu-dialog { padding:12px 16px; }
+  #pause-menu-status { margin-bottom:8px; }
+  .pause-menu-actions { gap:6px; }
+  .pause-menu-hint { margin-top:8px; }
+}
+
+/* Stage C: one movable spectator control group; retain all human handlers. */
+#cpu-speed-home { display:contents; }
+#spectator-command-home:empty,#spectator-command-home:has(> [hidden]) { display:none; }
+.board-screen[data-spectator] #command-panel :is(#hud-command-body,.hud-command-footer,#command-info-toggle,[data-hud-resize="command"]),
+.board-screen[data-spectator] .faction-actions { display:none !important; }
+.board-screen[data-spectator] .battlefield-workspace #command-panel { height:auto; max-height:none; min-height:0; }
+#spectator-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:8px; align-items:center; min-width:0; }
+#spectator-controls[hidden],#spectator-dock[hidden] { display:none !important; }
+#spectator-status { grid-column:1/-1; margin:0; font-size:.85rem; font-weight:600; color:var(--hud-text,#f7eadb); }
+#spectator-controls #cpu-speed-field:not([hidden]) { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+#spectator-controls #cpu-speed { min-height:48px; flex:1 1 90px; min-width:0; font-size:1rem; }
+#spectator-controls button { width:100%; min-height:48px; white-space:normal; touch-action:manipulation; }
+.board-screen[data-spectator] #command-panel #spectator-controls button { width:100%; min-height:48px; }
+#spectator-controls button:disabled { opacity:.5; }
+#spectator-dock { position:fixed; z-index:45; bottom:max(8px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(480px,calc(100% - 24px)); box-sizing:border-box; background:#211c24; border:1px solid #9b8066; border-radius:8px; box-shadow:0 3px 18px #0009; }
+body:has(.board-screen[data-spectator-docked]:not([hidden])) :is(#season-dialog,#battle-dialog,#bad-harvest-dialog,#base-attack-dialog,#village-supply-dialog,#finish-mode-dialog,#army-dialog)[data-cpu-presentation][open] {
+  /* Match the base dialogs' ID specificity as well as the spectator state:
+     their default viewport maximum must not override this dock constraint. */
+  inset:max(8px,env(safe-area-inset-top)) 0 auto;
+  margin:0 auto;
+  height:auto; min-height:0;
+  max-height:calc(var(--spectator-viewport-height,100dvh) - var(--spectator-dock-height,170px) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 8px) !important;
+  overflow:auto; box-sizing:border-box;
+}
+@media (min-width:600px) {
+  #spectator-dock #spectator-controls { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr); }
+  #spectator-dock #cpu-speed-field:not([hidden]) { grid-column:auto; }
+}
+
+/* Divine Frenzy: a compact ritual over the committed battle. */
+ #blessing-dice { display:flex; align-items:center; justify-content:center; gap:18px; }
+ #blessing-dice [hidden], #blessing-sacrifice[hidden] { display:none !important; }
+ #blessing-sacrifice { width:100%; min-height:40px; touch-action:manipulation; }
+#blessing-popup[hidden] { display:none !important; }
+#blessing-popup { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:12px; background:#100e0bcc; box-sizing:border-box; }
+#blessing-popup .blessing-panel { width:min(300px,100%); box-sizing:border-box; display:grid; justify-items:center; gap:12px; padding:clamp(12px,3vh,26px); border:1px solid #867252; border-radius:12px; background:#211f1b; color:#e9dec8; text-align:center; box-shadow:0 12px 40px #0008; }
+#blessing-die-second.rolling::before { animation-delay:-.24s; }
+ #blessing-popup h3 { margin:0 0 8px; font-size:1.35rem; color:inherit; }
+.blessing-die { width:72px; height:72px; position:relative; display:grid; place-items:center; font:76px/1 'Arial Unicode MS','DejaVu Sans',sans-serif; color:#e9dec8; }
+.blessing-die.rolling { color:transparent; animation:blessing-tumble var(--blessing-duration,2000ms) linear; }
+.blessing-die.rolling::before { position:absolute; inset:0; display:grid; place-items:center; color:#e9dec8; content:'⚀'; animation:blessing-faces .48s steps(1,end) infinite; }
+#blessing-result { min-height:1.5em; margin:0; color:#e5c78c; font-size:1.25rem; font-weight:bold; }
+#blessing-pray { width:100%; min-height:44px; font-size:1rem; touch-action:manipulation; }
+@keyframes blessing-tumble { 0%,100% { transform:rotate(0) translateY(0); } 15%,45%,75% { transform:rotate(-18deg) translateY(-7px); } 30%,60%,90% { transform:rotate(18deg) translateY(-7px); } }
+@keyframes blessing-faces { 0% { content:'⚀'; } 16% { content:'⚄'; } 33% { content:'⚂'; } 50% { content:'⚅'; } 66% { content:'⚁'; } 83% { content:'⚃'; } }
+@media (prefers-reduced-motion:reduce) { .blessing-die.rolling { animation:none; } }
+
+/* Shared presentation for native dialogs. Keep the existing modal, CPU and
+   online display rules in charge of visibility and viewport positioning. */
+dialog:is(
+  #season-dialog, #army-dialog, #battle-dialog, #battle-statistics-dialog,
+  #spectator-preparation-dialog, #pause-menu-dialog, #display-settings,
+  #base-attack-dialog, #finish-mode-dialog, #replace-match-dialog,
+  #bad-harvest-dialog, #village-supply-dialog, #save-dialog, #card-editor
+) {
+  background:linear-gradient(110deg, #f8cb9310, transparent 60%) top / 100% 68px no-repeat,
+    var(--hud-surface);
+  color:var(--hud-text);
+  border:1px solid var(--hud-rim);
+  border-radius:2px;
+  font-variant-numeric:tabular-nums;
+  accent-color:var(--hud-gold);
+  &::backdrop { background:#100d12a8; }
+  & > :is(h2,h3) {
+    color:var(--hud-gold); text-align:left;
+    font:400 clamp(1.2rem,2vw,1.5rem)/1.15 var(--ui-font);
+    margin:0 0 12px;
+  }
+}
+dialog[id] :is(button,select,input:not([type=range],[type=checkbox],[type=radio],[type=color]),textarea),
+:is(.multiplayer,.settings,.map-editor,.catalog) :is(button,select,input:not([type=range],[type=checkbox],[type=radio])) {
+  color:var(--hud-text); background-color:var(--hud-inset);
+  border:1px solid #78655c; border-radius:2px;
+}
+dialog[id] button.primary:not(:disabled),
+:is(.multiplayer,.settings,.map-editor,.catalog) button.primary:not(:disabled),
+#season-dialog[data-season] button.primary:not(:disabled) {
+  background:var(--hud-gold); color:var(--hud-ink); border-color:var(--hud-gold);
+}
+dialog[id] button:not(:disabled,[aria-disabled=true]):hover,
+:is(.multiplayer,.settings,.map-editor,.catalog) button:not(:disabled):hover {
+  background:var(--hud-hover); border-color:var(--hud-gold); color:white;
+}
+dialog[id] button:is(:disabled,[aria-disabled=true]) { opacity:.58; }
+dialog[id] button:focus-visible, .unit-actions button:focus-visible {
+  outline:2px solid var(--hud-gold); outline-offset:1px;
+}
+dialog[id] :is(input,select,textarea):focus-visible { outline-color:var(--hud-gold); }
+dialog[id] .battle-footer { gap:6px; }
+#pause-menu-dialog { text-align:left; }
+#pause-menu-dialog .pause-menu-brand { color:var(--hud-muted); font-size:.7rem; }
+.pause-menu-actions { gap:5px; }
+#pause-menu-dialog .pause-menu-actions button { min-height:40px; }
+#battle-statistics-dialog { width:min(94vw,720px); max-height:85dvh; overflow:auto; }
+#battle-statistics-body { overflow-x:auto; font-size:.875rem; }
+#battle-statistics-body table { width:100%; border-collapse:collapse; }
+#battle-statistics-body :is(th,td) {
+  text-align:right; padding:6px 8px; border-bottom:1px solid var(--hud-border);
+}
+#battle-statistics-body :is(th,td):first-child { text-align:left; }
+#battle-statistics-body tr:first-child, #battle-statistics-body summary {
+  color:var(--hud-gold); background:var(--hud-inset);
+}
+#battle-statistics-body summary { cursor:pointer; padding:7px; margin-block:2px; }
+#battle-statistics-dialog > form, #export-battle-statistics { display:inline-flex; vertical-align:middle; }
+#battle-statistics-dialog > :is(button,form) { margin-top:10px; }
+#battle-statistics-dialog button { width:auto; min-height:40px; }
+#season-body .season-outcome {
+  padding:10px; color:var(--hud-gold); background:var(--hud-inset);
+  border:1px solid var(--hud-rim); font-size:1.1rem; font-weight:650;
+}
+#season-body h3, #spring-ap-display h3, #army-body h3 {
+  font-size:.875rem; color:var(--hud-gold); margin:0;
+}
+#season-body dt { color:var(--hud-muted); }
+#season-body dl, #spring-ap-display {
+  padding:8px; background:var(--hud-inset); border:1px solid var(--hud-border);
+}
+#season-dialog[data-season=winter] #season-body { font-size:.86rem; gap:5px; line-height:1.25; }
+#season-dialog[data-season=winter] dl { row-gap:2px; }
+#season-dialog .spring-ap-value strong { color:var(--hud-gold); font-size:1.65rem; }
+#army-dialog .army-picker li > button { min-height:36px; justify-content:center; }
+#army-dialog .army-picker { margin:6px 0 12px; }
+#army-dialog .army-picker li {
+  border-bottom:1px solid var(--hud-border); padding-block:4px; margin:0; gap:6px;
+}
+#army-dialog .army-picker li > span:nth-child(3) { min-width:2ch; text-align:center; }
+#army-dialog .army-card-toggle { display:inline-flex; justify-content:center; color:var(--hud-gold); border-color:transparent; }
+#army-dialog .army-card-toggle[aria-expanded=true] { border-color:var(--hud-gold); }
+@media (pointer:coarse) {
+  #army-dialog .army-picker button, dialog[id] .battle-footer button,
+  #army-dialog .army-picker li > button, #battle-statistics-dialog button, #pause-menu-dialog .pause-menu-actions button {
+    min-width:44px; min-height:44px;
+  }
+}
+@media (pointer:fine) and (min-width:760px) {
+  dialog[id]:not(#battle-dialog,[data-cpu-presentation],[data-summer-redeployment]) {
+    padding:18px; font-size:.91rem;
+  }
+  #season-dialog[data-season=winter] { width:min(740px,94vw); }
+  #season-dialog[data-season=winter] #season-body { grid-template-columns:1fr 1fr; column-gap:14px; }
+  #season-dialog[data-season=winter] #season-body > * { grid-column:1 / -1; }
+  #season-dialog[data-season=winter] #season-body > :is(h3,dl):nth-of-type(1) { grid-column:1; }
+  #season-dialog[data-season=winter] #season-body > :is(h3,dl):nth-of-type(2) { grid-column:2; }
+  #season-dialog[data-season=winter] #season-body { grid-auto-flow:row dense; }
+}
+
+/* Preserve the opening art and the printed rulebook. Give work surfaces a
+   continuous backdrop so the sun never shines through labels or form fields. */
+main > :is(.settings,.multiplayer,.map-editor,.catalog) {
+  background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-rim);
+  padding:clamp(10px,2vw,22px); min-width:0; accent-color:var(--hud-gold);
+}
+main > :is(.settings,.multiplayer,.map-editor,.catalog) h2 {
+  font:400 clamp(1.4rem,3vw,2.25rem)/1.1 var(--ui-font);
+  margin:14px 0; color:var(--hud-gold);
+}
+.settings fieldset, .map-editor .map-controls, .multiplayer .map-controls {
+  background:var(--hud-inset); border:1px solid var(--hud-border); padding:10px;
+}
+.settings legend, .map-controls label, .multiplayer label { color:var(--hud-gold); }
+:is(.catalog,#army-body) .historical-card {
+  background:var(--hud-inset); color:var(--hud-text); border:1px solid var(--hud-border);
+  border-radius:2px; box-shadow:none;
+}
+:is(.catalog,#army-body) .historical-card :is(h4,dt) { color:var(--hud-gold); }
+.catalog .historical-card:not(.placeholder)::before { border-color:var(--hud-border); }
+.settings button[aria-selected=true], .catalog button[aria-pressed=true] {
+  color:var(--hud-gold); border-color:var(--hud-gold); background:var(--hud-hover);
+}
+
+.catalog .era-grid {
+  color:var(--hud-text); background-color:var(--hud-surface); border-color:var(--hud-border);
+}
+.menu button:hover, .menu .menu-group.is-open > button {
+  background:var(--hud-inset); color:var(--hud-gold); border-color:var(--hud-rim);
+}
+.menu .studio-credit { text-shadow:0 1px 3px #000; }
+#army-dialog .army-picker li > span:first-child { color:var(--hud-gold); }
+.board-screen[data-proportional-hud] .deployment-dock .placement-actions button,
+.board-screen[data-proportional-hud] #spectator-controls button:not([aria-pressed=true]) {
+  background:var(--hud-inset); color:var(--hud-text); border-color:var(--hud-border);
+}
+
+/* Sunset silhouettes. Geometry only: leave map pieces, dice, faction
+   markers, toggles and all layout measurements under their own rules. */
+:root {
+  --control-curve: min(18%, 28px) / 23%;
+  --panel-curve: clamp(22px, 4vmin, 38px);
+  --inner-curve: 10px;
+}
+/* Shape takes precedence over the per-mode radius resets, including the
+   late-loaded cinematic styles. Preserve native focus and selection outlines. */
+:where(main,dialog, #opening-cinematic) button:not(.unit,.unit-source,.army-card-toggle,.patch-info-button,#unit-card-info,#check-for-updates,#patch-notes) {
+  border-radius:var(--control-curve) !important;
+  box-shadow:inset 0 0 0 2px #120e1438, inset 0 0 0 3px #f8cb9338;
+}
+:where(main,dialog) button.primary:not(:disabled,.unit,.unit-source) {
+  box-shadow:inset 0 0 0 2px #ffefd147, inset 0 0 0 3px #70422299;
+}
+:where(main,dialog) button:is(.patch-info-button,.army-card-toggle,#unit-card-info) {
+  border-radius:50% !important;
+}
+:where(main,dialog) :is(select,textarea,input[type="text"],input[type="number"]) {
+  border-radius:7px;
+}
+dialog[id], #combat-modifier-popup, #blessing-popup .blessing-panel,
+main > :is(.settings,.multiplayer,.map-editor,.catalog) {
+  border-radius:var(--panel-curve) !important;
+}
+dialog[id] {
+  box-shadow:0 10px 32px #08050966;
+}
+:is(.unit-actions,.phone-command-overflow,.phone-battle-info,.menu-submenu,#spectator-dock) {
+  border-radius:18px !important;
+}
+:is(.battlefield-brand,.hud-panel,.hud-faction-region,.hud-victory-region,
+  #victory-standings,#season-indicator,.deployment-bar,.deployment-dock,
+  .historical-card,.combat-preview-panel,.battle-unit-card,.battle-side,
+  .combat-resource-bar,#spring-ap-display,#season-body dl,.season-outcome,
+  #combat-cinematic,.settings fieldset,.map-controls,.supply-actions) {
+  border-radius:var(--inner-curve) !important;
+}
+.hud-compact-resources > div:first-child { border-radius:8px 0 0 8px; }
+.hud-compact-resources > div:last-child { border-radius:0 8px 8px 0; }
+.hud-compact-latest { border-radius:8px; }
+@media (pointer:coarse), (max-width:600px) {
+  :root { --panel-curve:22px; --inner-curve:8px; }
+}
+
+/* Keep type clear of curved rims without expanding the battlefield bars. */
+:root { --dialog-gutter:clamp(18px, 5vw, 30px); }
+dialog[id]:not(#battle-dialog,[data-cpu-presentation],[data-summer-redeployment]) {
+  padding:clamp(16px, 3vh, 24px) var(--dialog-gutter);
+}
+.menu :is(button,.menu-group > button) { padding-inline:clamp(18px, 3vw, 26px); }
+dialog[id] :is(.gameplay-menu-button,.battle-footer button,.pause-menu-actions button) {
+  padding-inline:clamp(12px, 2vw, 20px);
+}
+.unit-actions, .phone-command-overflow, .phone-battle-info { padding:12px; }
+.unit-actions button:not(#unit-card-info) { padding:6px 12px; }
+.unit-actions #selected-unit-card { padding:12px; }
+.hud-compact-latest { padding-inline:12px; }
+:is(.season-outcome,.combat-preview-panel,.battle-unit-card) { padding-inline:14px; }
+@media (max-height:480px) {
+  dialog[id]:not(#battle-dialog,[data-cpu-presentation],[data-summer-redeployment]) { padding-block:12px; }
+}
+
+.board td:has(.unit[data-inspectable]):not(.attack-target) { cursor: help; }
+.board td .unit[data-inspectable]:disabled, .board td .unit[data-inspectable]:disabled * { pointer-events:none; }
+#enemy-inspection { width:min(330px, 92vw); max-height:90dvh; overflow:auto; padding:12px; }
+#enemy-inspection article p { margin:4px 0; font-size:.86rem; }
+#enemy-inspection form { margin-top:10px; text-align:right; }
+
+/* Full-width phone menu. Expansion marks sit outside the centred text. */
+@media (max-width:760px), (max-width:950px) and (max-height:500px), (max-width:950px) and (any-pointer:coarse) {
+  main:has(> .menu:not([hidden])) {
+    grid-template-columns:minmax(0,1fr);
+    align-items:start;
+    padding-top:calc(66px + env(safe-area-inset-top));
+    padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+    padding-bottom:max(20px,env(safe-area-inset-bottom));
+  }
+  main > .menu {
+    --menu-title-size:clamp(62px,min(21vw,10dvh),112px);
+    --menu-center-offset:300px;
+    &:has(#resume-match[hidden]) {--menu-center-offset:274px}
+    width:100%;text-align:center;
+    & .intro-controls {inset-inline:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+    & .intro-update-controls {display:contents}
+    & .intro-controls :is(button,label) {justify-content:center;text-align:center;padding:2px 3px;min-height:40px;font-size:clamp(11px,3vw,14px);line-height:1.1;white-space:normal}
+    & .intro-controls :is(#patch-notes,#check-for-updates) {background:#211c24d9;opacity:1}
+    & #update-check-status {width:100%;text-align:center}
+    & #title {font-size:var(--menu-title-size);margin:0 0 10px;text-shadow:0 2px 5px #171019}
+    & .studio-credit {margin-bottom:0;text-shadow:0 1px 4px #171019}
+    & .intro-controls label {gap:3px}
+    & .intro-controls input {flex:none;margin:0;width:14px;height:14px}
+    & #update-check-status:not(:empty) {position:static;grid-column:1/-1}
+    &:has(#update-check-status:not(:empty)) #title {margin-top:32px}
+    & > #open-law {margin-top:max(14px,calc(50dvh - var(--menu-center-offset) - 1.72 * var(--menu-title-size)))}
+    & > button, & > .menu-group, & .menu-group button {
+      width:100%;max-width:none;text-align:center;justify-content:center;
+      min-height:44px;padding-inline:32px;text-indent:0;
+    }
+    @media (max-height:700px) {
+      & > button, & .menu-group button {min-height:40px;padding-block:4px}
+      & > #open-law {margin-block:8px}
+    }
+    & > .menu-group {padding:0}
+    & .menu-submenu {position:relative;inset:auto;width:100%;margin-top:6px}
+    & #open-law {text-indent:0}
+  }
+}
