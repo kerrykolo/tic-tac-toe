@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical Tactica</title>
+<style>
+html,body{margin:0;height:100%;background:#15131a}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="tactica" title="Historical Tactica" allow="fullscreen"></iframe>
+<script>
+// Runs Historical Tactica inside the room without changing any of its files.
+// The game has its own online match code (MP_GameSync) but ships without the
+// connection module it expects, so this page gives it a session object that
+// sends messages through the room's connection instead.
+const frame = document.getElementById('tactica');
+const inRoom = window.parent !== window;
+
+let opts = null;           // from the room: role, local, myName, friendName
+let win = null, doc = null; // the game's window once it has loaded
+let session = null;        // the current online match, if any
+let friendReady = false;   // host: the guest's game has loaded
+let startWhenReady = false;
+let queue = [];            // messages that arrived before the game loaded
+
+const online = () => opts && !opts.local;
+const isHost = () => online() && opts.role === 'host';
+const isGuest = () => online() && opts.role === 'guest';
+const send = d => { if (inRoom) window.parent.postMessage({ t: 'send', d: Object.assign({ type: 'ht' }, d) }, '*'); };
+const game = expr => { try { return win.eval(expr); } catch (e) { return undefined; } };
+
+function makeSession(role) {
+  const s = {
+    role, mode: 'quick', seats: [], customMap: null,
+    sendQuick(type, payload) {
+      if (s !== session) return false;
+      const k = { QUICK_READY: 'ready', QUICK_ACTION: 'action', QUICK_REJECT: 'reject' }[type];
+      if (!k) return false;
+      send({ k, payload });
+      return true;
+    },
+    sendState(snapshot, revision) {
+      if (s === session) send({ k: 'state', payload: { snapshot, revision } });
+    },
+    fail(message, tellFriend) {
+      if (s !== session) return;
+      if (tellFriend) send({ k: 'fail', message });
+      stopMatch(message);
+    }
+  };
+  return s;
+}
+
+// The game's own "leave the match" path, then back to the main menu.
+function stopMatch(message) {
+  if (!session) return;
+  session = null;
+  if (game('onlineMatch')) game('leaveOnlineBattle()');
+  game('closeMenuSubmenu()');
+  setNote(message || '');
+}
+
+function deliver(type, payload) {
+  try { win.receiveOnlineQuick(type, payload, session); }
+  catch (e) {
+    console.warn('Historical Tactica online:', e);
+    send({ k: 'fail', message: 'The match could not be synchronised.' });
+    stopMatch('The match could not be synchronised. Ask the host to start a new battle.');
+  }
+}
+
+function toMenu() {
+  doc.querySelectorAll('dialog[open]').forEach(d => d.close());
+  if (game('board')?.hidden === false || game('menu')?.hidden) game('safeMenu()');
+}
+
+function beginMatch(role) {
+  toMenu();
+  session = makeSession(role);
+  deliver('start', { faction: role === 'host' ? '1' : '2' });
+  const back = doc.getElementById('back');
+  if (back) back.textContent = 'Main menu';
+  setNote('');
+}
+
+function hostStart() {
+  if (!friendReady) {
+    startWhenReady = true;
+    return setNote('Waiting for ' + friendLabel() + "'s game to finish loading…");
+  }
+  startWhenReady = false;
+  send({ k: 'start' });
+  beginMatch('host');
+}
+
+function onFriendMessage(d) {
+  if (!win) return queue.push(d);
+  if (d.k === 'loaded' && isHost()) {
+    friendReady = true;
+    if (startWhenReady) hostStart();
+    return;
+  }
+  if (d.k === 'start' && isGuest()) return beginMatch('guest');
+  if (d.k === 'leave') return stopMatch(friendLabel() + ' left the battle.');
+  if (d.k === 'fail') return stopMatch(d.message || 'The match ended.');
+  if (!session) return;
+  if (d.k === 'ready') return deliver('ready', null);
+  if (d.k === 'state' && isGuest()) return deliver('state', d.payload);
+  if (d.k === 'reject' && isGuest()) return deliver('reject', d.payload);
+  if (d.k === 'action' && isHost()) return deliver('action', Object.assign({}, d.payload, { faction: '2' }));
+}
+
+function friendLabel() { return (opts && opts.friendName) || 'your friend'; }
+
+function setNote(text) {
+  if (!doc) return;
+  let note = doc.getElementById('room-note');
+  if (!note) {
+    note = doc.createElement('p');
+    note.id = 'room-note';
+    note.setAttribute('role', 'status');
+    const credit = doc.querySelector('.studio-credit');
+    if (credit) credit.after(note); else doc.querySelector('.menu')?.prepend(note);
+  }
+  const waiting = isGuest() && !session ? 'Waiting for ' + friendLabel() + ' to start a battle. You can look around while you wait.' : '';
+  note.textContent = text || waiting;
+  note.hidden = !note.textContent;
+}
+
+// Host: the room replaces the game's Multiplayer menu.
+// Guest: the host starts and loads games, so only the browsing options stay.
+function menuStyle() {
+  const hide = ['.menu-group:has(#open-multiplayer)'];
+  if (isGuest()) hide.push('#resume-match', '.menu-group:has(#open-game-mode)', '#load-match');
+  return hide.join(',') + '{display:none!important}' +
+    '#room-note{margin:0 0 14px;padding:10px 14px;max-width:300px;border-radius:10px;' +
+    'background:rgba(248,201,146,.14);border:1px solid rgba(248,201,146,.5);color:#f8c992;font-weight:600;line-height:1.35}';
+}
+
+function hookGame() {
+  let w;
+  try { w = frame.contentWindow; if (w === win || typeof w.receiveOnlineQuick !== 'function') return; } catch (e) { return; }
+  win = w; doc = w.document;
+  const style = doc.createElement('style');
+  style.id = 'room-menu';
+  style.textContent = menuStyle();
+  doc.head.appendChild(style);
+
+  if (isHost()) {
+    const play = doc.getElementById('play');
+    play.textContent = 'Quick Play · with ' + friendLabel();
+    // Listen on the window so this runs before the game's own click handlers.
+    win.addEventListener('click', e => {
+      if (!e.target.closest?.('#play')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      win.closeMenuSubmenu?.();
+      hostStart();
+    }, true);
+  }
+  // Leaving the battle from the game's own Main menu button ends it for both players.
+  doc.getElementById('back')?.addEventListener('click', () => {
+    if (!session) return;
+    send({ k: 'leave' });
+    setTimeout(() => stopMatch(''), 0);
+  }, true);
+
+  setNote('');
+  if (isGuest()) send({ k: 'loaded' });
+  const waiting = queue; queue = [];
+  waiting.forEach(onFriendMessage);
+}
+
+let hookTimer = 0;
+frame.addEventListener('load', () => {
+  win = doc = null; session = null;
+  // The game's index page redirects to the current build; hook the build once it is ready.
+  clearInterval(hookTimer);
+  let tries = 0;
+  hookTimer = setInterval(() => { hookGame(); if (win || ++tries > 100) clearInterval(hookTimer); }, 100);
+});
+
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return;
+  const m = e.data || {};
+  if (m.t === 'start') {
+    opts = m.opts || {};
+    friendReady = false; startWhenReady = false; queue = [];
+    frame.src = 'Historical-Tactica/index.html';
+  } else if (m.t === 'recv' && m.d && m.d.type === 'ht') {
+    onFriendMessage(m.d);
+  }
+});
+
+if (inRoom) window.parent.postMessage({ t: 'ready' }, '*');
+else { opts = { local: true }; frame.src = 'Historical-Tactica/index.html'; }
+</script>
+</body>
+</html>
