@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>globalThis.releaseAssetPaths=Object.freeze({"BF_Battlefield/BF_Deployment.js":"BF_Battlefield/BF_Deployment.3c7514c7c4ea9f3f3ba473b5a0ad9f7dd1e7b18cef73f86adedbc493753dc958.js","BF_Battlefield/BF_MakerInterface.js":"BF_Battlefield/BF_MakerInterface.3949f9a1cbc9653a9597457855adcdf202b5524997d6ed13137fdd4555cc8f60.js","BF_Battlefield/BF_MapGenerator.js":"BF_Battlefield/BF_MapGenerator.0eacc301d6f8c457f4366bbd75e0bcedcf95ef8549c1b35fe223a6572be41bb7.js","BF_Battlefield/BF_MapInterface.js":"BF_Battlefield/BF_MapInterface.9ce5a8d21d7ff6e38ff0b0932d1f93f67da7ffae55395a5f660a8dae603c4409.js","BF_Battlefield/BF_MapMaker.js":"BF_Battlefield/BF_MapMaker.163af4451b16ff7d7ecb93f60dc74b15ad3c7bba82574a2c268ed71ba1f4b6cf.js","BF_Battlefield/BF_Terrain.js":"BF_Battlefield/BF_Terrain.d13131df5d8cd52fa4dff5e396fcbbbaef86a26f40720d82a529c99610ea0945.js","CPU/GPR_GeneralRules/GPR_Combat.js":"CPU/GPR_GeneralRules/GPR_Combat.71748099e2aa0371f4e3c9e72d14f82c8d513087e85dd54d8839a8bcbc341776.js","CPU/GPR_GeneralRules/GPR_Endgame.js":"CPU/GPR_GeneralRules/GPR_Endgame.c453f54ecddd21968e9ed4934303e2ac02a75bbaef4efa6f2b1d27ef40a02e22.js","CPU/GPR_GeneralRules/GPR_ForcedMarch.js":"CPU/GPR_GeneralRules/GPR_ForcedMarch.ce5b3cd0485c82eecfea5eb1347df3f8a140c964bd55545be01bf240c0f0e2c4.js","CPU/GPR_GeneralRules/GPR_FormationAdvance.js":"CPU/GPR_GeneralRules/GPR_FormationAdvance.ca547d902637ecd43ba97c0549593cfb8f55f8b610631b8e305716d592852901.js","CPU/GPR_GeneralRules/GPR_FormationPrototype.js":"CPU/GPR_GeneralRules/GPR_FormationPrototype.f144cb12f8cdc7d79b8614a31d8d0385aa9998086cda21c97ecfd5f32621b160.js","CPU/GPR_GeneralRules/GPR_GarrisonAssault.js":"CPU/GPR_GeneralRules/GPR_GarrisonAssault.a580d5f33a7b0b2392343c06f5151d743aa5eb028c72d37cf1ce9b7fd0142acf.js","CPU/GPR_GeneralRules/GPR_PersistentAnchor.js":"CPU/GPR_GeneralRules/GPR_PersistentAnchor.9f98295edde0a0f740c4301c55ba38e1f7ea41c0f96bbe439893949f2204b9a5.js","CPU/GPR_GeneralRules/GPR_Replenish.js":"CPU/GPR_GeneralRules/GPR_Replenish.6a09b0ad704ebd7c831a6f9a899e4503769e77e40d20b389645177ad5c587cfc.js","CPU/GPR_GeneralRules/GPR_Strategic.js":"CPU/GPR_GeneralRules/GPR_Strategic.37c5f7580dfdb8c99d246535a04091c111e8171c2bc23d5ba2c9cc2f102a75f2.js","CPU/GPR_GeneralRules/GPR_TerritorialCapture.js":"CPU/GPR_GeneralRules/GPR_TerritorialCapture.25cfda12627ed3dc7aeb3e2715c5eaa31735160238bf66d511dfd6066c00e2ac.js","CPU/INF_Infrastructure/INF_ActionExecution.js":"CPU/INF_Infrastructure/INF_ActionExecution.b410503778bb6a8790dd416fe27dbf53d012039399fa2bacb485255a66f3faa0.js","CPU/INF_Infrastructure/INF_AnchorManagement.js":"CPU/INF_Infrastructure/INF_AnchorManagement.5298faea92c47834990ba916932a8f5c6f9f09a54a3b13caec412e4e0cb8790d.js","CPU/INF_Infrastructure/INF_CombatEvaluation.js":"CPU/INF_Infrastructure/INF_CombatEvaluation.939b4d711cf84ed067b25ec904a7e24b1a5d7cd29814d240900c958503387414.js","CPU/INF_Infrastructure/INF_DecisionScheduler.js":"CPU/INF_Infrastructure/INF_DecisionScheduler.4aaef77c967b1f9225ca6982af1850601b7ecf87e5597ed0b60f8cf9234a1613.js","CPU/INF_Infrastructure/INF_Eligibility.js":"CPU/INF_Infrastructure/INF_Eligibility.21c03d07a984572ab7fd1be0400aefd3fe6006a85b377583821ef58e15290713.js","CPU/INF_Infrastructure/INF_Movement.js":"CPU/INF_Infrastructure/INF_Movement.9de277d0de07c02b422575a24c8b08bae15a83f8bd41ca5216df0511d56f6260.js","CPU/SG_Safeguards/SG_ExecutionRecovery.js":"CPU/SG_Safeguards/SG_ExecutionRecovery.278dadc697221f130dc425dacef657f8c9755013ebd9521011de637657230414.js","CPU/USR_UnitRules/USR_CompanionCavalry.js":"CPU/USR_UnitRules/USR_CompanionCavalry.a2f62eac79a10eb39aa7ca5f8668ab11c72aca05bf5b8fdacb79a7ffc8d90781.js","CPU/USR_UnitRules/USR_Hoplite.js":"CPU/USR_UnitRules/USR_Hoplite.0de7d2d6ff79f060391892a278bca426ca40937a8fb734145c681267c7ae44af.js","Cinematics/OpeningCinematic.js":"Cinematics/OpeningCinematic.4084c519f638592d953a2e465956fee2eef0b0bcf6dff68430488cb12de633e5.js","ExternalLibraries/peerjs-1.5.5.min.js":"ExternalLibraries/peerjs-1.5.5.min.7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168.js","ExternalLibraries/peerjs-LICENSE.txt":"ExternalLibraries/peerjs-LICENSE.9407807dba7f47a79bfb3ac55759d63d77c9371ebd0616d5a093e97d3e810397.txt","GE_GameEngine/Combat/GE_Combat.js":"GE_GameEngine/Combat/GE_Combat.cd4533a039ee80b580b726ae9258bdcd8f5c569cf7aff920fb0197ccde3d62ee.js","GE_GameEngine/Combat/GE_CombatResolution.js":"GE_GameEngine/Combat/GE_CombatResolution.caf6ec5917d68bf27143070074ee61a03783cbc0ac6c4371e2026bb39aa1e76c.js","GE_GameEngine/GE_BattleTelemetry.js":"GE_GameEngine/GE_BattleTelemetry.308f72290229daf751c99db3b96670a90a2260920203b893e6ce7f54d9dda543.js","GE_GameEngine/GE_Initialisation.js":"GE_GameEngine/GE_Initialisation.9033a5fcfaa7baf473b1359c03c245d9eeb2161d763325392cf03b23114e238d.js","GE_GameEngine/GE_PauseManagement.js":"GE_GameEngine/GE_PauseManagement.36d0277369d4aa1a4c108a5fc6b7763f5f18b3af3f02196584fac204918bc6f0.js","GE_GameEngine/Movement/GE_Movement.js":"GE_GameEngine/Movement/GE_Movement.05830beb605437a2444dd1142380b343c1e8b7b9e259cff8b1c844c52ed8fdf2.js","GE_GameEngine/Movement/GE_MovementCosts.js":"GE_GameEngine/Movement/GE_MovementCosts.b200411f63c596f8a3f17fba81c6b03bf2db40fef172fc7db3cea91ca716b1f2.js","GE_GameEngine/Resources/GE_ProvisionManagement.js":"GE_GameEngine/Resources/GE_ProvisionManagement.66c4ade8f388293421d69cd5427c1418645017a3830809cbe5c0516cc64ae9b6.js","GE_GameEngine/Resources/GE_VillageSupply.js":"GE_GameEngine/Resources/GE_VillageSupply.2009ceabe3fbae63f29668a67abb2c522d9ed3d95099d79efb770cc07af162ae.js","GE_GameEngine/Territory/GE_Garrison.js":"GE_GameEngine/Territory/GE_Garrison.478b4ba67ad42f18e82147f864446c6b7b53b9fd7c190289b61cf5d7d0c72ea5.js","GE_GameEngine/Turns/GE_Operations.js":"GE_GameEngine/Turns/GE_Operations.a909deeab89a0dff199fe817174b11b0a1d456a97c18ee022d8ea0464b47b512.js","GE_GameEngine/Turns/GE_TurnManagement.js":"GE_GameEngine/Turns/GE_TurnManagement.81c5fd476b12733dbea10f2f90481886eafda7049f93821bda91cfad16849326.js","GE_GameEngine/Units/GE_UnitManagement.js":"GE_GameEngine/Units/GE_UnitManagement.8ccbe08c516bfb78c6a746dfbcd42f852048935811e8fbad1bd5e2c70d6f08fc.js","GE_GameEngine/Victory/GE_VictoryConditions.js":"GE_GameEngine/Victory/GE_VictoryConditions.fa3363a613838f49afe63ceb71cee1e20a48260e0a80bed81466f2690b2fb585.js","GE_GameEngine/Victory/GE_VictoryPoints.js":"GE_GameEngine/Victory/GE_VictoryPoints.cdc2a9d83e1f5c4454a575369dcc69e0f02fafb34114d5f9fce0a90b5283bb8f.js","GS_GameStorage/GS_MatchState.js":"GS_GameStorage/GS_MatchState.b67d2655a60513ad9c179d5ebec89611145f16f82304d34b4ea3bfef478e3019.js","GS_GameStorage/GS_SaveInterface.js":"GS_GameStorage/GS_SaveInterface.870ac78b672bbf8ae191b212f7103f93e28404fd8ff75aeb4a76817f0f0b76e8.js","GS_GameStorage/GS_SaveStorage.js":"GS_GameStorage/GS_SaveStorage.a8b9a2f06cb4be9bd58023b5522b666a38c979ffc73c65d2d36e00a82147f9b3.js","MP_Multiplayer/MP_Connection.mjs":"MP_Multiplayer/MP_Connection.ec7d85a79ea01951557ffb36a210389659c3b4bbf0d74c07933c7763929c7c97.mjs","MP_Multiplayer/MP_GameLobby.js":"MP_Multiplayer/MP_GameLobby.3091759e884aa4ebf762dce61022a85e54ef61f51167b3fdc24747f6a6b431bb.js","MP_Multiplayer/MP_GameSync.js":"MP_Multiplayer/MP_GameSync.a5b6739b298056baae83892699788cf77a003b2f63447ee5e34f94b15750ea82.js","MP_Multiplayer/MP_LobbyInterface.mjs":"MP_Multiplayer/MP_LobbyInterface.1d292a53ec205ddd0c2e4f7cccf1f309455f7921d3cc4c4b03ad1703748ed66f.mjs","Media/Music/Intro.mp3":"Media/Music/Intro.44438c2306d488165d92b0e4793c66357cebab285b4c004fee9c86fec07b3199.mp3","Media/Sprites/Pixel/Berserker/Idle_Berserker_Forward.png":"Media/Sprites/Pixel/Berserker/Idle_Berserker_Forward.721cb459b8a502e33149d80d427c92f9aed97a2a22ecc40323387420aaa23134.png","Media/Sprites/Pixel/Berserker/Idle_Berserker_Left.png":"Media/Sprites/Pixel/Berserker/Idle_Berserker_Left.1929d45e268a344e696ef931e167dab796679b09ffe009b499466fed5f83f0fe.png","Media/Sprites/Pixel/Berserker/Idle_Berserker_Right.png":"Media/Sprites/Pixel/Berserker/Idle_Berserker_Right.2e67e8ebd1c5841d11002432c9a83e5d62b7504c930b3fd1bb31fdc705745327.png","Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Forward.png":"Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Forward.f0f591f8e3e494694de8cfe3eacac8f8d6effaafbd6417060c63cbc21d0df170.png","Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Left.png":"Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Left.589473f7fe08f15994795d40f956eb63a7d13c580c7b89846bd0dc2a91c127e6.png","Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Right.png":"Media/Sprites/Pixel/CompanionCavalry/Idle_CompanionCavalry_Right.299befe1e901835cb454fdc99883186a41b4c33ce03111e21bd1edc361332520.png","Media/Sprites/Pixel/Farmer/Idle_Farmer_Forward.png":"Media/Sprites/Pixel/Farmer/Idle_Farmer_Forward.cd89e42dae09ac721d85fd7fff6750ffb56d45f43971b592442298acf1e6cd07.png","Media/Sprites/Pixel/Farmer/Idle_Farmer_Left.png":"Media/Sprites/Pixel/Farmer/Idle_Farmer_Left.c9eeb288bbd0fdaa60755fd33e612344db544c941430696e062be309616d2f88.png","Media/Sprites/Pixel/Farmer/Idle_Farmer_Right.png":"Media/Sprites/Pixel/Farmer/Idle_Farmer_Right.4e50a0ab0f62c9e234f78d9bf00ca1c783cbf38abe275493e85f4a39e114f541.png","Media/Sprites/Pixel/Hoplite/Idle_Hoplite_Forward.png":"Media/Sprites/Pixel/Hoplite/Idle_Hoplite_Forward.3b6bc08eee21015566e0d58a1d65f638d095fac2651ee94920aef0e1cff24861.png","Media/Sprites/Pixel/Hoplite/Idle_Hoplite_Left.png":"Media/Sprites/Pixel/Hoplite/Idle_Hoplite_Left.bb7d023905c5ce467e418a06078a98f1a5c6b45b0cbc848816ba2602a87b9249.png","Media/Sprites/Pixel/Legionary/Idle_Legionary_Forward.png":"Media/Sprites/Pixel/Legionary/Idle_Legionary_Forward.c6052aa879c07db193f369895a4abeb3abaefa71d51e4f15d7242c238e81fdc0.png","Media/Sprites/Pixel/Legionary/Idle_Legionary_Left.png":"Media/Sprites/Pixel/Legionary/Idle_Legionary_Left.7fae8444c3c48d3fa628248005816b9cfe8af0c6cdcbef77a59dcb9d52fec494.png","Media/Sprites/Pixel/Legionary/Idle_Legionary_Right.png":"Media/Sprites/Pixel/Legionary/Idle_Legionary_Right.bad8d52bd8ff969d67466cd7f8916cbf314c940836f64cf1325cd444efd4b09e.png","Media/Sprites/Pixel/Levy/Idle_Levy_Forward.png":"Media/Sprites/Pixel/Levy/Idle_Levy_Forward.befe8a70b54e8176d6c521451bba31a1c2915a7bda919251a5d0bbd21b008580.png","Media/Sprites/Pixel/Levy/Idle_Levy_Left.png":"Media/Sprites/Pixel/Levy/Idle_Levy_Left.5c9f40817c1f0644c78544cbda6e04e91e018c1358a981025d86959ad30f3052.png","Media/Sprites/Pixel/Levy/Idle_Levy_Right.png":"Media/Sprites/Pixel/Levy/Idle_Levy_Right.78e4ec5221b4869a81420ce8a8ba573ad5ab0d333672f79f7443f68da4dee2d2.png","Media/Terrain/Diorama/Bridge_horizontal.svg":"Media/Terrain/Diorama/Bridge_horizontal.53a0adbb87762bd4778593fd52104e2285455358bf0f5ebb7a91db2198a43bde.svg","Media/Terrain/Diorama/Bridge_vertical.svg":"Media/Terrain/Diorama/Bridge_vertical.db7776c1e1d8991419a28bf2f8208d6416a931a96f9d620fa0d9a780dc75771d.svg","Media/Terrain/Diorama/Forest.png":"Media/Terrain/Diorama/Forest.c8d3fc62ede1f58cb857fbc50f716ef635dd7ae8484915b0eda4ac99e2599c40.png","Media/Terrain/Diorama/Grass.png":"Media/Terrain/Diorama/Grass.0f757ba28d9f423c3e8e097b654513e5bf2e3a1deab4091b2d31e43e23378535.png","Media/Terrain/Diorama/Grass2.png":"Media/Terrain/Diorama/Grass2.098d214a05348cf4ab235381fa91ae8137ebfaf282dd704ca30bf12610e9409c.png","Media/Terrain/Diorama/Grass3.png":"Media/Terrain/Diorama/Grass3.474251676fe6b88043d866d0789044cb56c7dadda3db2ad9efcf6c9d33ef57d6.png","Media/Terrain/Diorama/Grass4.png":"Media/Terrain/Diorama/Grass4.8b7b87264729dac015c0356c0f67b4bca7f01e31a5ed2b151281b758614de395.png","Media/Terrain/Diorama/Grass5.png":"Media/Terrain/Diorama/Grass5.ebba4eb2ce93f6dd4458cbc7671309908c717fa752a8cfc9ce3259e8c2812805.png","Media/Terrain/Diorama/Grass6.png":"Media/Terrain/Diorama/Grass6.4d881ab240d2ad973f5f991d29e326d9fa5af2958bc5eec1ef65fb51d7b6de3f.png","Media/Terrain/Diorama/GrassPatch.png":"Media/Terrain/Diorama/GrassPatch.7a1f0823f76fb3964fc8ba763dd0a8be4fe0dae66a0bd48da2833d6f2ee07ae6.png","Media/Terrain/Diorama/Hill.png":"Media/Terrain/Diorama/Hill.9e60abd4e12ab7a83cfe0572396d520c44f8a7d398f338bf703c19bad4cdb36d.png","Media/Terrain/Diorama/Outpost.png":"Media/Terrain/Diorama/Outpost.1f8371ddb3e6916be045876f2189edff2cab16c559d16065feb9987194816943.png","Media/Terrain/Diorama/Pebbles.png":"Media/Terrain/Diorama/Pebbles.eb606ca3c56cf7608c52b1301746e40ff757d98534fe06ca319799c6c8d5b712.png","Media/Terrain/Diorama/Ridge.png":"Media/Terrain/Diorama/Ridge.059208f362a8af7cd61db3ceb90e62c84d8b6f2b266548866554e9d97d904732.png","Media/Terrain/Diorama/River_0.svg":"Media/Terrain/Diorama/River_0.b6b5cafb4cce3345ac8de63819b04dae554547c1c415789b1a4cf210fb84a152.svg","Media/Terrain/Diorama/River_1.svg":"Media/Terrain/Diorama/River_1.500c03b2636765d4f238860ac548300cf4f83081a31a31e86a2a7c68bca6dd3c.svg","Media/Terrain/Diorama/River_10.svg":"Media/Terrain/Diorama/River_10.b5fb4d93b763c4f629e89ff0f7fa311910cd6e7a5f6f81a062f21becf3549026.svg","Media/Terrain/Diorama/River_11.svg":"Media/Terrain/Diorama/River_11.bb994f40d4e6768b8324d85ee37c7449ed807658a7babd815f2acbdd3caba57c.svg","Media/Terrain/Diorama/River_12.svg":"Media/Terrain/Diorama/River_12.e1655e94c160d4efa3cf09199f27eb0e031b5d0f301b5f3e9a24ae5af87833c3.svg","Media/Terrain/Diorama/River_13.svg":"Media/Terrain/Diorama/River_13.3b62abee2d4bf240e5ed56e81fb89a786c9a84137c554325a1d661122f5d0d7c.svg","Media/Terrain/Diorama/River_14.svg":"Media/Terrain/Diorama/River_14.5444449d7c1ce22e52eb0862cf20bdd16d7107e432113a5067af02086768acef.svg","Media/Terrain/Diorama/River_15.svg":"Media/Terrain/Diorama/River_15.70e556fb112e34c3115e6defa9d8eefc78301d3645c8f37b18cab1ea0ae92281.svg","Media/Terrain/Diorama/River_2.svg":"Media/Terrain/Diorama/River_2.a120ecb6ec566158b0f4c59b432686c5fff2fd33941a3d21296d21e95feb1a90.svg","Media/Terrain/Diorama/River_3.svg":"Media/Terrain/Diorama/River_3.301a901b84d1e6c7ee969d0fb311be7daf251f5b513281ec35b0caecbcaac9db.svg","Media/Terrain/Diorama/River_4.svg":"Media/Terrain/Diorama/River_4.b0bb8571151134f473f99919b3dea7c9ec40fd923721faa1f9a98be84c10c69b.svg","Media/Terrain/Diorama/River_5.svg":"Media/Terrain/Diorama/River_5.5c46d5f268f6e01927c6c03cd4d42293b2b4e5e308b0b934428cb1b50383a39b.svg","Media/Terrain/Diorama/River_6.svg":"Media/Terrain/Diorama/River_6.6882b7ef0ca595f8ee4ab7b37728e7e304866dca0bca0002aa0fad80d99e77e1.svg","Media/Terrain/Diorama/River_7.svg":"Media/Terrain/Diorama/River_7.a5c376e54ee7182f67a8a4bd98718668f1c533e377d4d9a8ca61de2c20e53275.svg","Media/Terrain/Diorama/River_8.svg":"Media/Terrain/Diorama/River_8.11837546503e03aa1e177202537d0c0e8532d7d07f93b7d02827ff897c9e6677.svg","Media/Terrain/Diorama/River_9.svg":"Media/Terrain/Diorama/River_9.315c72a58e3f5a91dd93008cb086400cdc2ff9782932c65a81972b858808ae30.svg","Media/Terrain/Diorama/Road.png":"Media/Terrain/Diorama/Road.4ef75008d1fbf02d38ea3d7c14690c13db8cd5006399284d13e6766d92f1fad3.png","Media/Terrain/Diorama/SafeHaven.png":"Media/Terrain/Diorama/SafeHaven.3107f72995f4b6adacfed55303d91cb99db873acb6ec4c5bd9fb68c654d9eda9.png","Media/Terrain/Diorama/Sand.png":"Media/Terrain/Diorama/Sand.12677f70713454484a8e62f8fe02b9f74d3591c85081a153d7395c07c94d15d9.png","Media/Terrain/Diorama/Shelf.png":"Media/Terrain/Diorama/Shelf.a11053525bee1a4662809d76a44481031a3b4a3b0cbbc222cfc740882bb535eb.png","Media/Terrain/Diorama/Town.png":"Media/Terrain/Diorama/Town.dcc081b37eb46ce36d44067c6e204f55be73119530610e3d8d980c45339d51b5.png","Media/Terrain/Diorama/Water.png":"Media/Terrain/Diorama/Water.d36cb428928131b0a63ed0745b8f4b5d3dacbdbf6ab8610acd5c70183c2653a9.png","Media/Terrain/Pixel/Plains/Decoration_Grass_01.png":"Media/Terrain/Pixel/Plains/Decoration_Grass_01.65192aaeeeb7ad7e0f01fa771ace7fe06900ebc89a2befb953bc79fb23719731.png","Media/Terrain/Pixel/Plains/Decoration_Rocks_01.png":"Media/Terrain/Pixel/Plains/Decoration_Rocks_01.2d6ea50c94f78ac0b39a929c34420fe7eb94ed31b2a174900da907c378c8df48.png","Media/Terrain/Pixel/Plains/Decoration_Shrub_01.png":"Media/Terrain/Pixel/Plains/Decoration_Shrub_01.f63a65c333da45beb7c9eb5e43006dd11b6e4d0d960dc63f8e48b322506407fa.png","Media/Terrain/Pixel/Plains/Decoration_Tree_01.png":"Media/Terrain/Pixel/Plains/Decoration_Tree_01.6c76abcc3a9dadeaa5f6146eb0caf64c1f2a997e06ca73349fa9d699fae1fc01.png","Media/Terrain/Pixel/Plains/Terrain_Plains_Base.png":"Media/Terrain/Pixel/Plains/Terrain_Plains_Base.cce156339f801d9a4122728dfa68bbd7f53cc461698825043de3019d2963e319.png","Media/Terrain/Pixel/Water/Bridge_Horizontal.svg":"Media/Terrain/Pixel/Water/Bridge_Horizontal.54a8f63fa0991230ca93eaa350703d377ae288ee48185080f8b85000226784aa.svg","Media/Terrain/Pixel/Water/Bridge_Vertical.svg":"Media/Terrain/Pixel/Water/Bridge_Vertical.9a217e630b4ed3398df68f10808c0f0b2cc6d34b31bea254e9f088f88eb18392.svg","Media/Terrain/Pixel/Water/River_0_A.svg":"Media/Terrain/Pixel/Water/River_0_A.f52c1bb5ed024c47eb5b588c34e22ce52214ef8de70e22413b295f7b5230d34e.svg","Media/Terrain/Pixel/Water/River_0_B.svg":"Media/Terrain/Pixel/Water/River_0_B.98c259c67a9c814cda9f68a9366726f3838ead97744db28f641142cfea33004a.svg","Media/Terrain/Pixel/Water/River_10_A.svg":"Media/Terrain/Pixel/Water/River_10_A.f1a5ad35687cb46a69ba4010c548d6b5a858fcff26afca6716e6fe00dd32f23c.svg","Media/Terrain/Pixel/Water/River_10_B.svg":"Media/Terrain/Pixel/Water/River_10_B.8bc8e93a37bbb88e7762d47d403669d59c9936af83a1c70fe122ddc53fc8a568.svg","Media/Terrain/Pixel/Water/River_11_A.svg":"Media/Terrain/Pixel/Water/River_11_A.94dfb3a03e7dcf335a053bb289fdb0559b87be0e4e3fae88c383bfd25641459d.svg","Media/Terrain/Pixel/Water/River_11_B.svg":"Media/Terrain/Pixel/Water/River_11_B.ee6a221261f125e8faaefff059e923556635864eeb04ca38f47508119b5dc18c.svg","Media/Terrain/Pixel/Water/River_12_A.svg":"Media/Terrain/Pixel/Water/River_12_A.a3f21e757e508086842ba43a2a856ac3c34ef3f97316e1e750923663bd14a6ea.svg","Media/Terrain/Pixel/Water/River_12_B.svg":"Media/Terrain/Pixel/Water/River_12_B.8254f47db94cd1782d56e47c00517318947990c86cccbe8ff1d4b4634d2c88a7.svg","Media/Terrain/Pixel/Water/River_13_A.svg":"Media/Terrain/Pixel/Water/River_13_A.cfb6b85288e4854ef8df8e4491faecb0ddcb147286b4ad4aa915f49364147cbb.svg","Media/Terrain/Pixel/Water/River_13_B.svg":"Media/Terrain/Pixel/Water/River_13_B.7fcc270e6938f085d6dae4b7a529d92f6820e9b9ccfbb75c1e32d14e9f9db7dc.svg","Media/Terrain/Pixel/Water/River_14_A.svg":"Media/Terrain/Pixel/Water/River_14_A.ef3f263d5f8f208b8080496891a085f50448bf79e00625a326ba4a788e0888c4.svg","Media/Terrain/Pixel/Water/River_14_B.svg":"Media/Terrain/Pixel/Water/River_14_B.46b3972e76418b8002576e9c3b01edeb39f0c4bd8646fdbcff1f78f8cfe3950d.svg","Media/Terrain/Pixel/Water/River_15_A.svg":"Media/Terrain/Pixel/Water/River_15_A.7c9e2a6ffe676b8570700e8268087ef33f191e052a767997914f62669585a676.svg","Media/Terrain/Pixel/Water/River_15_B.svg":"Media/Terrain/Pixel/Water/River_15_B.1f11467740455b0469f6a16ca46661bea2fbd2e58d521269a9c2ba0d42f23fc6.svg","Media/Terrain/Pixel/Water/River_1_A.svg":"Media/Terrain/Pixel/Water/River_1_A.5ea012b1dec1fb5ae48074c89d018ddcbba1d57e7ab6cde2e8f7331c5efcdd36.svg","Media/Terrain/Pixel/Water/River_1_B.svg":"Media/Terrain/Pixel/Water/River_1_B.29ea7c3e7d9420c78042a4b359f9a8a7e25cf62602db12ec0f4269e441a1ce3f.svg","Media/Terrain/Pixel/Water/River_2_A.svg":"Media/Terrain/Pixel/Water/River_2_A.fdbb5c9099302cd0f60f7f028338251dd7bed03df0a6105cd56289ad90b5d0d0.svg","Media/Terrain/Pixel/Water/River_2_B.svg":"Media/Terrain/Pixel/Water/River_2_B.315b2207735a8b29a6ea398339b098caf327cb80e02bb724035f18935bf83e33.svg","Media/Terrain/Pixel/Water/River_3_A.svg":"Media/Terrain/Pixel/Water/River_3_A.d72315e2051b6c9c9b6c1aad16e48ea899c589d4887478339e28f769db5ca4c0.svg","Media/Terrain/Pixel/Water/River_3_B.svg":"Media/Terrain/Pixel/Water/River_3_B.79770f646b82bf5a821ed3295a692bf6d25bcdd261af49dbec99b08eaf440c8c.svg","Media/Terrain/Pixel/Water/River_4_A.svg":"Media/Terrain/Pixel/Water/River_4_A.4a2c6808c4a8346cd4521d191365ed222672b38a9729164511ec43e7ce2730d9.svg","Media/Terrain/Pixel/Water/River_4_B.svg":"Media/Terrain/Pixel/Water/River_4_B.57ee7470a6dd076e0d2243b47520a74d396aacd764b9a311608af87d85cc53bc.svg","Media/Terrain/Pixel/Water/River_5_A.svg":"Media/Terrain/Pixel/Water/River_5_A.944ba36a1b7aea2657ce2c3fc9a45a01c1bbf99e19d386e353ae44a8424d83e4.svg","Media/Terrain/Pixel/Water/River_5_B.svg":"Media/Terrain/Pixel/Water/River_5_B.9067fcbcfe52437f82f49ae40c1b82ff34eb56d735ef09812c52d88f5c554a55.svg","Media/Terrain/Pixel/Water/River_6_A.svg":"Media/Terrain/Pixel/Water/River_6_A.2e73da85b8c7ef69cd313d376312d65c1d2b908119e434d884757e4e3d21697d.svg","Media/Terrain/Pixel/Water/River_6_B.svg":"Media/Terrain/Pixel/Water/River_6_B.81e0094ef96b74b548d4fef77f6f19e3d912cdd3126707ff90b0c600ba4ccffb.svg","Media/Terrain/Pixel/Water/River_7_A.svg":"Media/Terrain/Pixel/Water/River_7_A.6ea227139d2fb614270fb851cf29bab5dbb449cfe5c325c15391397559eb7288.svg","Media/Terrain/Pixel/Water/River_7_B.svg":"Media/Terrain/Pixel/Water/River_7_B.13800522ab4926dcb606aeab5493a9dc7031168878f8e3e0e25541ec5fccc77b.svg","Media/Terrain/Pixel/Water/River_8_A.svg":"Media/Terrain/Pixel/Water/River_8_A.775f5ea07ed1473198542d34daaf9fa12120264f621562435dfa14f5202c47b7.svg","Media/Terrain/Pixel/Water/River_8_B.svg":"Media/Terrain/Pixel/Water/River_8_B.bb0f8e2803705bb3144d9ea10e716e6a7d0264258c2503114be6c49dd2b230ab.svg","Media/Terrain/Pixel/Water/River_9_A.svg":"Media/Terrain/Pixel/Water/River_9_A.3e87ef2039132867b34bad301c3c975e7ab8b3d57bd227084336c58cf7ec5014.svg","Media/Terrain/Pixel/Water/River_9_B.svg":"Media/Terrain/Pixel/Water/River_9_B.e667750260fd905cca640421b16df6315bd9a2f4913aad106f9406d0ee07a362.svg","RI_ReleaseInfrastructure/RI_AssetResolver.js":"RI_ReleaseInfrastructure/RI_AssetResolver.b0b6a35985c02c99b78601cf0e75d88226fb812071f95082b10e45b5649e7e85.js","RI_ReleaseInfrastructure/RI_UpdateManagement.js":"RI_ReleaseInfrastructure/RI_UpdateManagement.b09b751479032221be9564b73a1d052601d18f7af2423e80755fc0eb59a20d34.js","UI_GameInterface/UI_Additional.css":"UI_GameInterface/UI_Additional.7a6d5c231e23822ac1d6afa7dad234329543e81318c0e1770d4b35219d6501f4.css","UI_GameInterface/UI_Base.css":"UI_GameInterface/UI_Base.56d659d8b1d5f681b8e75e1858f6cd424ffe28afdcadd483faa8254e4b52c055.css","UI_GameInterface/UI_BattleStatistics.js":"UI_GameInterface/UI_BattleStatistics.6977584e76ec6bd34b425ead105ff6bd51957192933706632881d49a558ba5d3.js","UI_GameInterface/UI_Battlefield.css":"UI_GameInterface/UI_Battlefield.ec4e27af91c1691d98b963b07027aeb4dd5d9a2c8dbce3e9f0be868a87726383.css","UI_GameInterface/UI_Battlefield.js":"UI_GameInterface/UI_Battlefield.3043980847df64ab82a07e90672b69cb55828292325f866fdbb0e02d24a0d023.js","UI_GameInterface/UI_Camera.js":"UI_GameInterface/UI_Camera.ee644fbe38f02fb41d1d823d7a13e605468a1c9ce1c2f16dfc41364a404d8a27.js","UI_GameInterface/UI_CinematicCombat.css":"UI_GameInterface/UI_CinematicCombat.94bcda9ecf1cb380c54cfc6ceda4bdd65f4d8665c43f9889eb193b89fc493549.css","UI_GameInterface/UI_CinematicCombat.js":"UI_GameInterface/UI_CinematicCombat.e34f5dee29f2dd781ca30215131fcc8dea19d08f66f747f7b1451aad1585b16e.js","UI_GameInterface/UI_Combat.js":"UI_GameInterface/UI_Combat.8d16b4bb9008553b3f166c448ebc46f01f2eea1de016020f2c748bd82b97b267.js","UI_GameInterface/UI_MainMenu.js":"UI_GameInterface/UI_MainMenu.dc4ee10b5ee8d0afe856e8fe629115ed257841cc3f841d8ef346e749d0aefb9a.js","UI_GameInterface/UI_Movement.js":"UI_GameInterface/UI_Movement.847d40b794adbb137839b7c8ff2ca318a36c88c71abee8106c6b3bc188fd545b.js","UI_GameInterface/UI_PauseMenu.js":"UI_GameInterface/UI_PauseMenu.aaafbd4f9a1e15fce7185d5eced2c6d3415dfee2f8d04533e6efe8dcfd7e778d.js","UI_GameInterface/UI_Settings.js":"UI_GameInterface/UI_Settings.6187e58d9bd7341ab2bfd0f12021b2518ada7387770f81d9504cce96a7f96140.js","UI_GameInterface/UI_SpectatorToolbar.js":"UI_GameInterface/UI_SpectatorToolbar.6067ae3bd8fa60b3d7612c5c7301f843570cf20b0fc708228b3b196793f1647c.js","UI_GameInterface/UI_Tooltip.js":"UI_GameInterface/UI_Tooltip.078c56855503a021f40bfc6744cff0aa693ffcbe0e26db084c738f2b66419b6d.js","UI_GameInterface/UI_TurnInterface.js":"UI_GameInterface/UI_TurnInterface.3803006c48899febec44074593060900aacfd62061deee00349a1d44e635b3c1.js","UI_GameInterface/UI_UnitInterface.js":"UI_GameInterface/UI_UnitInterface.62d1e28cd705323b78edd0bf3b1509228f0c00fa784779da7459a3da03fddb4b.js","UI_GameInterface/balsamiq-sans.txt":"UI_GameInterface/balsamiq-sans.01fe38ccf5e25e88c0b75792b792950568e3b5504193f6e4b70e425501dbf647.txt","UI_GameInterface/balsamiq-sans400.woff2":"UI_GameInterface/balsamiq-sans400.700f52bf877295747d398d45dc57a1af0967ad9592dd01039ce9b88c2bb22a42.woff2","UI_GameInterface/balsamiq-sans700.woff2":"UI_GameInterface/balsamiq-sans700.5ca3c1d797eae89cd0666c07990d5f1ba584a9e31957ffc694dcf6f739781231.woff2","VR_VisualRendering/TerrainInfrastructure.md":"VR_VisualRendering/TerrainInfrastructure.f3e91d35bc03a224b22b6bac37bedc24aef50ed6ac783f7359a835b1478774a2.md","VR_VisualRendering/VR_Appearance.js":"VR_VisualRendering/VR_Appearance.1ace26f29a82f65624ff7cb8c62c64001c7b6242743795e00f9b0158725a0ee9.js","VR_VisualRendering/VR_AssetRegistry.js":"VR_VisualRendering/VR_AssetRegistry.687efd81502d664f72ebf2a1bd3bfc21587b05cab156fe13c727e4ba494d23df.js","VR_VisualRendering/VR_TerrainAssetRegistry.js":"VR_VisualRendering/VR_TerrainAssetRegistry.cec24201342175a1a74ad3adc98cbdca874c27287e2a37c0b973d6f439ad5a0e.js","VR_VisualRendering/VR_TerrainRendering.js":"VR_VisualRendering/VR_TerrainRendering.3501655321a98219a1d931f45247729946c0380fbb69261ae91b2d16d1ef6515.js","VR_VisualRendering/VR_TerrainStyles.css":"VR_VisualRendering/VR_TerrainStyles.fb9e2ff8eeb35ef643d7cc694b3b506a57116d8d91958dc0612a6d7ef988a140.css","VR_VisualRendering/VR_UnitDirection.js":"VR_VisualRendering/VR_UnitDirection.67c751069b3cf0bad2fb7a3e1e3da8313630cad55ed038d0e802c55e0e612d81.js","VR_VisualRendering/VR_UnitRendering.js":"VR_VisualRendering/VR_UnitRendering.c78b8633df86fcf4772ca4253006855eb41d0de710b5ca7e60e8ac5fc24267b5.js","VR_VisualRendering/VR_VisualStyles.css":"VR_VisualRendering/VR_VisualStyles.807932b5c73f374c26a88f6363868d9b0c246a83bd2ca4a4f9bd4db18f3e2843.css"});globalThis.releasePatchHistory=Object.freeze([{"entry":"Game.4191eb8f675490a8dc86edc9277984d31e52e958035e117d95d9a637821fed25.html","changes":[]},{"entry":"Game.6269c1f230cc12755e317c66e09b5989ce89de576ead84a8a4f5c4a2660f261b.html","changes":[]},{"entry":"Game.e882962d2cef594e382a7cca056741de1b3eceda7541af92e282de20808fb83c.html","changes":[]},{"entry":"Game.f4e808f74e47924bc098d43c2be9f3d43d3e8a2066d52564fe0c94bd415105b9.html","changes":[{"number":71,"title":"Show cumulative patch notes after Update Now"},{"number":74,"title":"Supervised continuous development governance"}]},{"entry":"Game.47844d977cd88bc17de5d361029d298ba035b2bea042a167766a9f66e11f7598.html","changes":[{"number":73,"title":"Seasonal and Spectator Interface Refinement"}]},{"entry":"Game.0fe4154cc6ce63719ca3b35412a64733871bf11050619f2f62fd1db3188026bc.html","changes":[{"number":75,"title":"Browse the last ten updates from the Main Menu"}]},{"entry":"Game.6883e2bf53805a4ca07de38d0c462ad82c5bce4d806e370cf49efb7cfce67ec4.html","changes":[{"number":72,"title":"Aggressive CPU behaviour profile"}]},{"entry":"Game.e73a9d395384c7d0bde4d64554942d65f8006c882d84c3a77d492876864bec6f.html","changes":[{"number":79,"title":"Consolidate Aggressive into CPU difficulty selection"}]},{"entry":"Game.e91ec277eabe8813c07cca8898b1a69cb2caf6fe59a72561d9a8a9654f72ec64.html","changes":[{"number":77,"title":"Proportional Battlefield HUD"}]},{"entry":"Game.8c2514aa7dfe3b47a587a510d8184a12c11e433f5050f900af731abed7d0b337.html","changes":[{"number":81,"title":"Require Before and After summary at the start of Reflection"},{"number":80,"title":"UI/settings navigation"}]},{"entry":"Game.a03254fcad8b774cdef80ad7bafe381fad83a271d723f95c2aa5cffd06eaaaa8.html","changes":[{"number":82,"title":"Responsive Mobile Battlefield HUD"}]},{"entry":"Game.8e28c5df6fe53494fc1153eb32a39ad748914df694f6b140386ad9d063830a81.html","changes":[{"number":85,"title":"Cinematic Combat Interface"}]},{"entry":"Game.df3d59c58f7a3ab2b5e12859b7f1e02297b0b8f2aaa9726fa19c37401e705967.html","changes":[]},{"entry":"Game.6570c298ec3985a9559d04b39edfe8147fac57949dea421915b75637b0876485.html","changes":[{"number":84,"title":"VP Rebalance and Universal Last Stand — approved, combined verification pending"}]},{"entry":"Game.0f9edd36e4a7a1afc69753c701fb1226bdf72d67d82a42b55ba977d9436d2347.html","changes":[{"number":88,"title":"Emergency repair — unblock startup and restore Cinematic Combat with Classic fallback"}]},{"entry":"Game.106b54555045432d40a3cc3f53572414d10dd306065103410f410acc2fa162e5.html","changes":[{"number":89,"title":"Add the defence die to Effective Armour"}]},{"entry":"Game.67c49bd30711b2919e626cc62519b2c197e28180088d947ccacd596b9b666c8a.html","changes":[{"number":90,"title":"Streamline Stage B and mandate A–C progress interface"}]},{"entry":"Game.1ed8dbb50718b8db0025f43eb52ce877212a54b7df5dc1d45046866ebacb78f2.html","changes":[{"number":86,"title":"Configurable Victory Points"}]},{"entry":"Game.1046aa60e776e65b64db6c883e01f2838a9bf3ad2e97fe40f8ae23c29be350c5.html","changes":[{"number":92,"title":"Master Responsive HUD"}]},{"entry":"Game.32c9ddbfcc0dba5b292d197ade19513c1040e5408ddb7e4388b935ace1a001a6.html","changes":[]},{"entry":"Game.bbb6bd887ac2992dae966b97b2f5f0edaa309569959fb249bb0877fcf78cf38d.html","changes":[{"number":93,"title":"Overhaul formation support, flanking, charges and garrison combat"}]},{"entry":"Game.f25e8c1f04e948cddbacd217cef0612e904f1d545f6820e8838a7f4f6a46c08a.html","changes":[{"number":94,"title":"Fix flank"},{"number":95,"title":"Studio/risk based development protocol"},{"number":98,"title":"Streamline development cycle and make stress testing optional"},{"number":99,"title":"Establish Prepare & Publish release workflow"}]},{"entry":"Game.b9115c9cd27b8347cdfc8b8be4b7538fca9692ed0f858d02fafd94a1d231e0ef.html","changes":[{"number":97,"title":"Master Mobile Battlefield HUD"}]},{"entry":"Game.10f68d11f96ba2113189a086ac38c22a94bd5cdf2f1edfb83b5c3ada113baaeb.html","changes":[{"number":100,"title":"Battlefield Camera and Redeployment Hotfix"},{"number":101,"title":"Terrain Visual Upgrade — wider rivers and anime-inspired tree"}]},{"entry":"Game.18869a9dc05c67b41fd02cb5f303f880f5b2ff5089158182324c799158bb1d5e.html","changes":[{"number":103,"title":"Retry-Safe Prepare & Publish — exact artifact identity and bounded discovery"},{"number":106,"title":"Fix exact-ID release artifact extraction directory"}]},{"entry":"Game.3a6ca2727cf8c835caea11c7a94fd91d773193a9757f3292cfe904d863a68206.html","changes":[{"number":104,"title":"Aggressive CPU – Objective-Based Warfare Overhaul"}]},{"entry":"Game.25c5ef4e50eed48a0b0e6bfaca702b42ab3648c5f5a17649f7528d0107684402.html","changes":[{"number":107,"title":"Main Base Raid — 10 VP for 1 Supply"}]},{"entry":"Game.89d567c959a534d2de274f502be03c96101f2195564ac6f49537977b52f44f03.html","changes":[{"number":108,"title":"Aggressive CPU: opening Supply recovery and garrison opportunity hotfixes"}]},{"entry":"Game.f0f5d4fc424f5f986dea86d8f022b5d04b5304b4d11897872e2a80d9d169293c.html","changes":[{"number":105,"title":"Reinforcement & Universal Supply Rule"},{"number":109,"title":"Prevent redeployment during or into Last Stand"}]},{"entry":"Game.0ce22621ee032ae903d49693a3f64b146e3ab3f4159bbbe0e542394db0186de6.html","changes":[{"number":110,"title":"Aggressive CPU: Supply priority and Garrison Assault siege behaviour"}]},{"entry":"Game.f5f5094108218be93b5f1aedbf335e5e0823b98624a0584694e47656fff4b06d.html","changes":[{"number":111,"title":"Aggressive GA: prioritise March during encirclement"}]},{"entry":"Game.e704f6734b2339a37f8df72c206d3bc8edda8d6ff33db7ac5472b6749f52121e.html","changes":[{"number":112,"title":"Aggressive CPU: explicit GA siege slots and AoH positioning"},{"number":113,"title":"Default collapsed battlefield HUD"}]},{"entry":"Game.1044378268aef6c4fd56cc9684a7e633067e5aa240d56fe458ce73960677c942.html","changes":[{"number":114,"title":"Custom Battle access and all-CPU lobby controls"}]},{"entry":"Game.9f57090984bf4e798b09f1b29d359bfc60a6ca5e7bab7bd37548b7c9ab58460b.html","changes":[{"number":115,"title":"Combat UI Refinement — compact cinematic layout and kill chance preview"},{"number":116,"title":"Allow collapsed spectator battlefield HUD"}]},{"entry":"Game.222406106f0203a3596124ff97025449e4ec799e96c8c3b37d132031faf39fe1.html","changes":[{"number":117,"title":"Aggressive CPU Combat Starvation Hotfix"}]},{"entry":"Game.f6890da39708a564d9bf94b802952e6219f11d069a81ac18e4a034d729be5cd6.html","changes":[{"number":87,"title":"Experimental formation-based GPR CPU doctrine"}]},{"entry":"Game.290fb1cdc651329711af6050bb541ac41747fb4775c40ec1f49d4f6120838665.html","changes":[{"number":118,"title":"Keep master HUD collapsed during gameplay with dynamic command slots"}]},{"entry":"Game.ff902cce6f66d4bb39b10dcc2dbbe6bcb5de0a4ad91d5237e7189a3c5107d404.html","changes":[{"number":120,"title":"Mobile Battlefield Zoom and Menu Hotfix"}]},{"entry":"Game.43759e6d8da8f73008aa203e2d2ae172f2d57434dd1523dc7887db6df159ffd5.html","changes":[{"number":122,"title":"Integrate V9 terrain and share a four-town Quick Play battlefield"}]},{"entry":"Game.7d89db20c324da3822af5d0254952b0a966d2864b7bc52487ab3e06839c029cd.html","changes":[{"number":124,"title":"V9 Terrain Production Hotfix"},{"number":125,"title":"Recover exact prepare artifact of successful deployment despite faile…"},{"number":126,"title":"Update GE_Initialisation.js"},{"number":128,"title":"Recover deployed release history after failed live verification"}]},{"entry":"Game.9fc344e9025b8cafd458645c12093b94c3d068c8dceba07cce26663706e0956d.html","changes":[{"number":127,"title":"Combat Balance Recovery (+2 Critical, +1 Garrison) — successor to #119"}]},{"entry":"Game.b6f0ce4fd9e1fe40443e3101bf18a517bddade290779be961673ff42803e1ee7.html","changes":[{"number":129,"title":"Strategic CPU V1 — Observing General and staged coordinate assault (successor to #121)"}]},{"entry":"Game.9da8848e2fe996330f99981fc0e391d8d02d89c90e327f5202470cb88eee22fe.html","changes":[{"number":130,"title":"Adjustable CPU Presentation Speed"}]},{"entry":"Game.c9a4e80e48e91603c6dbb1c818c7c9468233d61db74a8ace5727b17c1ae82ff3.html","changes":[{"number":131,"title":"Studio governance: Sandbox Mode"}]},{"entry":"Game.296cce414db26e9838e4165de309f0b04b5e1473e60e271b9fd331ba046190b3.html","changes":[{"number":133,"title":"Pause Menu: Restart Battle"}]},{"entry":"Game.417580f8448f90080cf9f900e0c391cd37d70a1ef13194ec7a46c9b30f481d30.html","changes":[{"number":132,"title":"Fix Strategic CPU spectator startup"}]},{"entry":"Game.512f2c489331d5d64754dbde258736f1a81533d41db82cb54eda421ce83e16b0.html","changes":[{"number":134,"title":"Pause Menu: Move CPU Speed to bottom"}]},{"entry":"Game.52b6a5ba8c0c4bc1b24e2714dc7ccf0c36878582e65b17eb115bb20c452deb41.html","changes":[{"number":135,"title":"Sandbox: Strategic CPU recurring Town acquisition"}]},{"entry":"Game.cb897900aa0ecdad5bb8876dee42a914a43d234c2997baa4ccbb6945d4eb7670.html","changes":[{"number":136,"title":"Strategic CPU: vacant outposts and closer observation positions"}]},{"entry":"Game.25abf4aa75dea00eefcb21643bd6ecdf7cc2110025ff2e45a3832b964c9b9264.html","changes":[{"number":137,"title":"Strategic CPU: share remaining T2 March MP with T3"}]},{"entry":"Game.20fbb161e0a052b4f6831e6ddb6977abce9655f96977d8e7758ad35e22d7e6da.html","changes":[{"number":138,"title":"Strategic CPU T1.3 outpost defence and T3 gathering geometry"}]},{"entry":"Game.3377be4c4cfe69d0e5489937fbc61bdbe621e7a8888b41ea24b055cdf9b286c7.html","changes":[{"number":139,"title":"Sandbox: fixed Strategic CPU T0–T3 experiment"}]},{"entry":"Game.06414fff7f19a200b90c77bc9ee9bbba471f98b29a0b3ae0b3f78c5b8ce3d143.html","changes":[{"number":140,"title":"Sandbox: correct fixed T1 Supply attack plan"}]},{"entry":"Game.5a84b341e2a8ae4f8713618dbc7eda50c8c835e32b125337984cd2263f044b93.html","changes":[{"number":141,"title":"Sandbox: T0 battlefield and unit identification test"}]},{"entry":"Game.96530f5a8bd7d334e7e2b932315533986970536d424e448eb86e40f8bae9d774.html","changes":[{"number":142,"title":"Sandbox: Strategic CPU T2 replenishment, T3 formation and T4 flank push"}]},{"entry":"Game.23082c2ed80ec4010bbfb186bced7aa023c2f7147bb45519ff1c9f620d3313b5.html","changes":[{"number":143,"title":"Sandbox: exclude garrisoned U1 from Strategic CPU formation"}]},{"entry":"Game.c70a80a7a8f10814fa9b0564fd01c4fadff65598a7581907edd5ca482f09e480.html","changes":[]},{"entry":"Game.c8b0679098030a374a248cbcb8620e23074dd7c2b1e4d0da14027eb29e6d622f.html","changes":[]},{"entry":"Game.0ac1b3a1fb50ffbbcc418e58e3b838bbc80063f76e534f56e25ae7b9ed1d0b8c.html","changes":[]},{"entry":"Game.4228cffdf692dee1cfc98011f01e1d11a42b9f0874da7a86686efcbd53d790fa.html","changes":[{"number":144,"title":"Strategic CPU: live objectives, garrison targeting and loop breaker"}]},{"entry":"Game.94a477421e0850973a2d332049e761e942f9b6aba39b92f208de8997b670f6d7.html","changes":[{"number":145,"title":"Sandbox: replace Easy CPU with supply-first surround behaviour"}]},{"entry":"Game.1a280e6cda7c27e4b11a53a8cb2f14ad1aa9b83a4481af22d3f8ef1a06e5afb0.html","changes":[{"number":146,"title":"Sandbox: Easy CPU flank attacks, charge and recovery"}]},{"entry":"Game.5fe854fbe1bf61f3700e0218d4dad45e4f70508a0b4d81fd0760fc4e2cb62de2.html","changes":[{"number":147,"title":"Sandbox: Easy CPU charge threshold and movement rotation"}]},{"entry":"Game.b94f70d5fb3673ce94afdb8fe87b0075146f3a4f53cb7f72a320971b14ebd0ef.html","changes":[{"number":148,"title":"Easy CPU: Outpost priority and proven garrison March"}]},{"entry":"Game.cf099a93e0249c9e5d052621d8fbf2c38749da9d2b01e1f759db0e65cdab91aa.html","changes":[]},{"entry":"Game.00fc2cfd05dbdf96a378c80d03288d5e9b3c56c4e2b71bdae1e09a45b3f650b1.html","changes":[]},{"entry":"Game.7178d4a24011f3390d5ca305c18fd7fa03c9f9ec899b3ef2b08703c1631b1de0.html","changes":[]},{"entry":"Game.f7f45fb54d75f2799e5b173562f331f3e1177587966400b4eb6a09d1a411ddac.html","changes":[{"number":149,"title":"Bring pixel art terrain and optional labels to all battlefield views"}]},{"entry":"Game.aabd98510fc26659b7904ce63f15bb85fb26ebb39ebcc11851d202e12c9eb479.html","changes":[{"number":150,"title":"Add watchtower outposts, faction outlines and adjustable battlefield display"}]},{"entry":"Game.e89fd2eb0d0637f7daff0ec00c1a3c527c6710d833655593c921d8868b4be24c.html","changes":[{"number":151,"title":"Render Outposts at their terrain row depth"}]},{"entry":"Game.d083db6efc51b48b236729433d03f80a1453de94388c2bd486ffdcc62850211a.html","changes":[{"number":152,"title":"Add host-managed computer seats and difficulty to the online lobby"}]},{"entry":"Game.d1e4d49590ad85bd1d4b36dd865784340fdf99838e54229796925c45c7b7dca2.html","changes":[{"number":153,"title":"Share the proportional HUD across battlefield preview and deployment"}]},{"entry":"Game.1011d5aefa5c2283f59aca45c7ae8bbe813c162bb7b58b05a6c0fa7ba859fb97.html","changes":[{"number":154,"title":"Quicker Decisions — reduce Easy CPU distance calculations"}]},{"entry":"Game.babd673cf31cb068ecb1ed8063e58279c151754c13e28c24d65ccf64a6f82a97.html","changes":[{"number":155,"title":"Replace Levy respawn with 1 VP redeployment"}]},{"entry":"Game.80ccf673ba39ee0e2c4a3ad4709802c1a80923fbe266041aeaea1cf8de2153e5.html","changes":[{"number":157,"title":"Initial deployment: three unit types and one final overflow purchase"}]},{"entry":"Game.9a3f0dcb2420e8edafae7c9e31f4ded00321df2d2666e41b71d2724ae1d1d215.html","changes":[{"number":156,"title":"All non-combatants — 3 DP, 3 base VP and normal redeployment"}]},{"entry":"Game.f4ba232359a8af18dddf356505f71c517e4fa3cfa8c39b457e3c5f552585efa3.html","changes":[{"number":159,"title":"Peasant Levy • directional Spearman Levy pixel artwork"},{"number":158,"title":"Group initial army choices and show inline unit cards"}]},{"entry":"Game.99228dfb0d38b0ad147003c354cf1c2af0c312babb90b6e035f59cb50289de47.html","changes":[{"number":160,"title":"Enable online Custom Battles for 2–4 human and CPU players"}]},{"entry":"Game.0a2aff992ba600e6b8c9b190cd956b71bf5b8e029aaeae5e33dfc71186a91ab7.html","changes":[{"number":162,"title":"Playable Farmer — Agriculture and Bountiful Harvest"},{"number":161,"title":"Allow the host to deploy Computer troops in Online Custom Battle"}]},{"entry":"Game.8fd9951eb10b70f8893040337911725497dfcabca70591c47c97a70bf1ff9376.html","changes":[{"number":163,"title":"Historical Units | Sunset catalogue and six-slot era pages"}]},{"entry":"Game.22ad3202858784233aa9b1b10b5549fb71f151983461e2dc4b18c3fc3e50330c.html","changes":[{"number":164,"title":"Add Berserker historical unit card"}]},{"entry":"Game.b79bc8a145262dbb4476e137014744cd9cb34c00083218b4d6d2ae9886642893.html","changes":[{"number":165,"title":"Playable Berserker — Divine Frenzy"}]},{"entry":"Game.bcfa607424d74f14d692c10ed9d81dd4d7efc09b422c781f0ee4d3aed6d1eeae.html","changes":[{"number":166,"title":"Easy CPU Supply Management"}]},{"entry":"Game.4d705d7082e18e613bd7789b3c458203dac51b58fc635269944f4092d8e0c49c.html","changes":[{"number":167,"title":"Allow Berserker natural Attack critical strikes"}]},{"entry":"Game.4eb3d1fc83eed016428315ce849b1cc083818e12e858cd1a848dcce670f601b0.html","changes":[{"number":168,"title":"Divine Frenzy — Free Chain Charge"}]},{"entry":"Game.bb1f107acf5f9dd3cb0c2eb3e8cadd0350ae3e411dabc78568d3c224ee96c3bd.html","changes":[{"number":169,"title":"Divine Frenzy — Offer a Sacrifice"}]},{"entry":"Game.d39ebf1ed4b4969be45bd0fcd00c74e59982dbdf7cfd63b8f21cd5c079c39c9b.html","changes":[{"number":170,"title":"Divine Frenzy — Free Chain Charge and separate sacrifices"}]},{"entry":"Game.d183c7c84a8aef2131c8198c0bb51767b62adce21ca688fc8f4a1317a83f4f34.html","changes":[{"number":173,"title":"Governance: four development cycles and proportional verification"}]},{"entry":"Game.6585e25d0b651b4c67f63e63bcaf37eb3a56ce2e5485e045d0aa142d8867a85f.html","changes":[{"number":174,"title":"Governance: targeted-first testing and mandatory Director decision buttons"}]},{"entry":"Game.1651d0b94171f2afeea4be41c5e9b4000f296b29799962bf07171141b214fa66.html","changes":[{"number":175,"title":"Governance: separate systemic risk from verification method"}]},{"entry":"Game.9cfceb33bc4259d82487795527496f059767e86c7924b587c15a665fef360e01.html","changes":[{"number":176,"title":"Targeted Automated Testing Infrastructure"}]},{"entry":"Game.7ffc13454b79385701250e64fa2197340bf05ea6f726c27b1a9a55b889bfa56d.html","changes":[{"number":177,"title":"Automated Test Initiation — approval-gated dispatch bridge"}]},{"entry":"Game.c60578844be86280da718295ceb5858a047d68d49d9187a4606b2fe46db4c603.html","changes":[{"number":179,"title":"Hotfix: sanitised dispatch API failure diagnostics"}]},{"entry":"Game.29c196e8f51c4233fc4b83a92e40cb5594d34669a8f1396abab5e0bf3c7737a0.html","changes":[{"number":180,"title":"Hotfix: PR reservation permission substitution"}]},{"entry":"Game.9fff0cfe5145ffbd4117067ebdc24bea14fbf23caa477598d5e6295176cee193.html","changes":[{"number":171,"title":"Bug Fixes & Stability Improvement — limited B2 corrections"}]},{"entry":"Game.556a7cc74a649a5793110d71384d9a7290d83732077886e84508d50c1ea759b1.html","changes":[{"number":181,"title":"B4 Governance Clarification — sequential release gates"}]},{"entry":"Game.dee298f3698656ca2c5c8a664eb6263ddb061363227adffe5d2db7d3bb62fc2c.html","changes":[{"number":182,"title":"AGENTS.md cleanup — consolidate studio governance"}]},{"entry":"Game.97140d9f550b41a68ff62403a658f81aabbb656377145ec07716d40df61e1c4a.html","changes":[{"number":183,"title":"Easy CPU performance — reuse precomputed movement routes"}]},{"entry":"Game.9904f6df5a5fdfc0b6ed8a8e8782148d8a5beba063e0f1ff2de3c01da61966b2.html","changes":[{"number":186,"title":"Experimental Economic Statistics"}]},{"entry":"Game.20153878ff7a0ec553aa1cbc1c9e7217ca318a844a3aef775be5913324621bdb.html","changes":[{"number":187,"title":"Effective VP economic rating"}]},{"entry":"Game.c99ac7285e9b6c83e3bfad1553ca85d2a6e3c7b07e015c2ef65ee00506fd4522.html","changes":[{"number":188,"title":"Chain Charge & Statistics Reliability — provisional hotfix"}]},{"entry":"Game.b80b36306d613a400dcf1f7b0283cf04acd075f1536be6916d54a3bf7722eac3.html","changes":[{"number":189,"title":"Tactical Advantage — combat grades and probability breakdown"}]},{"entry":"Game.dbaafb9bea41fc857251a3984a9bb42ba512f699671d9e0de8e2e509f65b945d.html","changes":[{"number":190,"title":"Sandbox: Coordinate Assault confirmation"}]},{"entry":"Game.697ecaef411d5a3b94541e1201bef0b5158b25316f5ab979deb2bfa7d4d99afd.html","changes":[{"number":185,"title":"Standardise HUD and pop-ups around the compact battlefield design"}]},{"entry":"Game.0fcc056e32f10370c01014430939f2adcc02d8cd6879b3fdc386a6d791dd6ba5.html","changes":[{"number":191,"title":"Centre button labels and simplify menu indicators"}]},{"entry":"Game.56e616bac9e555836d5b340be76806cf24b91965a92eabaa61d7b25f6cd8a5ac.html","changes":[{"number":193,"title":"Simplify combat probability breakdown"}]},{"entry":"Game.30c5f81d4a24947484a7432b692ab2d38696de53dd65070cd8f41814cb837bda.html","changes":[{"number":192,"title":"Universal Tooltip System"}]},{"entry":"Game.55dcd587f8d903906d32ad736db76d7d4e73645b0a3ccf2b2cf218c3048f8975.html","changes":[{"number":194,"title":"Add interactive Spring, Summer and Winter breakdowns to both HUDs"}]},{"entry":"Game.400f427c1ecb0ade398a6bf7cf645fc6f0ef2067871ad95a0a8347197f3fb5b5.html","changes":[{"number":195,"title":"Introduce the Battle of Heraclea briefing for Quick Play"}]},{"entry":"Game.249eeb378cb7b6f37eabcbc49f57d5d496dee3cd5a27834aacdc3e5368eea189.html","changes":[{"number":196,"title":"Correct Quick Play briefing to Battle of Asculum"}]},{"entry":"Game.5f81287939e8ff5d11b966ad2b6c988953f08700cbb939e9aee8bcd6aa75a6a3.html","changes":[{"number":197,"title":"Customisable CPU Armies (recovery of #184)"}]},{"entry":"Game.52688093809683ae52f3883798846eabbcd8b12f352e254fb399d7d056fb7a54.html","changes":[{"number":198,"title":"Map Maker for custom battlefields"}]},{"entry":"Game.4913e7da9f2666d64c7dbdcea1d6a8cd8d803198a525b4983ebf3cfac924099d.html","changes":[{"number":199,"title":"Redesign mobile battlefield controls, camera, combat and main menu"}]},{"entry":"Game.fd1afb17363033eb84f0b5073353ab8ef64ff1d251840f3a372112881618b160.html","changes":[{"number":200,"title":"Compact mobile menu controls and raise the title and buttons"}]},{"entry":"Game.2391c72d416a6227a723363826f5f52cc73add395dd16a52ceb8a0ebda02468e.html","changes":[{"number":201,"title":"Faction Command Consolidation"}]},{"entry":"Game.d34cb6315269a45861b8d78bf2bfca1c27180351fcc395aab5a8b82f39e11c14.html","changes":[{"number":202,"title":"Portrait camera two-tile dead zone"}]},{"entry":"Game.3b9baac0090cd0a4b2fe44fa871a13ca0d0b977f0c7227767f96c84b7268e3d2.html","changes":[{"number":203,"title":"Portrait faction camera overview and memory"}]},{"entry":"Game.b267c23c8a961cb738c3372c68841961f15b5ade25e8b8a79c8d886e53af7d53.html","changes":[{"number":204,"title":"Unit walking animation prototype"}]},{"entry":"Game.9d2278e47534eb0960de7300bf4db9296ce76b16f2291edddd9e1ad0d228fc1d.html","changes":[{"number":205,"title":"Show VP lead in Spring and simplify mobile Economy and VP payout"}]},{"entry":"Game.8a31919303ae7832f0a90f9b81344b2b2414837611acf26bfc7f7a600ccf8763.html","changes":[{"number":206,"title":"Standardise March and Forced March across Historical Tactica"}]},{"entry":"Game.2e1eb6d5fb4819cbe48aac460c7b1f118bcc0b1d6c1da13e61ce9408aa511bf2.html","changes":[{"number":207,"title":"Strategic CPU siege intelligence and structural objectives"}]},{"entry":"Game.2bd5d4bb345df866b3a2b9bdcd9ad3d447fbe72c595e698e247f206241daa4b8.html","changes":[{"number":208,"title":"Strategic CPU concentrated garrison assault"}]},{"entry":"Game.3934e9a83822dc86c40196c2ca3f6654c5e4d085861e24861239c55fbd8d5ee5.html","changes":[{"number":209,"title":"Document manual artwork transfer and independent sprite verification"}]},{"entry":"Game.fd1c260cf17bbaf7bc075c0c39837ba4a73e8bd1d08f4b3135c80f1c643b18ea.html","changes":[{"number":210,"title":"Integrate approved four-person Farmer sprites"}]},{"entry":"Game.4950a523825c38de777c4be3620b617763cb83cd7c5875051401ea788ba76b60.html","changes":[{"number":211,"title":"Simplify low-risk sprite updates"}]},{"entry":"Game.7a8b2fd367fcfeb53fdc4cc56544e3242bd01e89dd77e7914c4419099ee2a9f5.html","changes":[{"number":212,"title":"Allow optional packaging for low-risk static sprites"},{"number":214,"title":"Berserker formation sprite update"}]},{"entry":"Game.fa172312c5f180ab5f8c3f38e3a0a8ef349591ceed7569b0ca7aa5c4ebc05974.html","changes":[{"number":213,"title":"Strategic CPU – Outpost Prioritisation and Objective Persistence"}]},{"entry":"Game.8639463fc885b8a14e8a6951a644141bdbdea105a6bbd1196b13eafa329c0aa1.html","changes":[{"number":215,"title":"Enable Strategic CPU Spring redeployment"}]},{"entry":"Game.3d6823bf5bf4c65bcffd9caed7b14c2ad66fc32336cdcc4a43347c66f4b3a52d.html","changes":[{"number":216,"title":"Strategic CPU: favour objectives with fewer enemies per friendly unit"}]},{"entry":"Game.054caaa7ac82336017e7c236a5e8d1d7f95f5470bca47fd75c6a4c185109b0f4.html","changes":[{"number":217,"title":"Strategic CPU: vacant structures first and adjacent support near enemies"}]},{"entry":"Game.0de7f8205975a20e2b23582fda0b6da9140cd6ee78bf29068da8b4dc5447278f.html","changes":[{"number":218,"title":"Strategic CPU: Grade B Opportunity Attack before expansion"}]},{"entry":"Game.c9bc9e538c85bcfda5e61100c557b5e2c27d1d0fff2253296ad5171e4db434a7.html","changes":[{"number":219,"title":"Strategic CPU Siege Hold and AP Utilisation"}]},{"entry":"Game.67233a9b66dce53eabd7a3081cff841c4c363d0663b2cfa4a1bdcde21612dcc5.html","changes":[{"number":220,"title":"Strategic CPU Garrison Storming"}]},{"entry":"Game.bac6e9e601a5a3a096d6c8cbc9528bdbee207043c6f008fae7630101626a9d0f.html","changes":[{"number":221,"title":"Aggressive CPU: Supply priority and compulsory reinforcement"}]},{"entry":"Game.e05c2cbe8a9047d6db688109b6f227613990442f6595f59814f458dd04e019b1.html","changes":[{"number":222,"title":"Sandbox 1A: Aggressive Spring resupply priority"}]},{"entry":"Game.f7ab8c9f623b77dd574a28cc7b96b5633dd34c9478840cd915d59c24d62583b2.html","changes":[{"number":224,"title":"Consolidate IV, ES and reactive publication governance"}]},{"entry":"Game.c187f8561993762424a1d4aacd5ba937780111abf2296fcdec4fbe0214b886d3.html","changes":[{"number":223,"title":"HUD action controls and action-first portrait selection"}]},{"entry":"Game.826ef96aa2917230a53b7e084f4e06c707733773e52fd0d8a5b907d59b14233a.html","changes":[{"number":225,"title":"Persistent Tactical Command Modes"}]},{"entry":"Game.0ba87fa94d185e797f866705c8f972eca81d8ad31a9e71189117f355372145f8.html","changes":[{"number":226,"title":"Tactical Mode Highlighting"}]},{"entry":"Game.e8c13b1fa74e0fb6a133003f22dbf23a2b8b6c9465a77a9772a4cff80672cc9d.html","changes":[{"number":227,"title":"Smooth Camera Transition"}]},{"entry":"Game.af56749bb5ea0b9454e47f93a960f831d30f4b17a856c86767857bee75aa3e02.html","changes":[{"number":228,"title":"Spring Logistics UI"}]},{"entry":"Game.30c9d42069672dd7bcc650b25a3d23ac0e2b058593b56c3f2d8cbdd7e9415645.html","changes":[{"number":229,"title":"Tactical Mode Fit-Width Camera"}]},{"entry":"Game.5261dd9284d3aabe56d1bab3e0d73839eb15855e33085e96aadc3fb0b5d175c1.html","changes":[{"number":230,"title":"Universal Structure Assault | Major Standard FIX01–FIX12"}]}]);globalThis.recentReleases=Object.freeze([{"createdAt":"2026-12-19T13:56:16Z","changes":[{"number":231,"title":"Sandbox: Starting Supply and Capacity"}]},{"createdAt":"2026-12-19T13:25:42Z","changes":[{"number":230,"title":"Universal Structure Assault | Major Standard FIX01–FIX12"}]},{"createdAt":"2026-12-19T12:13:37Z","changes":[{"number":229,"title":"Tactical Mode Fit-Width Camera"}]},{"createdAt":"2026-12-19T10:56:46Z","changes":[{"number":228,"title":"Spring Logistics UI"}]},{"createdAt":"2026-12-19T07:15:26Z","changes":[{"number":227,"title":"Smooth Camera Transition"}]},{"createdAt":"2026-12-19T06:38:03Z","changes":[{"number":226,"title":"Tactical Mode Highlighting"}]},{"createdAt":"2026-12-19T06:24:08Z","changes":[{"number":225,"title":"Persistent Tactical Command Modes"}]},{"createdAt":"2026-12-19T05:07:28Z","changes":[{"number":223,"title":"HUD action controls and action-first portrait selection"}]},{"createdAt":"2026-12-19T04:54:05Z","changes":[{"number":224,"title":"Consolidate IV, ES and reactive publication governance"}]},{"createdAt":"2026-12-18T22:27:00Z","changes":[{"number":222,"title":"Sandbox 1A: Aggressive Spring resupply priority"}]}]);globalThis.releaseEntry=location.pathname.split("/").pop();globalThis.releasePatchHistory=Object.freeze([...globalThis.releasePatchHistory,{entry:globalThis.releaseEntry,changes:[{"number":231,"title":"Sandbox: Starting Supply and Capacity"}]}]);if(/^Game\.[a-f0-9]{64}\.html$/.test(globalThis.releaseEntry)){try{localStorage.setItem("tactica.last-release",globalThis.releaseEntry);}catch(_){}const publicUrl=new URL("./",location.href);publicUrl.search=location.search;publicUrl.hash=location.hash;history.replaceState(history.state,"",publicUrl.href);}</script>
+<script src="RI_ReleaseInfrastructure/RI_AssetResolver.b0b6a35985c02c99b78601cf0e75d88226fb812071f95082b10e45b5649e7e85.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical Tactica</title>
+<link rel="stylesheet" href="UI_GameInterface/UI_Base.56d659d8b1d5f681b8e75e1858f6cd424ffe28afdcadd483faa8254e4b52c055.css">
+<link rel="stylesheet" href="UI_GameInterface/UI_Battlefield.ec4e27af91c1691d98b963b07027aeb4dd5d9a2c8dbce3e9f0be868a87726383.css">
+<link id="additional-styles" rel="stylesheet" media="not all" href="UI_GameInterface/UI_Additional.7a6d5c231e23822ac1d6afa7dad234329543e81318c0e1770d4b35219d6501f4.css">
+<link id="cinematic-combat-styles" rel="stylesheet" media="not all" href="UI_GameInterface/UI_CinematicCombat.94bcda9ecf1cb380c54cfc6ceda4bdd65f4d8665c43f9889eb193b89fc493549.css">
+<link rel="stylesheet" href="VR_VisualRendering/VR_VisualStyles.807932b5c73f374c26a88f6363868d9b0c246a83bd2ca4a4f9bd4db18f3e2843.css">
+<link rel="stylesheet" href="VR_VisualRendering/VR_TerrainStyles.fb9e2ff8eeb35ef643d7cc694b3b506a57116d8d91958dc0612a6d7ef988a140.css">
+</head>
+<body>
+<main>
+  <div class="art" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="ridge"></div>
+    <div class="foreground"></div>
+  </div>
+  <section class="menu" aria-labelledby="title">
+    <div class="intro-controls">
+      <label for="skip-intro"><input id="skip-intro" type="checkbox"> Skip Intro</label>
+      <div class="intro-update-controls">
+        <button id="replay-intro" type="button">Replay Intro</button>
+        <button id="check-for-updates" type="button">Check for Updates</button>
+        <button id="patch-notes" type="button" aria-haspopup="dialog">Patch Notes</button>
+        <span id="update-check-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <h1 id="title">Historical <span>Tactica</span></h1>
+    <p class="studio-credit">Presented by Tactikka Studio</p>
+    <button class="primary" id="open-law" type="button">HOW TO PLAY</button>
+    <div class="menu-shade" hidden aria-hidden="true"></div>
+    <button id="resume-match" type="button" hidden>Continue</button>
+    <div class="menu-group">
+      <button id="open-game-mode" type="button" aria-expanded="false" aria-controls="game-mode-options">New Game <span aria-hidden="true">+</span></button>
+      <div class="menu-submenu" id="game-mode-options" hidden aria-label="Game modes">
+        <button class="primary" id="play" type="button">Quick Play</button>
+        <button id="play-cpu" type="button">Play against CPU</button>
+        <button id="play-cpu-vs-cpu" type="button">CPU vs CPU</button>
+        <button id="play-custom-battle" type="button">Custom Battle</button>
+      </div>
+    </div>
+    <button id="load-match" type="button">Load Game <span aria-hidden="true">+</span></button>
+    <div class="menu-group">
+      <button id="open-multiplayer" type="button" aria-expanded="false" aria-controls="multiplayer-options">Multiplayer <span aria-hidden="true">+</span></button>
+      <div class="menu-submenu" id="multiplayer-options" hidden aria-label="Multiplayer modes">
+        <button class="primary" id="open-online-quick" type="button">Online Quick Play</button>
+        <button id="host-room" type="button">Custom Battle</button>
+        <button id="open-host-online" type="button">Host Online Game</button>
+        <button id="open-join-room" type="button">Join Online Game</button>
+        <p id="multiplayer-status" role="status"></p>
+      </div>
+    </div>
+    <button id="historical-unit" type="button">Historical Units</button>
+    <button id="open-map-editor" type="button">Map Editor</button>
+    <div class="menu-group">
+      <button id="open-settings" type="button" aria-expanded="false" aria-controls="settings-options">Settings <span aria-hidden="true">+</span></button>
+      <div class="menu-submenu" id="settings-options" hidden role="group" aria-label="Settings">
+        <button id="open-game-settings" type="button">Game Settings<small>Combat, movement, supply and scoring</small></button>
+        <button id="open-display-settings" type="button">Display Settings<small>Unit appearance, shadows and terrain</small></button>
+        <button id="open-cpu-settings" type="button">CPU Behaviour<small>Logistics and combat priorities</small></button>
+      </div>
+    </div>
+    <p class="build-number"></p>
+  </section>
+  <section class="multiplayer" id="host-lobby" hidden aria-labelledby="host-title">
+    <button class="back" id="host-back" type="button">Multiplayer</button>
+    <h2 id="host-title" tabindex="-1">Custom Battle</h2>
+    <div class="map-controls">
+      <div class="map-field" id="hotseat-slot-field">
+        <label for="lobby-player-count">Player slots</label>
+        <select id="lobby-player-count"><option>2</option><option>3</option><option>4</option></select>
+      </div>
+    </div>
+    <div class="map-field" id="cpu-faction-field" hidden>
+      <label for="cpu-human-faction">Your faction</label>
+      <select id="cpu-human-faction"><option value="1">Faction 1 · Romans</option><option value="2">Faction 2 · Greeks</option></select>
+    </div>
+    <div class="map-field" id="cpu-difficulty-field" hidden>
+      <label for="cpu-difficulty">CPU difficulty</label>
+      <select id="cpu-difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option><option value="aggressive">Aggressive</option><option value="formation">Formation (Experimental)</option><option value="strategic">Strategic</option></select>
+    </div>
+    <ol id="lobby-players" aria-label="Player slots"></ol>
+    <p id="cpu-preview-status" role="status" hidden>CPU prototype: prioritises Town raids, holds garrisons, forms base-facing Hoplite lines, uses formation Forced March, and compares eligible attacks by exact probability. All difficulties currently share this logic.</p>
+    <p id="lobby-map-summary" role="status"></p>
+    <div class="map-buttons">
+      <button id="add-hotseat" type="button">Add Player</button>
+      <button id="add-lobby-cpu" type="button">Add CPU</button>
+      <button id="all-lobby-cpu" type="button">All CPU</button>
+      <button id="remove-hotseat" type="button">Remove Player</button>
+      <button id="edit-lobby-map" type="button">Edit Map</button>
+      <button class="primary" id="start-lobby-match" type="button" aria-describedby="hotseat-help">Start Match</button>
+    </div>
+    <p id="hotseat-help">Fill all slots and assign Human or CPU controllers. Human players share this device. An all-CPU roster opens Spectator Preparation. Each CPU has its own difficulty selection.</p>
+  </section>
+  <section class="multiplayer" id="online-room" hidden aria-labelledby="online-title">
+    <button class="back" id="online-back" type="button">Multiplayer</button>
+    <h2 id="online-title" tabindex="-1">Online Multiplayer</h2>
+    <p>Historical Tactica · Tactikka Studio</p>
+    <form class="map-controls" id="online-form">
+      <div class="map-field">
+        <label for="online-name">Player name</label>
+        <input id="online-name" name="playerName" required maxlength="24" autocomplete="nickname">
+      </div>
+      <div class="map-field" id="online-code-field">
+        <label for="online-code">Room code</label>
+        <input id="online-code" name="code" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters">
+      </div>
+      <button class="primary" id="online-connect" type="submit">Connect</button>
+    </form>
+    <p id="online-status" role="status"></p>
+    <div id="online-lobby" hidden>
+      <div class="room-code-row">
+        <span>Room code</span>
+        <strong id="online-room-code"></strong>
+      </div>
+      <div id="online-shares" class="map-buttons" hidden>
+        <button id="online-copy-code" type="button">Copy Room Code</button>
+        <button id="online-copy-link" type="button">Copy Invitation Link</button>
+      </div>
+      <div id="online-manual-copy" class="map-field" hidden>
+        <label for="online-copy-value">Select and copy this value</label>
+        <input id="online-copy-value" readonly>
+      </div>
+      <p id="online-copy-status" role="status"></p>
+      <p id="online-count"></p>
+      <ol id="online-players" aria-label="Connected players"></ol>
+      <p id="online-lobby-only">Online lobby only.</p>
+      <p id="online-quick-help" hidden>Fixed battlefield · Predeployed armies · Faction 1 plays first.</p>
+      <label id="online-map-field" hidden>Battlefield <select id="online-map"></select></label>
+      <button id="online-start-quick" class="primary" type="button" hidden>Confirm factions and start</button>
+    </div>
+  </section>
+  <dialog id="display-settings" aria-labelledby="display-settings-title"><h2 id="display-settings-title">Display Settings</h2><p>Display preferences are saved on this device. Town position measures the distance from the top of the tile to the town’s base.</p><div class="vr-display-controls"><label>Unit Appearance <select id="unit-appearance" data-vr-setting="appearance"><option value="classic">Classic Tokens</option><option value="pixel">Pixel Sprites (Experimental)</option></select></label>
+<label>Sprite Size <input type="range" min="50" max="200" step="5" data-vr-setting="size"><output data-vr-output="size"></output></label>
+<label><input type="checkbox" data-vr-setting="shadows"> Unit Shadows</label>
+<label>Shadow Opacity <input type="range" min="0" max="60" step="5" data-vr-setting="opacity"><output data-vr-output="opacity"></output></label>
+<fieldset class="vr-outlines"><legend>Faction outlines</legend>
+<label>Faction 1 <input type="color" value="#ff4545" data-vr-terrain-setting="color1"></label>
+<label>Faction 2 <input type="color" value="#369aff" data-vr-terrain-setting="color2"></label>
+<label>Faction 3 <input type="color" value="#50d361" data-vr-terrain-setting="color3"></label>
+<label>Faction 4 <input type="color" value="#ffda32" data-vr-terrain-setting="color4"></label>
+</fieldset>
+<hr><label>Terrain Appearance <select id="menu-terrain-appearance" data-vr-terrain-setting="appearance"><option value="classic">Classic</option><option value="enhanced">Enhanced (Experimental)</option><option value="diorama">Pixel Art Diorama</option></select></label>
+<label><input type="checkbox" data-vr-terrain-setting="labels"> Terrain Labels</label>
+<label><input type="checkbox" data-vr-terrain-setting="decorations"> Terrain Decorations</label>
+<label><input type="checkbox" data-vr-terrain-setting="overflow"> Decorative Overflow</label>
+<label>Town position <input type="range" min="40" max="100" step="5" data-vr-terrain-setting="townPosition"><output data-vr-terrain-output="townPosition"></output></label>
+<label>Town sticker size <input type="range" min="75" max="150" step="5" data-vr-terrain-setting="townScale"><output data-vr-terrain-output="townScale"></output></label>
+<label>Forest sticker size <input type="range" min="75" max="150" step="5" data-vr-terrain-setting="forestScale"><output data-vr-terrain-output="forestScale"></output></label>
+<label>Terrain Grid Opacity <input type="range" min="0" max="100" step="5" data-vr-terrain-setting="grid"><output data-vr-terrain-output="grid"></output></label>
+<label>Tree Height (% of infantry) <input type="range" min="75" max="200" step="5" data-vr-terrain-setting="treeScale"><output data-vr-terrain-output="treeScale"></output></label>
+<label>Ground Decoration Scale <input type="range" min="50" max="250" step="5" data-vr-terrain-setting="groundScale"><output data-vr-terrain-output="groundScale"></output></label>
+<label>Maximum Vertical Overflow <input type="range" min="0" max="75" step="5" data-vr-terrain-setting="maxOverflow"><output data-vr-terrain-output="maxOverflow"></output></label>
+<label>Tree Foot Anchor (% from top) <input type="range" min="35" max="90" step="5" data-vr-terrain-setting="anchor"><output data-vr-terrain-output="anchor"></output></label>
+<hr><label><input id="rule-tooltip-enabled" type="checkbox" checked> Tooltips</label>
+<label>Tooltip delay <input id="rule-tooltip-delay" type="range" min="0" max="1500" step="250" value="500"><output id="rule-tooltip-delay-value">0.5 s</output></label>
+<button type="button" data-vr-reset>Restore display defaults</button></div><form method="dialog"><button type="submit">Back</button></form></dialog>
+  <section class="settings" hidden aria-labelledby="settings-title">
+    <button class="back" id="settings-back" type="button">Settings</button>
+    <h2 id="settings-title" tabindex="-1">Settings</h2>
+    <form id="modifier-settings" hidden>
+      <p>Saved modifiers apply to new matches and when you reset the battlefield.</p>
+      <div id="modifier-tabs" role="tablist" aria-label="Game settings categories"></div>
+      <div id="modifier-groups"></div>
+      <div class="settings-actions">
+        <button class="primary" type="submit">Save changes</button>
+        <button id="reset-modifiers" type="button">Restore all game defaults</button>
+      </div>
+      <p id="modifier-status" role="status"></p>
+    </form>
+    <form id="cpu-gpr-settings" hidden>
+      <p>Global Priority Rules (GPR). New and reset CPU matches use these settings. Changes to a current CPU match apply next faction turn; loaded matches retain their saved configuration. Unit-specific restrictions still apply.</p>
+      <div id="cpu-gpr-groups"></div>
+      <div class="settings-actions"><button class="primary" type="submit">Save CPU settings</button><button id="reset-cpu-gpr" type="button">Restore CPU defaults</button></div>
+      <p id="cpu-gpr-status" role="status"></p>
+    </form>
+  </section>
+  <section class="map-editor" hidden aria-labelledby="map-editor-title">
+    <button class="back" id="map-editor-back" type="button">Main menu</button>
+    <h2 id="map-editor-title" tabindex="-1">Map Editor</h2>
+    <div class="map-buttons">
+      <button id="maker-random" type="button">Random Map Generator</button>
+      <button id="maker-edit" type="button">Map Maker</button>
+      <button id="maker-blank" type="button">New blank map</button>
+      <select id="maker-list" aria-label="Saved maps"></select>
+      <button id="maker-load" type="button">Load Map</button>
+      <button id="maker-save" type="button">Save Map</button>
+    </div>
+    <form class="map-controls">
+      <div class="map-field">
+        <label for="map-name">Battlefield name</label>
+        <input name="battlefieldName" id="map-name" maxlength="64" placeholder="Battlefield">
+      </div>
+      <div class="map-field">
+        <label for="map-player-count">Players</label>
+        <select name="players" id="map-player-count"><option>2</option><option>3</option><option>4</option></select>
+      </div>
+      <div class="map-field">
+        <label for="map-seed">Seed</label>
+        <input name="seed" id="map-seed" value="river-42" maxlength="64" required>
+      </div>
+      <div class="map-field">
+        <label for="map-version">Generator</label>
+        <select id="map-version" name="generatorVersion"><option value="9">V9</option><option value="8">V8 · Legacy</option></select>
+      </div>
+      <div class="map-field">
+        <label for="map-forest-density">Forest density</label>
+        <select name="forest" id="map-forest-density">
+          <option value="low">Low · 3 tiles</option><option value="medium" selected>Medium · 5 tiles</option><option value="high">High · 7 tiles</option>
+          <option value="none">None</option><option value="random">Random</option>
+        </select>
+      </div>
+      <div class="map-field">
+        <label for="map-hill-density">Hill density</label>
+        <select name="hills" id="map-hill-density">
+          <option value="low">Low · 3 tiles</option><option value="medium" selected>Medium · 5 tiles</option><option value="high">High · 7 tiles</option>
+          <option value="none">None</option><option value="random">Random</option>
+        </select>
+      </div>
+      <div class="map-field">
+        <label for="map-river-flow">River flow</label>
+        <select name="flow" id="map-river-flow">
+          <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="none">None</option><option value="random">Random</option>
+        </select>
+      </div>
+      <div class="map-field">
+        <label for="map-roads">Roads</label>
+        <select name="roads" id="map-roads">
+          <option value="on">On</option><option value="none">None</option><option value="random">Random</option>
+        </select>
+      </div>
+      <button id="random-map-seed" type="button">Random seed</button>
+      <button class="primary" type="submit">Generate map</button>
+    </form>
+    <div class="map-buttons">
+      <div class="map-field">
+        <label for="editor-terrain-appearance">Terrain Appearance</label>
+        <select id="editor-terrain-appearance" data-vr-terrain-setting="appearance">
+          <option value="classic">Classic</option>
+          <option value="enhanced">Enhanced (Experimental)</option>
+          <option value="diorama">Pixel Art Diorama</option>
+        </select>
+        <label><input type="checkbox" data-vr-terrain-setting="labels"> Terrain Labels</label>
+      </div>
+      <button id="add-quadrant" type="button">Add quadrant</button>
+      <button class="primary" id="play-generated" type="button" disabled>Start new match</button>
+    </div>
+    <section id="maker-tools" hidden aria-label="Map Maker tools">
+      <div class="map-buttons">
+        <label>Tool <select id="maker-tool">
+          <option value=".">Open Plains</option><option value="F">Forest</option><option value="H">Hill</option>
+          <option value="T">Town</option><option value="O">Outpost</option><option value="R">Water</option>
+          <option value="B">Bridge</option><option value="X">Erase</option>
+        </select></label>
+        <label>River <select id="maker-axis"><option>Horizontal</option><option>Vertical</option></select></label>
+        <label>Row or column <select id="maker-line"></select></label>
+        <button id="maker-river">Paint river</button>
+        <button id="maker-undo">Undo</button>
+      </div>
+      <div class="map-buttons" id="maker-slots"></div>
+      <p class="map-info">Tap a tile to paint. Gold outlines protect Safe Havens. Bridges need water on two sides and opposite banks. Erase a bridge to restore water. ⚑ pins the last faction’s Outpost.</p>
+    </section>
+    <p class="map-info" role="status" id="maker-message"></p>
+    <p class="map-info" id="map-progress" role="status"></p>
+    <p class="map-info" id="map-checks"></p>
+    <p class="map-info">Faction outlines show deployment zones. Red outlines show Town and Outpost zones.</p>
+    <div class="map-viewport" role="region" aria-label="Map preview" tabindex="0">
+      <table class="board map-preview" aria-label="Generated map"><tbody></tbody></table>
+    </div>
+  </section>
+  <section class="law-screen" hidden aria-labelledby="law-title">
+    <button class="back" id="law-back" type="button">Main menu</button>
+    <article class="law-document" aria-labelledby="law-title">
+      <h1 id="law-title" tabindex="-1">Historical Tactica: How to Play</h1>
+        <p>Modifier values shown here apply to new and reset matches. Scoring examples use default values.</p>
+        <h2>I. Fundamentals</h2>
+        <h3>1. Core Resources</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="ap"><th scope="row">Action Points (AP)</th><td>Resources spent to perform actions during a turn, capped at <span data-modifier="apCap">6</span> AP.</td></tr>
+<tr data-law-rule="supply"><th scope="row">Supply</th><td>A limited resource used to activate special actions and recover AP, capped at <span data-modifier="supplyCap">4</span> Supply.</td></tr>
+<tr data-law-rule="vp"><th scope="row">Victory Points (VP)</th><td>Points accumulated through territorial control and offensive actions.</td></tr>
+<tr data-law-rule="lap-bonus"><th scope="row">Lap Bonus</th><td>A cumulative bonus of <span data-modifier="lapVP" data-signed>+1</span> Winter VP for every <span data-modifier="victoryTrackLength">40</span> VP earned.</td></tr></tbody></table></div>
+        <h3>2. Seasonal Phases</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="spring"><th scope="row">Spring</th><td>The phase in which a six-sided die (D6) is rolled to generate AP.</td></tr>
+<tr data-law-rule="summer"><th scope="row">Summer</th><td>The phase in which movement and combat occur.</td></tr>
+<tr data-law-rule="winter"><th scope="row">Winter</th><td>The phase in which resources and VP are resolved.</td></tr></tbody></table></div>
+        <h4>How a Turn Works</h4>
+        <p>During Spring, roll the dice to determine how many Action Points (AP) you receive, up to a maximum of <span data-modifier="apCap">6</span> AP. During Summer, spend AP and Supply to control your units, eliminate hostile units and gain territorial control. During Winter, all factions gain applicable Victory Points (VP) based on territorial control, Lap Bonuses and Commerce. After seasonal processing, trailing factions enter Last Stand if a player leads every remaining opponent by at least <span data-modifier="victoryLead">30</span> VP.</p>
+        <h3>3. Actions</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Phase / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Phase</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="resupply"><th scope="row">Resupply</th><td>Spring</td><td>Spend 1 Supply to gain additional AP, up to the AP cap. Limited to once per turn; mutually exclusive with Redeployment.</td></tr>
+<tr data-law-rule="redeployment"><th scope="row">Redeployment</th><td>Spring</td><td>After a normal AP roll, purchase up to four eliminated units for 1 Supply per batch plus VP for each unit. Each Peasant Levy (Levy Spearman) enters the reserve on elimination without respawning and costs exactly 1 VP to redeploy. Each other unit costs DP × (1 + Lap Bonus before expenditure). Before Summer operations, deploy all purchased units to distinct vacant Homeland tiles or orthogonally adjacent tiles of friendly Controlled or Uncontested garrisons. Purchase is limited by available eligible destinations; placement costs no further AP, VP or Supply. Choose Redeployment or Resupply, not both. Unavailable during Bad Harvest or Last Stand. Returned units may act in Summer. Existing passive respawn abilities remain unchanged.</td></tr>
+<tr data-law-rule="march"><th scope="row">March</th><td>Summer</td><td>Individual unit mobility action. Spend <span data-modifier="moveCost">1</span> AP to move a unit by 1 tile on normal terrain, excluding applicable movement modifiers.</td></tr>
+<tr data-law-rule="coordinate-assault"><th scope="row">Coordinate Assault (Attack)</th><td>Summer</td><td>Faction-wide combat operation. Spend 1 AP to attack an enemy or Assault an adjacent structure, with additional AP available for Support up to the attacker’s SV. Once committed to combat, units cannot resume normal movement. Further attacks by eligible units are possible with remaining AP. A successful structure Assault replaces free advance with Raid or Occupy.</td></tr>
+<tr><th scope="row">Use Supply</th><td>Summer</td><td>Each voluntary Supply action costs 1 Supply once per applicable instance; a Main Base Raid costs 1 Supply per hostile base per faction turn. Initial Forced March and Charge are free during Last Stand.</td></tr>
+<tr data-law-rule="forcedMarch"><th scope="row">Forced March</th><td>Summer</td><td>Faction-wide mobility operation. Spend 1 Supply to convert remaining AP into a shared movement pool with +<span data-modifier="forcedMarchBonus">4</span> movement points. Combat is unavailable during Forced March. Reset or cancel Forced March to restore the applicable positions and resources; finishing Forced March ends Summer.</td></tr>
+<tr data-law-rule="charge"><th scope="row">Charge</th><td>Summer</td><td>Individual unit action combining mobility and combat. Spend 1 Supply to activate an individual unit for offensive movement and combat, granting <span data-modifier="chargeAttack" data-signed>+1</span> Attack before additional modifiers. The attack is included. Summer ends after the Charge and any follow-up.</td></tr>
+<tr data-law-rule="bartering"><th scope="row">Bartering</th><td>Summer</td><td>A Merchant adjacent to an unoccupied Town can convert 1 remaining AP into 1 Supply, up to the Supply cap. All remaining AP are consumed, including excess AP; ends Summer and prevents further operations or ordinary Replenish from those AP.</td></tr>
+<tr data-law-rule="replenish"><th scope="row">Replenish</th><td>Winter</td><td>Convert every <span data-modifier="winterAP">2</span> eligible unused AP into 1 Supply, up to the Supply cap.</td></tr></tbody></table></div>
+        <h3>4. Earning Victory Points (VP)</h3>
+        <p>Victory Points can be earned through territorial control, offensive actions and Lap Bonuses.</p>
+        <div class="law-table-wrap" role="region" aria-label="VP Source / Reward / Condition" tabindex="0"><table><thead><tr><th scope="col">VP Source</th><th scope="col">Reward</th><th scope="col">Condition</th></tr></thead><tbody><tr><th scope="row">Territorial Control</th><td><span data-modifier="townVP">1</span> VP</td><td>Per Town or Outpost occupied by a friendly military garrison during Winter. With local-majority scoring enabled, the garrisoning faction must also have the most military units on the settlement and its 4 adjacent tiles. Ties, hostile majorities, and vacant structures award no territorial VP. With local-majority scoring disabled, only the military garrison is required.</td></tr>
+<tr><th scope="row">Non-combatant Elimination</th><td>3 VP</td><td>Eliminate a hostile non-combatant.</td></tr>
+<tr><th scope="row">Combat Unit Elimination</th><td>3 VP (Legacy: <span data-modifier="eliminationVP">5</span> VP)</td><td>Eliminate a hostile combat unit outside a garrison.</td></tr>
+<tr><th scope="row">Garrison Elimination</th><td>5 VP (Legacy: <span data-modifier="garrisonKillVP">10</span> VP)</td><td>Eliminate a hostile garrisoned combat unit.</td></tr>
+<tr><th scope="row">Town Raid</th><td>1 Supply</td><td>Pay 1 Renown (VP) × your Prestige. Requires room for Supply and sufficient VP. Unavailable during Last Stand.</td></tr>
+<tr><th scope="row">Outpost Raid</th><td>5 VP × your Prestige</td><td>Pay 1 Supply at a hostile Outpost. For Towns and Outposts, Prestige equals 1 plus your current Lap Bonus, regardless of rank or Legacy VP.</td></tr>
+<tr><th scope="row">Main Base Raid</th><td>10 VP (Legacy: <span data-modifier="structureAttackVP">5</span> VP)</td><td>Raid a hostile Main Base for 1 AP and 1 Supply.</td></tr>
+<tr><th scope="row">Lap Bonus</th><td><span data-modifier="lapVP" data-signed>+1</span> VP</td><td>Additional VP every Winter for each completed lap.</td></tr></tbody></table></div>
+        <h4>Lap Bonus</h4>
+        <p>Every <span data-modifier="victoryTrackLength">40</span> VP earned completes one lap of the VP track. Each completed lap permanently increases your Winter VP generation by <span data-modifier="lapVP">1</span>.</p>
+        <p>Example using default modifiers and one eligible military garrison throughout the game:</p>
+        <div class="law-table-wrap" role="region" aria-label="Total VP / Completed Laps / Territorial VP / Lap Bonus / Winter VP" tabindex="0"><table><thead><tr><th scope="col">Total VP</th><th scope="col">Completed Laps</th><th scope="col">Territorial VP</th><th scope="col">Lap Bonus</th><th scope="col">Winter VP</th></tr></thead><tbody><tr><th scope="row">0–39</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">40–79</th><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><th scope="row">80–119</th><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><th scope="row">120–159</th><td>3</td><td>1</td><td>3</td><td>4</td></tr></tbody></table></div>
+        <h4>Offensive VP Multiplier</h4>
+        <p>By default, factions leading or tied for first receive base offensive VP only. Other factions multiply base offensive VP by 1 plus their own Lap Bonus at the scoring event. Legacy VP in Game Settings restores the original target-faction multiplier and configurable legacy base rewards for new or reset matches. Older saved matches retain legacy scoring. Town and Outpost raids, Winter payout, Commerce and Redeployment are unchanged.</p>
+        <p class="law-formula"><strong>Leading: Offensive VP = Base VP; non-leading: Offensive VP = Base VP × (1 + Own Lap Bonus)</strong></p>
+        <div class="law-table-wrap" role="region" aria-label="Offensive Action / 0 Laps / 1 Lap / 2 Laps / 3 Laps" tabindex="0"><table><thead><tr><th scope="col">Offensive Action</th><th scope="col">0 Laps</th><th scope="col">1 Lap</th><th scope="col">2 Laps</th><th scope="col">3 Laps</th></tr></thead><tbody><tr><th scope="row">Non-combatant Elimination</th><td>3</td><td>6</td><td>9</td><td>12</td></tr>
+<tr><th scope="row">Combat Unit Elimination</th><td>3</td><td>6</td><td>9</td><td>12</td></tr>
+<tr><th scope="row">Garrison Elimination</th><td>5</td><td>10</td><td>15</td><td>20</td></tr>
+<tr><th scope="row">Main Base Raid</th><td>10</td><td>20</td><td>30</td><td>40</td></tr></tbody></table></div>
+        <p>These examples apply to non-leading factions with the default Lap Bonus progression. Leading factions always receive the first column. In Legacy VP mode, offensive VP = legacy base VP × (1 + target faction Lap Bonus).</p>
+        <p>Units eliminated through Winter surrender due to encirclement award 0 VP.</p>
+        <h4>Victory Condition</h4>
+        <p>VP-gap victory is evaluated only during Winter, after applicable VP payouts and seasonal processing. A lead of at least <span data-modifier="victoryLead">30</span> VP over every remaining opponent activates Last Stand for trailing factions instead of declaring immediate victory. Spring and Summer VP changes cannot end the battle on their own. Bad Harvest can cancel the Winter payout but not the victory evaluation.</p>
+        <h3>5. Combat</h3>
+        <p>Normally, both sides roll six-sided dice (D6) and keep their highest die. Divine Frenzy: Gain 1D6 Attack when charging. Ignore all other Attack bonuses. Spend 1 Supply to gain an additional 1D6 Attack for that attack. Chain Charge is free. Attacking SV and reinforcement are excluded. Offer a sacrifice once per attack before praying. A Chain Charge starts with a fresh 1D6 blessing and requires a separate sacrifice for the additional die. Only the natural Attack die can critically strike on a six, never the blessing die. Normal Attacks and the defender follow the usual rules. Add the Attack Die to Attack and its modifiers to get the Attack Result. Add the Defence Die to Armour and its modifiers to get Effective Armour. The defender survives a tie and is eliminated only if the Attack Result exceeds Effective Armour. Eliminating a hostile unit earns Victory Points (VP). After eliminating a unit outside a structure with a normal attack, the attacker may advance one square for free if possible. After a Charge, it occupies the target square when legal and may reposition up to its Movement Bonus for free, ignoring enemy ZOC.</p>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr><th scope="row">Attack</th><td>A unit's offensive attribute added to its Attack Roll.</td></tr>
+<tr data-law-rule="armour"><th scope="row">Armour</th><td>A unit's base defence before modifiers and the Defence Die.</td></tr>
+<tr data-law-rule="support"><th scope="row">Support</th><td>Each side starts with one die. Spend 1 AP per extra attack die up to the attacker’s Support Value (SV). The defender automatically rolls one extra die per SV for free. Non-combatants are eliminated without dice or Support.</td></tr>
+<tr data-law-rule="reinforcement"><th scope="row">Reinforcement</th><td>Before committing combat, the attacker may spend 1 Supply once for +2 temporary SV. Extra attack dice still cost 1 AP each. The selection may be cancelled before commitment.</td></tr>
+<tr data-law-rule="critical-strike"><th scope="row">Critical Strike</th><td>A kept attack die of 6 grants a single <span data-modifier="criticalAttack" data-signed>+2</span> Attack.</td></tr>
+<tr data-law-rule="defence-die"><th scope="row">Defence Die</th><td>The defender adds the value of the highest Defence Die to Armour.</td></tr>
+<tr data-law-rule="critical-fail"><th scope="row">Critical Fail</th><td>A natural 1 on the kept Defence Die adds <span data-modifier="defenceOne">0</span> Armour.</td></tr></tbody></table></div>
+        <p>The Combat UI previews exact kill probability plus five percentage points, rounded to a whole percent. Impossible outcomes display 0%, uncertain outcomes at most 99%, and guaranteed outcomes 100%. The Turn Log retains its existing upward rounding in increments of 5% using the probability at combat commitment. Display adjustments do not change combat rolls.</p>
+        <h4>Combat Modifiers</h4>
+        <p>Combat modifiers are bonuses determined by terrain, tactical positioning, unit abilities and special actions.</p>
+        <div class="law-table-wrap" role="region" aria-label="Modifier / Effect" tabindex="0"><table><thead><tr><th scope="col">Modifier</th><th scope="col">Effect</th></tr></thead><tbody><tr><th scope="row">Attack Modifier</th><td>Grants a bonus to the Attack Roll.</td></tr>
+<tr><th scope="row">Armour Bonus</th><td>Grants a flat bonus to Armour.</td></tr>
+<tr><th scope="row">Support Modifier</th><td>Increases the limit on paid attack dice or grants free defence dice.</td></tr>
+<tr><th scope="row">Rough Terrain Bonus</th><td>Hill: <span data-modifier="HillAttack" data-signed>+1</span> Attack and <span data-modifier="HillArmour" data-signed>+1</span> Armour. Forest: <span data-modifier="ForestAttack" data-signed>+1</span> Attack and <span data-modifier="ForestArmour" data-signed>+1</span> Armour.</td></tr>
+<tr><th scope="row">Garrisoned Unit Bonus</th><td>Grants <span data-modifier="garrisonSupport" data-signed>+1</span> SV when attacking or defending, and <span data-modifier="garrisonDefenceArmour" data-signed>+1</span> Armour when defending.</td></tr></tbody></table></div>
+        <hr><h2>II. Advanced</h2>
+        <h3>6. Battlefield</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="outpost"><th scope="row">Outpost</th><td>A capturable structure that provides defensive benefits and generates <span data-modifier="townVP">1</span> VP per Winter when eligible and militarily garrisoned.</td></tr>
+<tr data-law-rule="town"><th scope="row">Town</th><td>A settlement that generates <span data-modifier="townVP">1</span> VP per Winter when eligible and militarily garrisoned.</td></tr>
+<tr data-law-rule="garrison"><th scope="row">Garrison</th><td>A unit occupying a Town or Outpost, receiving applicable defensive benefits and establishing control of the structure, subject to its Garrison Status. A garrisoned unit is affected by enemy Zone of Control (ZOC) but exerts none.</td></tr>
+<tr data-law-rule="safe-haven"><th scope="row">Safe Haven</th><td>A protected tile accessible only to its owning faction.</td></tr>
+<tr data-law-rule="main-base"><th scope="row">Main Base</th><td>A faction's home structure that hostile units can raid for a base reward of 10 VP (Legacy: <span data-modifier="structureAttackVP">5</span> VP). Generates 0 territorial VP.</td></tr>
+<tr data-law-rule="river"><th scope="row">River</th><td>Impassable. Use a bridge or go around.</td></tr>
+<tr data-law-rule="bridge"><th scope="row">Bridge</th><td>Cross the river here.</td></tr>
+<tr data-law-rule="rough-terrain"><th scope="row">Rough Terrain</th><td>Terrain that increases movement costs and may provide combat modifiers.</td></tr></tbody></table></div>
+        <h3>7. Unit Attributes</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="unit-attack"><th scope="row">Attack</th><td>A unit's offensive combat modifier added to its Attack Roll.</td></tr>
+<tr><th scope="row">Armour</th><td>A unit's defensive threshold against attacks.</td></tr>
+<tr data-law-rule="range"><th scope="row">Range</th><td>Extra tiles of reach beyond the first tile for a normal attack. Charge targets must be adjacent.</td></tr>
+<tr data-law-rule="movement-bonus"><th scope="row">Movement Bonus</th><td>Additional movement points available to a unit. Each +1 Movement Bonus provides 1 additional movement point.</td></tr>
+<tr data-law-rule="unit-ability"><th scope="row">Unit Ability</th><td>A special rule associated with a particular unit type.</td></tr></tbody></table></div>
+        <h3>Non-combatants</h3>
+        <p>Each non-combatant costs 3 DP and awards 3 base VP when eliminated by an attack. During initial deployment, place up to four non-combatants on your own Homeland tiles (the Main Base and three Safe Havens). Keep enough of these spaces free for all remaining non-combatants. Spring redeployment follows its separate rules. The Merchant has a faction ability (Bartering) and a passive ability (Commerce). All factions may move through non-combatants at normal movement cost, but cannot finish movement on their occupied tiles. Normal movement and enemy Zone of Control apply. Non-combatants cannot attack, Charge, provide combat Support, exert Zone of Control, establish military territorial control or count as combatants. A hostile attack eliminates a non-combatant outside protected tiles without dice; its base reward is 3 VP multiplied by the existing Offensive VP Multiplier. Existing Safe Haven protection applies. Eliminated non-combatants enter the reserve for normal Spring redeployment without respawning. Winter encirclement awards no VP.</p>
+        <p><strong>Farmer · Agriculture</strong> At the Spring AP roll, each friendly Farmer on Open Plains (Open ground outside settlements, bases and Safe Havens) earns 1 VP if another friendly Farmer on Open Plains is orthogonally adjacent. Count each qualifying Farmer once and multiply the total by 1 plus the Lap Bonus before payment.</p>
+        <p><strong>Bountiful Harvest</strong> With at least one friendly Farmer anywhere on the board, a Spring roll of 1 or 2 counts as 3 before the AP cap and prevents Bad Harvest. This benefit does not stack. Farmers in reserve do not count.</p>
+        <p>Commerce: each Merchant adjacent orthogonally to at least one unoccupied Town (not an Outpost) generates 1 base VP during each eligible Winter, multiplied by 1 plus its faction's Lap Bonus before the payout. Multiple Merchants may trade with the same Town; multiple adjacent Towns do not increase one Merchant's payout. Bad Harvest that skips Summer cancels the payout for all factions as usual. Bartering requires at least 1 AP and available Supply capacity, and cannot follow a committed military operation. </p>
+        <h3>8. Advanced Combat Mechanics</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="support-value"><th scope="row">Support Value</th><td>Count +1 SV for each friendly combatant orthogonally adjacent to the unit itself. Garrisoned units give no SV to neighbours. Garrison bonuses replace terrain bonuses.</td></tr>
+<tr data-law-rule="zoc"><th scope="row">Zone of Control (ZOC)</th><td>Leaving a tile costs +<span data-modifier="zocCost">1</span> per orthogonally adjacent hostile field combatant during ordinary movement, Forced March or Charge. Use the larger of terrain and ZOC costs. Charge ignores terrain penalties. Entering a Town or Outpost costs one point.</td></tr>
+<tr data-law-rule="flanked"><th scope="row">Flanked</th><td>At least two orthogonally adjacent hostile combatants make a unit Flanked. When flanking applies, the attacker gains <span data-modifier="flankingAttack" data-signed>+1</span> Attack per adjacent hostile combatant beyond the first (one increment for two hostiles, two for three, three for four). This stacks with Charge and Critical Strike, except where a unit ability overrides ordinary modifiers. Companion Cavalry also gains <span data-modifier="cavalryFlankAttack" data-signed>+2</span> for Hammer and Anvil when charging a Flanked unit.</td></tr>
+<tr data-law-rule="encircled"><th scope="row">Encircled</th><td>A unit with hostile combatants occupying all 4 adjacent tiles. It cannot spend Supply. It is eliminated during Winter and awards 0 VP. Direct attacks against an encircled unit still require Attack and Defence rolls with normal Support, and the Attack Result must exceed Effective Armour.</td></tr>
+<tr><th scope="row">Chain Charge modifiers</th><td>The follow-up uses the normal Charge bonus and checks the new target’s Flanked status again. Divine Frenzy grants a fresh blessing of 1D6 Attack, or 2D6 if a sacrifice is offered for that attack.</td></tr></tbody></table></div>
+        <h3>9. Garrison Status</h3>
+        <p>Garrison Status is determined by the number of friendly and hostile units within a structure and its 4 orthogonally adjacent tiles. A garrisoned unit receives <span data-modifier="garrisonSupport" data-signed>+1</span> SV and is immune to Flanking. Isolation does not restrict attacks, movement, AP or Supply. Standard encirclement rules apply.</p>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="uncontested"><th scope="row">Uncontested</th><td>No hostile units occupy the 4 adjacent tiles surrounding the structure.</td></tr>
+<tr data-law-rule="controlled"><th scope="row">Controlled</th><td>Friendly forces outnumber hostile forces, with at least 1 hostile unit present.</td></tr>
+<tr data-law-rule="contested"><th scope="row">Contested</th><td>Friendly and hostile forces are equal in number.</td></tr>
+<tr data-law-rule="surrounded"><th scope="row">Surrounded</th><td>Hostile forces outnumber friendly forces.</td></tr></tbody></table></div>
+        <p>Garrisoned combat units eliminated through combat award a base reward of 5 VP (Legacy: <span data-modifier="garrisonKillVP">10</span> VP), subject to the Offensive VP Multiplier. Garrisoned units eliminated through encirclement during Winter award 0 VP.</p>
+        <h3>10. Special Mechanics</h3>
+        <div class="law-table-wrap" role="region" aria-label="Terminology / Definition" tabindex="0"><table><thead><tr><th scope="col">Terminology</th><th scope="col">Definition</th></tr></thead><tbody><tr data-law-rule="bad-harvest"><th scope="row">Bad Harvest</th><td>A Spring event triggered by retaining a natural roll of 1. If Supply is available, automatically spend 1 Supply and start with 5 AP. Otherwise, gain 2 Supply, skip Summer and cancel that turn's Winter VP payout. Victory is still evaluated during Winter.</td></tr>
+<tr data-law-rule="preparation"><th scope="row">Preparation</th><td>Roll 2 AP dice and retain the higher result.</td></tr>
+<tr data-law-rule="provision-decay"><th scope="row">Provision Decay</th><td>Optional loss of Supply at a rate of 1 Supply per 3 excess eligible AP. Disabled by default; enable in Game Settings under AP and Supply.</td></tr>
+<tr data-law-rule="assault"><th scope="row">Assault</th><td>Use Attack from an orthogonally adjacent tile. Spend 1 AP to Assault a Town, Outpost or hostile Main Base. A vacant structure succeeds automatically. Defeat any enemy garrison first using normal combat, including optional support and Reinforcement. A surviving defender blocks both choices. Friendly occupants block Assault. Charge and Chain Charge cannot Assault.</td></tr>
+<tr data-law-rule="occupy"><th scope="row">Occupy</th><td>After success, choose one available action at no extra AP. Occupy a Town or Outpost to garrison it and earn territorial income when eligible. This replaces free advance. Main Bases cannot be occupied. Ordinary movement, Forced March and repositioning cannot enter structures. Deployment and redeployment retain their own rules. Your Main Base remains a transit gateway for Safe Havens.</td></tr>
+<tr data-law-rule="chain-charge"><th scope="row">Chain Charge</th><td>After eliminating a hostile unit on the initial Charge, spend 1 additional Supply for one follow-up Charge (free for Berserkers). A Flanked unit cannot use Forced March or start a new Charge, but may continue an active Charge unless Encircled.</td></tr>
+<tr data-law-rule="raid"><th scope="row">Raid</th><td>After a successful Assault, pay the listed cost and take the reward. The attacker stays outside. Place a Raid marker. A marked structure cannot be Raided again this turn, but another 1 AP Assault may Occupy a Town or Outpost. Remove all Raid markers at turn end. Main Base raids cost 1 Supply and award 10 base VP under the existing offensive scoring rules.</td></tr>
+<tr data-law-rule="last-stand"><th scope="row">Last Stand</th><td>A faction with one remaining combat unit, or trailing a faction that meets the Winter victory lead, enters Last Stand once. All surviving units remain; Supply is set to 3. The next Spring grants 6 AP (subject to the AP cap), later Springs roll two dice and keep the higher, and Bad Harvest is disabled. Initial Forced March and Charge are free; Resupply, Chain Charge, Reinforcement and Main Base Raid retain their normal Supply costs, except Berserkers Chain Charge for free. No Supply can be recovered, and each own Winter removes 1 Supply. At expiry the faction wins if strictly ahead of all surviving opponents; otherwise it is defeated. Complete combat-unit elimination defeats a faction immediately after committed combat resolution; simultaneous Winter casualties are resolved together. Remaining factions continue. A tied expired faction has not finished ahead. Simultaneous total combat-unit elimination results in a draw.</td></tr></tbody></table></div>
+    </article>
+  </section>
+  <section class="catalog" hidden aria-labelledby="catalog-title">
+    <div class="album-side">
+    <button class="back" id="catalog-back" type="button">Main menu</button>
+    <h2 id="catalog-title" tabindex="-1">Historical <span>Units</span></h2>
+    <nav class="album-nav" aria-label="Unit categories"></nav>
+    </div>
+    <div class="album-body">
+    <div class="album-bar"><h3></h3><button type="button" id="album-add">+ Add unit</button></div>
+    <details>
+      <summary>Add unit card</summary>
+      <form class="card-form">
+        <div class="card-field"><label for="card-era">Era</label><select id="card-era" name="era"></select></div>
+        <div class="card-field"><label for="card-name">Unit name</label><input id="card-name" name="unitName" required maxlength="70"></div>
+        <button class="primary" type="submit">Add card</button>
+      </form>
+    </details>
+    <p class="catalog-status" role="status"></p>
+    <div class="era-grid"></div>
+    <div class="album-pages"></div></div>
+    <dialog id="card-editor" aria-labelledby="card-editor-title">
+      <form>
+        <h3 id="card-editor-title">Edit unit stats</h3>
+        <label>Name <input name="unitName" required maxlength="70" autofocus></label>
+        <label>Attack (+ modifier) <input name="attack" type="number" step="1"></label>
+        <label>Range <input name="range" type="number" min="0" step="1"></label>
+        <label>Armor <input name="armor" type="number" min="0" step="1"></label>
+        <label>Movement Bonus <input name="movementBonus" type="number" min="0" step="1" required></label>
+        <label>Abilities <textarea name="abilities" rows="3"></textarea></label>
+        <div class="card-editor-buttons">
+          <button class="primary" type="submit">Save stats</button>
+          <button id="cancel-card-edit" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+  <section class="board-screen" hidden aria-labelledby="board-title">
+    <div class="map-view-tools" role="group" aria-label="Battlefield display"><button type="button" id="open-pause-menu" aria-haspopup="dialog" aria-controls="pause-menu-dialog">Menu</button><button type="button" id="toggle-top-panel" aria-expanded="true">Collapse Top</button><button type="button" id="toggle-left-panel" aria-expanded="true">Collapse Left</button><button type="button" id="map-focus" aria-pressed="false">Full-Screen Map</button></div>
+    <div id="spectator-dock" aria-label="Spectator Command" hidden></div>
+    <div class="battlefield-actions">
+      <strong class="battlefield-brand"><span>Historical <em>Tactica</em></span></strong>
+      <button id="hud-layout-toggle" type="button" aria-controls="hud-settings" aria-expanded="false">Layout</button>
+      <button class="back" id="back" type="button">Main menu</button>
+      <button id="open-pause-menu-testing" type="button" aria-haspopup="dialog" aria-controls="pause-menu-dialog">Menu</button>
+      <div id="cpu-speed-home"><label id="cpu-speed-field" hidden>CPU speed <select id="cpu-speed"><option value="instant">Instant</option><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option><option value="very-slow">Very Slow</option></select></label>
+      <button id="cpu-skip-result" type="button" hidden>Skip to Result</button></div>
+      <details class="vr-debug"><summary>Display [testing]</summary><div class="vr-display-controls"><label>Unit Appearance <select id="battlefield-unit-appearance" data-vr-setting="appearance"><option value="classic">Classic Tokens</option><option value="pixel">Pixel Sprites (Experimental)</option></select></label>
+<label>Sprite Size <input type="range" min="50" max="200" step="5" data-vr-setting="size"><output data-vr-output="size"></output></label>
+<label><input type="checkbox" data-vr-setting="shadows"> Unit Shadows</label>
+<label>Shadow Opacity <input type="range" min="0" max="60" step="5" data-vr-setting="opacity"><output data-vr-output="opacity"></output></label>
+<fieldset class="vr-outlines"><legend>Faction outlines</legend>
+<label>Faction 1 <input type="color" value="#ff4545" data-vr-terrain-setting="color1"></label>
+<label>Faction 2 <input type="color" value="#369aff" data-vr-terrain-setting="color2"></label>
+<label>Faction 3 <input type="color" value="#50d361" data-vr-terrain-setting="color3"></label>
+<label>Faction 4 <input type="color" value="#ffda32" data-vr-terrain-setting="color4"></label>
+</fieldset>
+<hr><label>Terrain Appearance <select id="battlefield-terrain-appearance" data-vr-terrain-setting="appearance"><option value="classic">Classic</option><option value="enhanced">Enhanced (Experimental)</option><option value="diorama">Pixel Art Diorama</option></select></label>
+<label><input type="checkbox" data-vr-terrain-setting="labels"> Terrain Labels</label>
+<label><input type="checkbox" data-vr-terrain-setting="decorations"> Terrain Decorations</label>
+<label><input type="checkbox" data-vr-terrain-setting="overflow"> Decorative Overflow</label>
+<label>Town position <input type="range" min="40" max="100" step="5" data-vr-terrain-setting="townPosition"><output data-vr-terrain-output="townPosition"></output></label>
+<label>Town sticker size <input type="range" min="75" max="150" step="5" data-vr-terrain-setting="townScale"><output data-vr-terrain-output="townScale"></output></label>
+<label>Forest sticker size <input type="range" min="75" max="150" step="5" data-vr-terrain-setting="forestScale"><output data-vr-terrain-output="forestScale"></output></label>
+<label>Terrain Grid Opacity <input type="range" min="0" max="100" step="5" data-vr-terrain-setting="grid"><output data-vr-terrain-output="grid"></output></label>
+<label>Tree Height (% of infantry) <input type="range" min="75" max="200" step="5" data-vr-terrain-setting="treeScale"><output data-vr-terrain-output="treeScale"></output></label>
+<label>Ground Decoration Scale <input type="range" min="50" max="250" step="5" data-vr-terrain-setting="groundScale"><output data-vr-terrain-output="groundScale"></output></label>
+<label>Maximum Vertical Overflow <input type="range" min="0" max="75" step="5" data-vr-terrain-setting="maxOverflow"><output data-vr-terrain-output="maxOverflow"></output></label>
+<label>Tree Foot Anchor (% from top) <input type="range" min="35" max="90" step="5" data-vr-terrain-setting="anchor"><output data-vr-terrain-output="anchor"></output></label>
+
+<button type="button" data-vr-reset>Restore display defaults</button></div></details>
+      <button id="save-match" type="button">Save</button>
+      <button id="load-battle" type="button" disabled>Load</button>
+      <button id="reset-battlefield" type="button">Reset battlefield [testing]</button>
+      <p class="build-number"></p>
+    </div>
+    <div id="hud-settings" aria-label="Layout settings" hidden>
+      <label for="hud-preset">Layout preset</label>
+      <select id="hud-preset">
+        <option value="battlefield">Battlefield-focused</option>
+        <option value="information">Information-focused</option>
+      </select>
+      <button id="hud-reset-layout" type="button">Reset Layout</button>
+    </div>
+    <div id="online-battle-status" hidden>
+      <p role="status" id="online-battle-message"></p>
+      <button id="online-show-decision" type="button" hidden>Show current phase</button>
+      <p id="online-unit-info" role="status"></p>
+    </div>
+    <div class="battlefield-workspace">
+      <div class="proportional-top" aria-label="Battle status" hidden></div>
+      <aside class="battlefield-sidebar" aria-label="Battlefield controls">
+        <button id="hud-dock-toggle" type="button" aria-expanded="true" aria-controls="holdings-panel turn-log season-indicator" hidden>Minimise</button>
+        <h2 id="board-title" tabindex="-1">Upper-left quadrant</h2>
+        <section id="season-indicator" aria-label="Turn progress" hidden>
+          <ol class="season-steps">
+            <li data-season="spring" data-rule-tooltip="spring" tabindex="0"><span aria-hidden="true">❧</span> Spring <span class="season-arrow" aria-hidden="true">→</span></li>
+            <li data-season="summer" data-rule-tooltip="summer" tabindex="0"><span aria-hidden="true">☀</span> Summer <span class="season-arrow" aria-hidden="true">→</span></li>
+            <li data-season="winter" data-rule-tooltip="winter" tabindex="0"><span aria-hidden="true">❄</span> Winter</li>
+          </ol>
+          <div role="status">
+            <p id="season-turn"></p>
+            <p id="season-mode"></p>
+          </div>
+        </section>
+        <section class="hud-panel" id="command-panel" aria-labelledby="command-panel-title">
+          <div class="hud-panel-heading">
+            <h2 id="command-panel-title">Command</h2>
+            <button type="button" data-hud-collapse="command" aria-controls="hud-command-body" aria-expanded="true" aria-label="Collapse Command">−</button>
+            <button id="command-info-toggle" class="portrait-only" type="button" aria-controls="hud-command-body" aria-expanded="false"><span aria-hidden="true">ⓘ</span> Info</button>
+          </div>
+          <div id="spectator-command-home"><div id="spectator-controls" role="group" aria-label="Spectator simulation controls" hidden>
+            <p id="spectator-status" role="status">Simulation running</p>
+            <button type="button" id="spectator-playback" aria-pressed="false">Pause</button>
+          </div></div>
+          <div class="hud-panel-body" id="hud-command-body">
+            <p id="command-instructions" role="status">Choose an action on the battlefield.</p>
+
+
+            <div id="operation-controls" role="group" aria-label="Forced March controls" hidden>
+              <p id="forced-march-readout" role="status"></p>
+              <button id="operation-reset" type="button">Reset Forced March</button>
+              <button id="operation-cancel" type="button">Cancel Forced March</button>
+
+
+            </div>
+              <div id="attack-controls" role="group" aria-label="Attack controls" hidden>
+                <p>Faction mode · Coordinated Assault · Select an eligible unit to attack.</p>
+
+
+              </div>
+              <div id="charge-controls" role="group" aria-label="Charge controls" hidden>
+                <p id="charge-readout" role="status"></p>
+                <button id="cancel-charge" type="button" title="Restore your position, AP and Supply before the first attack roll" hidden>Cancel Charge</button>
+
+
+              </div>
+              <div id="movement-controls" role="group" aria-label="Movement controls" hidden>
+                <p id="movement-readout" role="status"></p>
+                <button id="toggle-movement-bonus" type="button" hidden>Use normal movement</button>
+              </div>
+            <div id="chain-charge-prompt" role="group" aria-labelledby="chain-charge-title" hidden>
+              <strong id="chain-charge-title">Chain Charge?</strong>
+              <p id="chain-charge-cost">Spend 1 Supply to move and attack.</p>
+              <button id="continue-charge" data-rule-tooltip="chain-charge" type="button" aria-describedby="chain-charge-cost">Continue Charge</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="chain-charge" aria-label="About chain charge">ⓘ</button>
+
+
+            </div>
+            <p id="portrait-command-status" class="portrait-only"></p>
+          </div>
+          <div class="hud-command-footer">
+            <p id="provision-decay-warning" role="status" aria-live="polite" hidden style="color:#d99b49; margin:4px 0; font-size:0.85rem;"></p>
+            <div id="command-turn-actions"></div>
+            <button id="operation-finish" class="primary" type="button" hidden>Finish Forced March</button>
+            <button id="end-attack" type="button" hidden>End Attack</button>
+            <button id="finish-charge" type="button" hidden>Finish Charge</button>
+            <button id="end-charge-turn" type="button" hidden>End Turn</button>
+            <button id="skip-advance" class="skip-advance" type="button" hidden>Skip advance</button>
+          </div>
+          <div class="hud-resizer" data-hud-resize="command" data-hud-edge data-hud-neighbor="holdings" role="separator" aria-label="Resize Command and Territorial Holdings" aria-orientation="horizontal" tabindex="0"></div>
+        </section>
+        <section class="hud-panel" id="holdings-panel" aria-labelledby="holdings-panel-title">
+          <div class="hud-panel-heading">
+            <h2 id="holdings-panel-title">Territorial Holdings</h2>
+            <button type="button" data-hud-collapse="holdings" aria-controls="hud-holdings-body" aria-expanded="true" aria-label="Collapse Territorial Holdings">−</button>
+          </div>
+          <div class="hud-panel-body" id="hud-holdings-body">
+            <p id="holdings-faction">Faction 1</p>
+            <dl id="holdings-counts">
+              <div><dt>Controlled towns</dt><dd id="holdings-towns" data-rule-tooltip="town" tabindex="0">0</dd></div>
+              <div><dt>Controlled outposts</dt><dd id="holdings-outposts" data-rule-tooltip="outpost" tabindex="0">0</dd></div>
+              <div><dt>Garrisons</dt><dd id="holdings-garrisons" data-rule-tooltip="garrison" tabindex="0">0</dd></div>
+              <div id="river-holdings" hidden><dt>Controlled river tiles</dt><dd id="holdings-rivers">0</dd></div>
+              <div><dt>Lap bonus</dt><dd id="holdings-lap" data-rule-tooltip="lap-bonus" tabindex="0">+0 VP</dd></div>
+              <div><dt>Commerce</dt><dd id="holdings-commerce">+0 VP</dd></div>
+              <div><dt>Projected Winter payout</dt><dd id="holdings-payout">+0 VP</dd></div>
+            </dl>
+          </div>
+          <div class="hud-resizer" data-hud-resize="holdings" data-hud-edge data-hud-neighbor="log" role="separator" aria-label="Resize Territorial Holdings and Turn Log" aria-orientation="horizontal" tabindex="0"></div>
+        </section>
+        <section class="hud-panel" id="turn-log" aria-labelledby="turn-log-title">
+          <div class="hud-panel-heading">
+            <h2 id="turn-log-title" tabindex="-1">Turn Log</h2>
+            <button id="open-battle-statistics" type="button">Statistics</button>
+            <button id="copy-turn-log" type="button" aria-label="Copy entire Turn Log">Copy</button>
+            <span id="turn-log-copy-status" role="status" aria-live="polite"></span>
+            <button type="button" data-hud-collapse="log" aria-controls="hud-log-body" aria-expanded="true" aria-label="Collapse Turn Log">−</button>
+          </div>
+          <div class="hud-panel-body" id="hud-log-body">
+            <p id="turn-log-empty">Turn events will appear here.</p>
+            <div id="turn-log-entries"></div>
+          </div>
+          <div class="hud-resizer" data-hud-resize="log" data-hud-edge role="separator" aria-label="Resize Turn Log" aria-orientation="horizontal" tabindex="0"></div>
+        </section>
+      </aside>
+      <div class="battlefield-splitter" data-hud-resize="sidebar" data-hud-edge role="separator" aria-label="Resize sidebar" aria-orientation="vertical" tabindex="0"></div>
+      <div class="battlefield-main">
+        <section class="hud-faction-region" aria-label="Faction Status">
+          <div class="faction-panels">
+            <section class="unit-toolbar" data-faction="1" aria-labelledby="faction-1-title">
+              <h3 class="faction-heading" id="faction-1-title">Faction 1</h3>
+            </section>
+            <section class="unit-toolbar" data-faction="2" aria-labelledby="faction-2-title">
+              <h3 class="faction-heading" id="faction-2-title">Faction 2</h3>
+            </section>
+          </div>
+          <div class="hud-resizer" data-hud-resize="factions" role="separator" aria-label="Resize Faction Status" aria-orientation="horizontal" tabindex="0" hidden></div>
+        </section>
+        <section class="hud-victory-region" aria-label="Victory Points">
+          <details id="victory-details" open>
+            <summary data-rule-tooltip="vp">Victory points</summary>
+            <section class="victory-tracker" aria-label="Victory points">
+            <div class="victory-track" role="group" aria-label="40-space victory track"></div>
+            <p class="victory-track-note">Each 40 VP lap adds +1 VP per payout. A lead of 30 VP during Winter triggers Last Stand.</p>
+            </section>
+          </details>
+          <details id="portrait-victory" class="portrait-only">
+            <summary data-rule-tooltip="vp">Victory points <span id="portrait-victory-lead"></span></summary>
+          </details>
+          <div class="hud-resizer" data-hud-resize="victory" data-hud-edge role="separator" aria-label="Resize Victory Points" aria-orientation="horizontal" tabindex="0"></div>
+        </section>
+        <section id="victory-standings" aria-labelledby="victory-standings-title">
+          <h2 id="victory-standings-title">Faction Standings</h2>
+          <details id="portrait-standings" class="portrait-only">
+            <summary>Faction Standings <span id="portrait-standings-summary"></span></summary>
+          </details>
+          <div class="victory-column-headings" aria-hidden="true"><span>Faction</span><span>VP</span><span>Lap Bonus</span><span>VP Payout</span></div>
+          <div class="victory-scores" role="region" aria-label="Faction VP totals, lap bonuses and projected payouts" tabindex="0"></div>
+        </section>
+        <p id="victory-result" role="status"></p>
+        <div id="deployment-legend" aria-label="Deployment zones"></div>
+        <button class="primary" id="review-armies" type="button" hidden>Begin Army Selection</button>
+        <p class="unit-help" id="unit-help">Select a unit card and click a tile outside towns and main bases in your quadrant to deploy.</p>
+        <div class="battlefield-map-frame">
+          <div class="battlefield-viewport" role="region" aria-label="Battlefield camera. Pinch here to zoom the map or outside to zoom the page. Drag with two fingers to scroll the page. One finger or mouse drag pans when zoomed. At Fit, one finger scrolls the page. Shift plus wheel zooms. Arrow keys or WASD pan, plus and minus zoom, and Home fits the board." tabindex="0">
+            <table class="board" aria-labelledby="board-title"><tbody></tbody></table>
+          </div>
+          <div class="camera-controls" role="group" aria-label="Battlefield camera controls">
+            <button id="camera-out" type="button" aria-label="Zoom out">−</button>
+            <output id="camera-zoom" aria-label="Battlefield zoom relative to fit">100%</output>
+            <button id="camera-in" type="button" aria-label="Zoom in">+</button>
+            <button id="camera-fit-width" type="button" title="Fit to Width" aria-label="Fit to Width" aria-pressed="false">↔</button>
+            <button id="camera-fit-height" type="button" title="Fit to Height" aria-label="Fit to Height" aria-pressed="false">↕</button>
+            <button id="camera-fit" type="button" title="Fit entire battlefield" aria-label="Fit Battlefield" aria-pressed="true">Fit Battlefield</button>
+            <button id="camera-fullscreen" type="button" hidden>Fullscreen</button>
+            <button id="show-turn-log" type="button">Turn Log</button>
+            <span id="camera-status" role="status"></span>
+          </div>
+          <div class="hud-resizer" data-hud-resize="viewer" data-hud-edge role="separator" aria-label="Resize battlefield viewer" aria-orientation="horizontal" tabindex="0"></div>
+        </div>
+      </div>
+    </div>
+    <template id="faction-controls">
+      <p class="faction-state"></p>
+      <strong class="ap-display" data-rule-tooltip="ap" tabindex="0"><span class="ap-counter">0</span> AP</strong>
+      <strong class="faction-supply" data-rule-tooltip="supply" tabindex="0">Supply <span class="supply-counter">0</span>/<span class="supply-cap"></span></strong>
+      <span class="faction-winter"></span>
+      <button class="primary ready" type="button">Ready</button>
+      <div class="faction-actions">
+        <button class="reset-turn" type="button">Reset turn</button>
+        <button class="end-turn" type="button">End Summer</button>
+      </div>
+      <p class="turn-status" role="status"></p>
+    </template>
+    <div class="unit-actions" role="group" aria-label="Unit actions" hidden>
+      <div class="unit-resource-row"><p id="unit-action-resources" class="unit-action-resources" role="status"></p><button id="unit-card-info" type="button" aria-label="Selected unit card" aria-expanded="false" aria-controls="selected-unit-card" hidden>ⓘ</button></div>
+      <article id="selected-unit-card" class="historical-card" hidden><h4></h4><dl class="card-stats"></dl><p id="selected-unit-effects"></p></article>
+      <p id="unit-armour" class="turn-status" hidden></p>
+      <p id="unit-garrison-status" class="turn-status" role="status" hidden></p>
+      <p id="unit-flanked" data-rule-tooltip="flanked" tabindex="0" class="turn-status" hidden>Flanked. This unit cannot use Forced March or start a Charge.</p>
+      <button id="march-action" data-rule-tooltip="march" type="button">March</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="march" aria-label="About March">ⓘ</button>
+      <button id="attack-action" data-rule-tooltip="coordinate-assault" type="button">Coordinate Assault</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="coordinate-assault" aria-label="About Coordinate Assault">ⓘ</button>
+      <button id="barter-action" data-rule-tooltip="bartering" type="button" hidden>Bartering</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="bartering" aria-label="About bartering">ⓘ</button>
+      <button id="supply-action" type="button" aria-expanded="false" aria-controls="supply-options">Use supply <span aria-hidden="true">+</span></button>
+      <div id="supply-options" class="supply-actions" role="group" aria-label="Supply options" hidden>
+        <button id="forced-march-action" data-rule-tooltip="forcedMarch" type="button">Forced March</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="forcedMarch" aria-label="About Forced March">ⓘ</button>
+        <button id="charge-action" data-rule-tooltip="charge" type="button">Charge · 1 Supply</button><button type="button" class="rule-tooltip-info" data-tooltip-info data-rule-tooltip="charge" aria-label="About charge">ⓘ</button>
+      </div>
+    </div>
+    <template id="unit-template">
+      <button class="unit" type="button" aria-pressed="false" aria-describedby="unit-help">
+        <span class="unit-name"></span>
+      </button>
+    </template>
+  </section>
+  <dialog id="pause-menu-dialog" aria-labelledby="pause-menu-title" aria-describedby="pause-menu-status">
+    <p class="pause-menu-brand">Historical Tactica</p>
+    <h2 id="pause-menu-title">Game Paused</h2>
+    <p id="pause-menu-status" role="status"></p>
+    <div class="pause-menu-actions">
+      <button type="button" class="primary" id="pause-menu-resume" autofocus>Resume Game</button>
+      <button type="button" id="pause-menu-save">Save Game</button>
+      <button type="button" id="pause-menu-load">Load Game</button>
+      <button type="button" id="pause-menu-settings">Display Settings</button>
+      <button type="button" id="pause-menu-restart">Restart Battle</button>
+      <button type="button" id="pause-menu-leave">Return to Main Menu</button>
+    </div>
+    <label id="pause-menu-cpu-speed-field" hidden>CPU Speed <select id="pause-menu-cpu-speed"><option value="instant">Instant</option><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option><option value="very-slow">Very Slow</option></select></label>
+    <p class="pause-menu-hint">Press Esc or select Resume Game to return.</p>
+  </dialog>
+  <dialog id="save-dialog" aria-labelledby="save-dialog-title">
+    <h2 id="save-dialog-title"></h2>
+    <div id="save-dialog-body"></div>
+    <div id="save-dialog-footer" class="battle-footer"></div>
+  </dialog>
+  <dialog id="army-dialog" aria-labelledby="army-title">
+    <h2 id="army-title"></h2>
+    <div id="army-body"></div>
+    <button class="primary" id="army-next" type="button"></button>
+  </dialog>
+  <dialog id="replace-match-dialog" aria-labelledby="replace-match-title" aria-describedby="replace-match-message">
+    <h2 id="replace-match-title">Replace current match?</h2>
+    <p id="replace-match-message"></p>
+    <form method="dialog" class="battle-footer">
+      <button type="submit" value="cancel" autofocus>Cancel</button>
+      <button type="submit" value="replace" class="primary">Replace Match</button>
+    </form>
+  </dialog>
+  <dialog id="bad-harvest-dialog" data-season="spring" aria-labelledby="bad-harvest-title" aria-describedby="bad-harvest-message">
+    <h2 id="bad-harvest-title">Bad Harvest</h2>
+    <p id="bad-harvest-message"></p>
+    <form method="dialog" class="battle-footer">
+      <button id="acknowledge-bad-harvest" type="submit" class="primary" autofocus>OK</button>
+    </form>
+  </dialog>
+  <!-- Inert legacy dialog keeps historical snapshot and modal registries compatible. -->
+  <dialog id="village-supply-dialog" hidden></dialog>
+  <dialog id="base-attack-dialog" aria-labelledby="base-attack-title" aria-describedby="base-attack-cost">
+    <h2 id="base-attack-title">Assault structure</h2>
+    <p id="base-attack-cost"></p>
+    <form method="dialog" class="battle-footer">
+      <button id="cancel-structure" type="submit" autofocus>Cancel</button>
+      <button id="occupy-structure" type="button">Occupy</button>
+      <button id="commit-base-attack" class="primary" type="button">Raid</button>
+    </form>
+  </dialog>
+  <dialog id="coordinate-assault-dialog" aria-labelledby="coordinate-assault-title" aria-describedby="coordinate-assault-message">
+    <h2 id="coordinate-assault-title">Coordinate Assault</h2>
+    <p id="coordinate-assault-message">Commit your faction to combat. Ensure your army is in position: ordinary movement is unavailable once the assault begins. Spend 1 AP per attack or adjacent structure Assault. Eligible units can continue with remaining AP.</p>
+    <form method="dialog" class="battle-footer">
+      <button type="submit" autofocus>Cancel</button>
+      <button id="confirm-coordinate-assault" class="primary" type="button">Confirm</button>
+    </form>
+  </dialog>
+  <dialog id="finish-mode-dialog" aria-labelledby="finish-mode-title" aria-describedby="finish-mode-cost">
+    <h2 id="finish-mode-title">Finish Forced March?</h2>
+    <p id="finish-mode-cost">Ending Summer opens Winter.</p>
+    <form method="dialog" class="battle-footer">
+      <button type="submit" autofocus>Continue Forced March</button>
+      <button id="confirm-finish-mode" class="primary" type="button">Finish and end Summer</button>
+    </form>
+  </dialog>
+  <dialog id="battle-briefing" aria-labelledby="briefing-title">
+    <div class="briefing-copy" tabindex="0">
+      <h2 id="briefing-title">The Battle of Asculum</h2>
+      <em>279 BC · Apulia, Southern Italy</em>
+      <p>Rome's expansion into southern Italy brings its legions into conflict with the Greek army of King Pyrrhus of Epirus.</p>
+      <p>Inspired by the Battle of Asculum, this battlefield explores the clash between Roman tactical flexibility and the strength of the Greek phalanx, where wooded and uneven terrain challenges traditional Hellenistic warfare.</p>
+      <div class="briefing-armies">
+        <section><h3>The Roman Army</h3>Use the flexibility of your legionaries to manoeuvre through uneven terrain. Advance towards the central outpost or capture the surrounding towns to strengthen your economy. Avoid confronting a united phalanx on its own terms.</section>
+        <section><h3>The Greek Army</h3>Maintain the cohesion of your phalanx and advance towards the central outpost. Use your Companion Cavalry to flank the enemy and deliver a devastating hammer-and-anvil assault. Unlike the open plains suited to your formations, uneven terrain may limit your ability to fight as a united force.</section>
+      </div>
+      <h3>Battlefield Objectives</h3>
+      <ul>
+        <li><strong>Outpost:</strong> Secure the centre of the battlefield.</li>
+        <li><strong>Towns:</strong> Strengthen your economy through territorial control.</li>
+        <li><strong>Enemy Base:</strong> Threaten the enemy's rear to earn substantial Victory Points.</li>
+      </ul>
+    </div>
+    <div class="battle-footer">
+      <button id="briefing-view" type="button">View Battlefield</button>
+      <button id="briefing-start" class="primary" type="button">Start Battle</button>
+    </div>
+  </dialog>
+  <div id="briefing-inspection" hidden>
+    <output></output>
+    <button class="primary" type="button">Return to Briefing</button>
+  </div>
+  <dialog id="season-dialog" aria-labelledby="season-title">
+    <h2 id="season-title" tabindex="-1"></h2>
+    <div id="season-body"></div>
+    <div class="battle-footer spring-season-footer">
+      <button id="spring-roll" type="button" hidden>Roll d6 for AP</button>
+      <button class="primary" id="season-next" type="button">Begin Summer</button>
+      <button id="spring-resupply" type="button" hidden>Resupply (-1 Supply)</button>
+      <button id="spring-redeploy-open" type="button" hidden>Redeploy (-1 Supply)</button>
+    </div>
+    <div id="spring-ap-display" hidden aria-live="polite"></div>
+  </dialog>
+  <dialog id="spectator-preparation-dialog" aria-labelledby="spectator-preparation-title">
+    <h2 id="spectator-preparation-title">Spectator · Preparation</h2>
+    <p id="spectator-preparation-summary"></p>
+    <h3>Simulation settings</h3>
+    <label>Battle speed <select id="spectator-preparation-speed"><option value="very-slow">Very Slow</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option><option value="instant">Instant</option></select></label>
+    <h3>Faction controllers</h3>
+    <div id="spectator-preparation-factions"></div>
+    <div class="battle-footer"><button type="button" class="primary" id="spectator-begin">Begin Simulation</button></div>
+  </dialog>
+  <dialog id="battle-dialog" aria-labelledby="battle-title">
+    <div class="combat-heading"><h2 id="battle-title" tabindex="-1">Battle</h2><div class="combat-playback" hidden aria-label="Combat presentation">
+      <button id="combat-auto-reveal" type="button" aria-pressed="false" title="Automatic reveal" aria-label="Automatic reveal">▶ Auto</button>
+      <button id="combat-reveal-speed" type="button" aria-pressed="false" title="Double reveal speed" aria-label="Double reveal speed">1×</button>
+      <button id="combat-skip" type="button" title="Skip animation" aria-label="Skip animation" disabled>⏭</button>
+    </div></div>
+    <div class="battle-stage">
+      <div class="battle-side" id="battle-attacker">
+        <div class="battle-terrain"><small></small><span class="battle-terrain-effect"></span></div>
+        <div class="combat-portrait" aria-hidden="true"></div><article class="battle-unit-card" aria-label="Attacker unit card"><h3 class="battle-name"></h3><dl class="card-stats"></dl></article>
+      </div>
+      <div class="battle-side" id="battle-defender">
+        <div class="battle-terrain"><small></small><span class="battle-terrain-effect"></span></div>
+        <div class="combat-portrait" aria-hidden="true"></div><article class="battle-unit-card" aria-label="Defender unit card"><h3 class="battle-name"></h3><dl class="card-stats"></dl></article>
+      </div>
+    </div>
+    <p class="battle-context combat-context-line"></p>
+    <div class="combat-resource-bar">
+      <p id="battle-resources" class="battle-context" aria-live="polite"></p>
+      <p id="combat-projected-resources" aria-live="polite" hidden></p>
+      <output id="portrait-combat-resources" aria-live="polite"></output>
+    </div>
+    <div id="attack-pool" class="battle-step">
+      <section class="combat-preview-panel" aria-label="Attack Support">
+        <h3>Attack dice · Support <strong id="attack-dice-count" aria-live="polite">+0</strong></h3>
+        <div class="combat-preview-dice" id="combat-preview-attack-dice" role="img"></div>
+        <div class="combat-dice-controls">
+          <button id="attack-dice-minus" type="button" aria-label="Remove one point of AP Support">−</button>
+          <button id="attack-dice-plus" type="button" aria-label="Add one point of AP Support">+</button>
+          <button id="attack-dice-max" type="button" aria-label="Commit maximum AP Support">MAX</button>
+        </div>
+        <small id="attack-dice-cost"></small>
+        <button id="combat-reinforcement" type="button" aria-pressed="false">Reinforcement · 1 Supply for +2 SV</button>
+      </section>
+      <section class="combat-preview-panel" aria-label="Defence Support">
+        <h3>Defence dice</h3>
+        <div class="combat-preview-dice" id="combat-preview-defence-dice" role="img"></div>
+        <small id="combat-preview-defence-count">Automatic · Free</small>
+      </section>
+    </div>
+    <div class="battle-commit">
+      <p id="battle-odds" aria-live="polite" title="Tactical assessment based on the combat preview. Actual combat odds are unchanged."><span id="battle-odds-grade"></span><button id="combat-probability-details" class="combat-modifier-button" type="button" aria-label="Show combat probability breakdown">+</button><span id="battle-odds-explanation"></span></p>
+      <div class="battle-footer">
+        <button id="cancel-battle" type="button">Cancel attack</button>
+        <button id="end-attack-in-battle" type="button" hidden>End Attack</button>
+        <button id="roll-attacker" class="primary" type="button">Commit attack</button>
+        <button id="auto-battle" type="button" aria-pressed="false" title="Automatically roll the defence dice and resolve the attack.">Auto Battle: Off</button>
+      </div>
+    </div>
+    <section id="blessing-popup" aria-labelledby="blessing-title" role="dialog" aria-modal="true" hidden>
+      <div class="blessing-panel">
+        <h3 id="blessing-title">Ask for blessing</h3>
+        <div id="blessing-dice"><div id="blessing-die" class="blessing-die" role="img" aria-label="Unrolled die">⚄</div><div id="blessing-die-second" class="blessing-die" role="img" aria-label="Unrolled die" hidden>⚄</div></div>
+        <p id="blessing-result" aria-live="polite"></p>
+        <button id="blessing-sacrifice" type="button">Offer a Sacrifice · 1 Supply</button>
+        <button id="blessing-pray" class="primary" type="button">Pray</button>
+      </div>
+    </section>
+    <aside id="combat-modifier-popup" aria-label="Combat modifier breakdown" hidden>
+      <div class="combat-popup-heading"><h3>Modifiers</h3><button type="button" aria-label="Close modifier breakdown">×</button></div>
+      <div data-modifier-content></div>
+    </aside>
+    <section id="combat-cinematic" hidden aria-label="Combat resolution">
+      <div class="combat-totals"><div><small>ATTACK RESULT</small><strong id="combat-running-ar">—</strong></div><div id="combat-reveal-stage" role="status">Awaiting resolution</div><div><small>EFFECTIVE ARMOUR</small><strong id="combat-effective-armour">—</strong></div></div>
+      <div class="combat-reveal-grid"><div><h3>Attack modifiers</h3><div id="combat-attack-modifiers"></div><h3>Attack dice</h3><div id="combat-attack-dice" class="combat-dice"></div></div><div><h3>Defensive modifiers</h3><div id="combat-defence-modifiers"></div><h3>Defence dice</h3><div id="combat-defence-dice" class="combat-dice"></div></div></div>
+      <button id="combat-next" type="button">Next reveal</button>
+    </section>
+    <div class="battle-step combat-engine-step"><span>Attacker’s roll <strong id="attack-die" aria-live="polite">—</strong></span></div>
+    <div class="battle-step combat-engine-step"><span>Defender’s roll <strong id="defence-die" aria-live="polite">—</strong></span><button id="roll-defender" type="button" disabled>Roll defence die</button></div>
+    <div class="battle-step combat-engine-step">
+      <strong>Modifiers</strong>
+      <span id="battle-modifiers" aria-live="polite">—</span>
+    </div>
+    <div class="battle-step combat-engine-step">
+      <strong>Resolution</strong>
+      <button id="resolve-battle" type="button" disabled>Resolve battle</button>
+      <button id="reveal-battle" type="button" hidden>Reveal all</button>
+      <ul class="battle-calculation" aria-live="polite"></ul>
+    </div>
+    <div class="battle-footer">
+      <p id="battle-outcome" role="status"></p>
+      <p id="cpu-result-countdown" hidden></p>
+      <button class="primary" id="continue-battle" type="button" hidden>Return to Battlefield</button>
+    </div>
+  </dialog>
+</main>
+<section id="opening-cinematic" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Historical Tactica opening cinematic. Click or tap to begin if prompted. Click or press Enter to reveal the current sentence, then again to advance, or use Skip Intro.">
+  <div class="intro-art" aria-hidden="true"></div>
+  <div class="intro-art" aria-hidden="true"></div>
+  <div class="intro-content">
+    <h2 class="intro-heading"></h2>
+    <div class="intro-copy"></div>
+    <p class="intro-caption"></p>
+  </div>
+  <div class="intro-launch-card">
+    <p class="intro-launch-credit">TAKTIKA STUDIO PRESENTS</p>
+    <button id="intro-begin" type="button">CLICK OR TAP TO BEGIN</button>
+    <p class="intro-launch-note">For the best experience, turn on your sound.</p>
+  </div>
+  <button id="intro-enable-music" type="button" hidden>Enable Music</button>
+  <button id="intro-skip-now" type="button">Skip Intro</button>
+  <span class="intro-hint" aria-hidden="true">Click or press Enter to reveal / advance text</span>
+</section>
+<script async id="opening-script" src="Cinematics/OpeningCinematic.4084c519f638592d953a2e465956fee2eef0b0bcf6dff68430488cb12de633e5.js"></script>
+<script src="BF_Battlefield/BF_MapGenerator.0eacc301d6f8c457f4366bbd75e0bcedcf95ef8549c1b35fe223a6572be41bb7.js"></script>
+<script src="UI_GameInterface/UI_Battlefield.3043980847df64ab82a07e90672b69cb55828292325f866fdbb0e02d24a0d023.js"></script>
+<script src="GS_GameStorage/GS_SaveStorage.a8b9a2f06cb4be9bd58023b5522b666a38c979ffc73c65d2d36e00a82147f9b3.js"></script>
+<script src="CPU/INF_Infrastructure/INF_Eligibility.21c03d07a984572ab7fd1be0400aefd3fe6006a85b377583821ef58e15290713.js"></script>
+<script src="CPU/INF_Infrastructure/INF_AnchorManagement.5298faea92c47834990ba916932a8f5c6f9f09a54a3b13caec412e4e0cb8790d.js"></script>
+<script src="CPU/INF_Infrastructure/INF_Movement.9de277d0de07c02b422575a24c8b08bae15a83f8bd41ca5216df0511d56f6260.js"></script>
+<script src="CPU/INF_Infrastructure/INF_CombatEvaluation.939b4d711cf84ed067b25ec904a7e24b1a5d7cd29814d240900c958503387414.js"></script>
+<script src="CPU/INF_Infrastructure/INF_DecisionScheduler.4aaef77c967b1f9225ca6982af1850601b7ecf87e5597ed0b60f8cf9234a1613.js"></script>
+<script src="CPU/INF_Infrastructure/INF_ActionExecution.b410503778bb6a8790dd416fe27dbf53d012039399fa2bacb485255a66f3faa0.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_Endgame.c453f54ecddd21968e9ed4934303e2ac02a75bbaef4efa6f2b1d27ef40a02e22.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_FormationPrototype.f144cb12f8cdc7d79b8614a31d8d0385aa9998086cda21c97ecfd5f32621b160.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_Strategic.37c5f7580dfdb8c99d246535a04091c111e8171c2bc23d5ba2c9cc2f102a75f2.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_Replenish.6a09b0ad704ebd7c831a6f9a899e4503769e77e40d20b389645177ad5c587cfc.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_Combat.71748099e2aa0371f4e3c9e72d14f82c8d513087e85dd54d8839a8bcbc341776.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_TerritorialCapture.25cfda12627ed3dc7aeb3e2715c5eaa31735160238bf66d511dfd6066c00e2ac.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_ForcedMarch.ce5b3cd0485c82eecfea5eb1347df3f8a140c964bd55545be01bf240c0f0e2c4.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_PersistentAnchor.9f98295edde0a0f740c4301c55ba38e1f7ea41c0f96bbe439893949f2204b9a5.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_FormationAdvance.ca547d902637ecd43ba97c0549593cfb8f55f8b610631b8e305716d592852901.js"></script>
+<script src="CPU/GPR_GeneralRules/GPR_GarrisonAssault.a580d5f33a7b0b2392343c06f5151d743aa5eb028c72d37cf1ce9b7fd0142acf.js"></script>
+<script src="CPU/USR_UnitRules/USR_Hoplite.0de7d2d6ff79f060391892a278bca426ca40937a8fb734145c681267c7ae44af.js"></script>
+<script src="CPU/USR_UnitRules/USR_CompanionCavalry.a2f62eac79a10eb39aa7ca5f8668ab11c72aca05bf5b8fdacb79a7ffc8d90781.js"></script>
+<script src="CPU/SG_Safeguards/SG_ExecutionRecovery.278dadc697221f130dc425dacef657f8c9755013ebd9521011de637657230414.js"></script>
+<script src="GE_GameEngine/Victory/GE_VictoryPoints.cdc2a9d83e1f5c4454a575369dcc69e0f02fafb34114d5f9fce0a90b5283bb8f.js"></script>
+<script src="GE_GameEngine/Victory/GE_VictoryConditions.fa3363a613838f49afe63ceb71cee1e20a48260e0a80bed81466f2690b2fb585.js"></script>
+<script src="GE_GameEngine/GE_BattleTelemetry.308f72290229daf751c99db3b96670a90a2260920203b893e6ce7f54d9dda543.js"></script>
+<script src="GE_GameEngine/Turns/GE_TurnManagement.81c5fd476b12733dbea10f2f90481886eafda7049f93821bda91cfad16849326.js"></script>
+<script src="GE_GameEngine/Turns/GE_Operations.a909deeab89a0dff199fe817174b11b0a1d456a97c18ee022d8ea0464b47b512.js"></script>
+<script src="GE_GameEngine/Resources/GE_ProvisionManagement.66c4ade8f388293421d69cd5427c1418645017a3830809cbe5c0516cc64ae9b6.js"></script>
+<script src="GE_GameEngine/Resources/GE_VillageSupply.2009ceabe3fbae63f29668a67abb2c522d9ed3d95099d79efb770cc07af162ae.js"></script>
+<script src="GE_GameEngine/Movement/GE_Movement.05830beb605437a2444dd1142380b343c1e8b7b9e259cff8b1c844c52ed8fdf2.js"></script>
+<script src="GE_GameEngine/Movement/GE_MovementCosts.b200411f63c596f8a3f17fba81c6b03bf2db40fef172fc7db3cea91ca716b1f2.js"></script>
+<script src="GE_GameEngine/Territory/GE_Garrison.478b4ba67ad42f18e82147f864446c6b7b53b9fd7c190289b61cf5d7d0c72ea5.js"></script>
+<script src="GE_GameEngine/Combat/GE_Combat.cd4533a039ee80b580b726ae9258bdcd8f5c569cf7aff920fb0197ccde3d62ee.js"></script>
+<script src="GE_GameEngine/Combat/GE_CombatResolution.caf6ec5917d68bf27143070074ee61a03783cbc0ac6c4371e2026bb39aa1e76c.js"></script>
+<script src="GE_GameEngine/GE_PauseManagement.36d0277369d4aa1a4c108a5fc6b7763f5f18b3af3f02196584fac204918bc6f0.js"></script>
+<script src="GE_GameEngine/Units/GE_UnitManagement.8ccbe08c516bfb78c6a746dfbcd42f852048935811e8fbad1bd5e2c70d6f08fc.js"></script>
+<script src="BF_Battlefield/BF_Deployment.3c7514c7c4ea9f3f3ba473b5a0ad9f7dd1e7b18cef73f86adedbc493753dc958.js"></script>
+<script src="BF_Battlefield/BF_Terrain.d13131df5d8cd52fa4dff5e396fcbbbaef86a26f40720d82a529c99610ea0945.js"></script>
+<script src="BF_Battlefield/BF_MapMaker.163af4451b16ff7d7ecb93f60dc74b15ad3c7bba82574a2c268ed71ba1f4b6cf.js"></script>
+<script src="BF_Battlefield/BF_MapInterface.9ce5a8d21d7ff6e38ff0b0932d1f93f67da7ffae55395a5f660a8dae603c4409.js"></script>
+<script src="UI_GameInterface/UI_Tooltip.078c56855503a021f40bfc6744cff0aa693ffcbe0e26db084c738f2b66419b6d.js"></script>
+<script src="UI_GameInterface/UI_Combat.8d16b4bb9008553b3f166c448ebc46f01f2eea1de016020f2c748bd82b97b267.js"></script>
+<script src="UI_GameInterface/UI_Movement.847d40b794adbb137839b7c8ff2ca318a36c88c71abee8106c6b3bc188fd545b.js"></script>
+<script src="UI_GameInterface/UI_UnitInterface.62d1e28cd705323b78edd0bf3b1509228f0c00fa784779da7459a3da03fddb4b.js"></script>
+<script src="UI_GameInterface/UI_TurnInterface.3803006c48899febec44074593060900aacfd62061deee00349a1d44e635b3c1.js"></script>
+<script src="UI_GameInterface/UI_Camera.ee644fbe38f02fb41d1d823d7a13e605468a1c9ce1c2f16dfc41364a404d8a27.js"></script>
+<script src="UI_GameInterface/UI_MainMenu.dc4ee10b5ee8d0afe856e8fe629115ed257841cc3f841d8ef346e749d0aefb9a.js"></script>
+<script src="UI_GameInterface/UI_PauseMenu.aaafbd4f9a1e15fce7185d5eced2c6d3415dfee2f8d04533e6efe8dcfd7e778d.js"></script>
+<script src="UI_GameInterface/UI_SpectatorToolbar.6067ae3bd8fa60b3d7612c5c7301f843570cf20b0fc708228b3b196793f1647c.js"></script>
+<script src="UI_GameInterface/UI_Settings.6187e58d9bd7341ab2bfd0f12021b2518ada7387770f81d9504cce96a7f96140.js"></script>
+<script src="GS_GameStorage/GS_MatchState.b67d2655a60513ad9c179d5ebec89611145f16f82304d34b4ea3bfef478e3019.js"></script>
+<script src="GS_GameStorage/GS_SaveInterface.870ac78b672bbf8ae191b212f7103f93e28404fd8ff75aeb4a76817f0f0b76e8.js"></script>
+<script src="MP_Multiplayer/MP_GameSync.a5b6739b298056baae83892699788cf77a003b2f63447ee5e34f94b15750ea82.js"></script>
+<script src="MP_Multiplayer/MP_GameLobby.3091759e884aa4ebf762dce61022a85e54ef61f51167b3fdc24747f6a6b431bb.js"></script>
+<script src="VR_VisualRendering/VR_AssetRegistry.687efd81502d664f72ebf2a1bd3bfc21587b05cab156fe13c727e4ba494d23df.js"></script>
+<script src="VR_VisualRendering/VR_UnitDirection.67c751069b3cf0bad2fb7a3e1e3da8313630cad55ed038d0e802c55e0e612d81.js"></script>
+<script src="VR_VisualRendering/VR_UnitRendering.c78b8633df86fcf4772ca4253006855eb41d0de710b5ca7e60e8ac5fc24267b5.js"></script>
+<script src="VR_VisualRendering/VR_Appearance.1ace26f29a82f65624ff7cb8c62c64001c7b6242743795e00f9b0158725a0ee9.js"></script>
+<script src="VR_VisualRendering/VR_TerrainAssetRegistry.cec24201342175a1a74ad3adc98cbdca874c27287e2a37c0b973d6f439ad5a0e.js"></script>
+<script src="VR_VisualRendering/VR_TerrainRendering.3501655321a98219a1d931f45247729946c0380fbb69261ae91b2d16d1ef6515.js"></script>
+<script src="RI_ReleaseInfrastructure/RI_UpdateManagement.b09b751479032221be9564b73a1d052601d18f7af2423e80755fc0eb59a20d34.js"></script>
+<dialog id="battle-statistics-dialog" aria-labelledby="battle-statistics-title"><h2 id="battle-statistics-title">Battle Statistics</h2><div id="battle-statistics-body"></div><button id="export-battle-statistics" type="button">Export JSON</button><div id="battle-research-controls" hidden><button id="copy-battle-report" type="button">Copy Battle Report</button><button id="copy-battle-research" type="button">Copy Research Data (Excel)</button><button id="export-battle-research" type="button">Export CSV</button><p id="battle-research-status" role="status"></p><textarea id="battle-research-fallback" aria-label="Research text for manual copying" hidden rows="6" style="width:100%"></textarea></div><form method="dialog"><button>Close</button></form></dialog>
+<script src="UI_GameInterface/UI_BattleStatistics.6977584e76ec6bd34b425ead105ff6bd51957192933706632881d49a558ba5d3.js"></script>
+<script src="GE_GameEngine/GE_Initialisation.9033a5fcfaa7baf473b1359c03c245d9eeb2161d763325392cf03b23114e238d.js"></script>
+<script src="BF_Battlefield/BF_MakerInterface.3949f9a1cbc9653a9597457855adcdf202b5524997d6ed13137fdd4555cc8f60.js"></script>
+<script async src="UI_GameInterface/UI_CinematicCombat.e34f5dee29f2dd781ca30215131fcc8dea19d08f66f747f7b1451aad1585b16e.js"></script>
+<dialog id="enemy-inspection" aria-labelledby="enemy-name">
+  <article class="historical-card"><h4 id="enemy-name"></h4><dl class="card-stats"></dl><p></p></article>
+  <form method="dialog"><button autofocus type="submit">Close</button></form>
+</dialog>
+</body>
+</html>

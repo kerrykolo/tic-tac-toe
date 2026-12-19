@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+<defs><path id="channel" d="M50 50L50 -52" stroke-linecap="round" fill="none"/></defs>
+<use href="#channel" stroke="#573924" stroke-width="96"/>
+<use href="#channel" stroke="#fff0c5" stroke-width="94"/>
+<use href="#channel" stroke="#55878e" stroke-width="90"/>
+<use href="#channel" stroke="#dbf4dd" stroke-width="86"/>
+<use href="#channel" stroke="#9ed5cc" stroke-width="77"/>
+<use href="#channel" stroke="#80bec1" stroke-width="60"/>
+<g fill="none" stroke-linecap="round"><path stroke="#619caa" opacity=".5" stroke-width="3" d="M34 29q7 3 22 0M54 62q9 3 17 0M25 52h12M41 79h11"/><path stroke="#e5ffed" stroke-width="2" d="M32 26q9 3 18 0m5 0h4M50 59q10 3 19 0m5 0h2M23 49h10M43 76h8M55 39h7"/></g></svg>

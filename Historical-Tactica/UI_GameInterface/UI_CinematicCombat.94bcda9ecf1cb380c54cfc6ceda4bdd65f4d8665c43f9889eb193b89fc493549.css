@@ -1,0 +1,113 @@
+/* Single combat dialog, cinematic presentation. Keep engine controls mounted for CPU/network/save compatibility. */
+#battle-dialog{width:min(960px,calc(100% - 20px));padding:clamp(10px,2vw,22px);background:var(--hud-surface);color:var(--hud-text);border-color:var(--hud-rim);font-family:var(--ui-font);overflow:auto}
+#battle-dialog .combat-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#battle-dialog #battle-title{font-size:clamp(1.1rem,3vw,1.8rem);line-height:1.1;font-family:var(--ui-font);font-weight:400;color:var(--hud-gold);text-transform:none;margin:0}
+#battle-dialog .combat-playback{display:flex;gap:4px}
+#battle-dialog .combat-playback button{width:auto;min-height:36px;padding:3px 8px;font-size:.85rem}
+#battle-dialog .combat-playback button[aria-pressed=true]{border-color:#d2b67d;background:#55472f}
+#battle-dialog .battle-stage{margin-top:8px;gap:8px}
+#battle-dialog .battle-side{position:relative;min-height:0;padding:8px;background:linear-gradient(180deg,#f8cb93 0%,#d98f69 32%,var(--terrain-color,#65784b) 63%,#334332 100%);overflow:hidden;isolation:isolate}
+#battle-dialog .battle-terrain{position:relative;z-index:1;background:#141317e6;padding:4px;border-radius:3px}
+#battle-dialog .combat-portrait{height:clamp(64px,20vh,190px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#battle-dialog .combat-portrait img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 5px #17202599)}
+#battle-dialog .combat-portrait-fallback{padding:10px;background:#211c24e6;border:1px solid #8c9a9d;font-weight:700}
+#battle-dialog .battle-unit-card{width:100%;margin:0;align-self:stretch;background:#211c24ee;border-color:#78655c;padding:6px}
+#battle-dialog .battle-step{border-color:#78655c;min-height:36px}
+#battle-dialog .battle-commit{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 0;gap:6px}
+#battle-dialog #battle-odds{min-width:0;overflow-wrap:anywhere;font-size:clamp(1rem,2.2vw,1.45rem);line-height:1.25;color:var(--hud-gold);font-weight:800}
+#battle-dialog[data-cinematic-local] .combat-engine-step,#battle-dialog[data-cinematic-local] #auto-battle{display:none}
+#battle-dialog:not([data-cinematic-local]) .combat-playback{display:none}
+#battle-dialog[data-cinematic-active] .combat-engine-step,#battle-dialog[data-cinematic-active] .battle-commit,#battle-dialog[data-cinematic-active] #attack-pool{display:none}
+#battle-dialog[data-cinematic-local]:not([data-cinematic-active]) #combat-cinematic{display:none}
+#combat-cinematic{margin-top:8px;background:var(--hud-inset);border:1px solid var(--hud-border);padding:8px}
+#battle-dialog .combat-totals{display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:center;text-align:center;gap:8px;padding:6px;background:var(--hud-hover)}
+#battle-dialog .combat-totals strong{display:block;font-size:clamp(1.5rem,4vw,2.8rem);color:#efd7a6;font-variant-numeric:tabular-nums}
+#battle-dialog .combat-totals small{font-size:.7rem;color:var(--hud-muted)}
+#battle-dialog #combat-reveal-stage{font-weight:700;color:var(--hud-gold)}
+#battle-dialog .combat-reveal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#battle-dialog .combat-reveal-grid>div{padding:6px;min-width:0}
+#battle-dialog .combat-reveal-grid h3{font-size:.85rem;margin:6px 0;color:#e4c99d}
+#battle-dialog .combat-dice{display:flex;flex-wrap:wrap;gap:4px;min-height:32px}
+#battle-dialog .combat-die{display:grid;place-items:center;width:32px;height:32px;border-radius:5px;background:#e7d7b7;border:1px solid #a99b83;color:var(--hud-ink);font-weight:800;font-size:1.2rem}
+#battle-dialog .combat-die[data-kept]{outline:2px solid #d5ad5d;outline-offset:1px}
+#battle-dialog .combat-fade{animation:combat-fade-in .48s ease both}
+@keyframes combat-fade-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#battle-dialog #combat-next{width:100%;min-height:44px;margin-top:6px}
+#battle-dialog #battle-outcome:not(:empty){font-size:1.2rem;font-weight:700}
+#battle-dialog #battle-outcome[data-result=success]{color:#bce1aa}
+#battle-dialog #battle-outcome[data-result=failure]{color:#f1b4ac}
+@media(max-width:600px),(pointer:coarse){#battle-dialog button{min-height:44px}#battle-dialog .battle-commit{grid-template-columns:1fr}#battle-dialog .battle-side{padding:4px}#battle-dialog .combat-portrait{height:clamp(58px,15vh,120px)}#battle-dialog .card-stats{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){#battle-dialog .combat-fade{animation:none}}
+
+#battle-dialog .combat-die:not([data-face="?"]){grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;gap:1px}
+#battle-dialog .combat-die i{display:block;width:5px;height:5px;border-radius:50%;background:var(--hud-ink);align-self:center;justify-self:center}
+#battle-dialog .combat-die[data-face="?"]{background:#423239;color:var(--hud-muted);border-color:var(--hud-border)}
+
+#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) .combat-engine-step:has(#roll-defender:not(:disabled)),#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) .combat-engine-step:has(#resolve-battle:not(:disabled)){display:flex;justify-content:flex-end;min-height:0;padding:4px 0;border:0}
+#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) .combat-engine-step>span,#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) .combat-engine-step>strong,#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) .battle-calculation{display:none}
+#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) #roll-defender:disabled,#battle-dialog[data-cinematic-active]:not([data-cinematic-local]) #resolve-battle:disabled{display:none}
+
+/* Combat-specific compact layout: keep resources and the resolution action readable. */
+#battle-dialog #battle-resources{color:var(--hud-muted);font-size:1rem;font-weight:600;margin:4px 0}
+#battle-dialog[data-cinematic-active] .battle-unit-card .card-stats{display:none}
+#battle-dialog[data-cinematic-active] .battle-side{justify-content:start}
+#battle-dialog[data-cinematic-active] .battle-side .battle-unit-card{margin-top:auto}
+#battle-dialog[data-cinematic-active] > .battle-footer:has(#continue-battle:not([hidden])){position:sticky;bottom:0;z-index:2;background:var(--hud-surface);padding:8px 0;align-items:center;border-top:1px solid var(--hud-border)}
+#battle-dialog[data-cinematic-active] #battle-outcome{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+@media(max-width:600px),(pointer:coarse){#battle-dialog .combat-playback button,#battle-dialog #attack-pool button{min-width:44px;min-height:44px}#battle-dialog[data-cinematic-active] .combat-portrait{height:clamp(48px,12vh,112px)}#battle-dialog[data-cinematic-active] #battle-outcome{font-size:1rem}#battle-dialog[data-cinematic-active] > .battle-footer:has(#continue-battle:not([hidden])){flex-wrap:wrap}#battle-dialog #continue-battle{min-height:44px}}
+@media(max-height:500px){#battle-dialog .combat-portrait{height:70px}#battle-dialog[data-cinematic-active] .combat-portrait{height:56px}}
+
+/* Short landscape: keep the combat totals and action in separate, nonoverlapping rows. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+  #battle-dialog[open][data-cinematic-local][data-cinematic-active]{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;height:min(480px,calc(100dvh - 24px));overflow:hidden}
+  #battle-dialog[data-cinematic-local][data-cinematic-active]>.gameplay-menu-button{grid-area:1/2;justify-self:end;align-self:center;margin:0;z-index:1}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-heading{grid-area:1/1/2/3;padding-right:84px;min-height:44px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-playback button{min-width:44px;min-height:44px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .battle-stage{grid-area:2/1;margin:0;min-height:0;align-items:stretch;overflow:auto}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .battle-side{min-width:0;min-height:0;padding:4px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-portrait{height:auto;min-height:46px;flex:1}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-portrait img{height:min(110px,24dvh);max-width:100%}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] #combat-cinematic{grid-area:2/2;min-height:0;margin:0;overflow:auto;scroll-padding-top:64px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-totals{position:sticky;top:0;z-index:1;gap:4px;padding:4px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-totals strong{font-size:1.65rem}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-reveal-grid{gap:4px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-reveal-grid>div{padding:4px}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] .combat-reveal-grid h3{margin:4px 0}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] >.battle-footer:has(#continue-battle){grid-area:3/1/4/3;position:static;margin:0;padding:0;min-height:0}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] >.battle-footer:has(#continue-battle[hidden]){display:none}
+  #battle-dialog[data-cinematic-local][data-cinematic-active] #continue-battle{min-height:44px}
+}
+
+/* Keep preview dimensions independent of temporary Support selection. */
+#battle-dialog:not([data-cinematic-active]) .combat-portrait{height:clamp(60px,14vh,128px)}
+#battle-dialog:not([data-cinematic-active]) .battle-terrain{min-height:30px;max-height:50px;overflow:auto}
+#battle-dialog .combat-reveal-grid .combat-modifier-button{font-size:.82rem;width:100%;min-height:44px}
+@media(max-width:600px),(pointer:coarse){#battle-dialog:not([data-cinematic-active]) .combat-portrait{height:clamp(56px,13vh,110px)}#battle-dialog #attack-pool button{min-width:0}#battle-dialog .battle-commit{grid-template-columns:1fr auto}}
+@media(max-height:500px){#battle-dialog:not([data-cinematic-active]) .combat-portrait{height:56px}}
+@media(max-width:380px){#battle-dialog .battle-commit{grid-template-columns:1fr}}
+
+#battle-dialog:not([data-cinematic-active]) .combat-portrait{height:clamp(60px,16vh,144px)}
+@media(max-width:600px),(pointer:coarse){
+  #battle-dialog:not([data-cinematic-active]) .combat-portrait{height:clamp(56px,13vh,110px)}
+  #battle-dialog .battle-commit{grid-template-columns:minmax(0,1fr);gap:8px}
+  #battle-dialog .battle-commit .battle-footer{justify-content:stretch;gap:5px}
+  #battle-dialog .battle-commit .battle-footer button{flex:1 1 auto;min-height:44px;font-size:.8rem;padding-inline:6px;justify-content:center}
+  #battle-dialog #battle-odds{font-size:clamp(1rem,3.8vw,1.25rem)}
+}
+@media(max-height:500px){#battle-dialog:not([data-cinematic-active]) .combat-portrait{height:56px}}
+
+/* CUI01: the initialisation layer wraps explanatory combat context. */
+#battle-dialog[data-cinematic-active] > .patch-info-wrap:has(> .combat-context-line){display:none}
+
+#battle-dialog #combat-probability-details{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-inline:4px;min-width:24px;min-height:24px;padding:0 5px;font-size:.85rem;line-height:1;color:#efdaaa}
+@media(pointer:coarse){#battle-dialog #combat-probability-details{min-width:44px;min-height:44px}}
+
+#battle-dialog #battle-odds-explanation{display:block;font-size:.75em;font-weight:500}
+#battle-dialog #battle-odds-explanation.tactical-prayer{font-style:italic}
+
+/* Probability-only hierarchy; other modifier popups retain their existing styles. */
+#battle-dialog [data-modifier-content] .combat-probability-breakdown .probability-endpoint{font-size:1rem;font-weight:700}
+#battle-dialog [data-modifier-content] .combat-probability-breakdown .probability-contribution{font-size:.72rem;color:var(--hud-muted)}
+#battle-dialog .combat-probability-breakdown dd[data-direction=positive]{color:#a6d6a0}
+#battle-dialog .combat-probability-breakdown dd[data-direction=negative]{color:#f0a6a6}
+#battle-dialog .combat-probability-breakdown .probability-endpoint:nth-last-child(-n+2){border-top:1px solid #78655c;padding-top:6px;font-size:1.1rem}

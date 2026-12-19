@@ -1,0 +1,1785 @@
+/* Menu sunset palette. The map, faction colours and status indicators
+   keep their own meaning. Only interface surfaces inherit these values. */
+:root {
+  --hud-rim: #967765;
+  --hud-surface: #211c24;
+  --hud-inset: #141317;
+  --hud-border: #59494a;
+  --hud-text: #f4ede2;
+  --hud-muted: #cbbdb4;
+  --hud-gold: var(--accent);
+  --hud-hover: #392a30;
+  --hud-ink: #251b19;
+}
+.board-screen {
+  --hud-gutter: 10px;
+}
+
+.board-screen [hidden] { display: none !important; }
+
+.board-screen .battlefield-actions {
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: var(--hud-gutter);
+  padding: 5px 8px;
+  background: var(--hud-inset);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.board-screen .battlefield-actions button {
+  min-height: 38px;
+  padding-inline: 11px;
+}
+
+.battlefield-brand {
+  margin-inline-end: auto;
+  color: var(--hud-text);
+  font: 400 clamp(1.1rem, 2.2vw, 1.55rem) Georgia, serif;
+}
+
+.battlefield-brand em { color:var(--hud-gold); font-style:normal; }
+
+.board-screen .battlefield-actions .build-number {
+  margin-block: 0;
+  color: var(--hud-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.battlefield-workspace {
+  display: grid;
+  grid-template-columns: clamp(215px, var(--hud-sidebar-width, 25vw), 45vw) 12px minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+  color: var(--hud-text);
+}
+
+.battlefield-sidebar,
+.battlefield-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hud-gutter);
+  min-width: 0;
+}
+
+.battlefield-sidebar { grid-column: 1; }
+.battlefield-splitter { grid-column: 2; }
+.battlefield-main { grid-column: 3; }
+
+.battlefield-workspace #board-title {
+  margin: 0;
+  color: var(--hud-gold);
+  font-size: clamp(1.24rem, 3vw, 1.9rem);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.battlefield-workspace #season-indicator {
+  gap: 6px 10px;
+  margin: 0;
+  padding: 8px;
+  background: var(--hud-surface);
+  border-color: var(--hud-border);
+  border-left-color: var(--season-accent, var(--hud-gold));
+}
+
+.battlefield-workspace .season-steps li { padding: 3px 4px; }
+.battlefield-workspace #season-turn { font-size: .86rem; }
+.battlefield-workspace #season-mode { color: var(--hud-muted); }
+
+.battlefield-workspace .hud-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.battlefield-workspace .hud-panel-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px 5px 10px;
+  background: var(--hud-inset);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.battlefield-workspace .hud-panel-heading :is(h2, h3) {
+  min-width: 0;
+  margin: 0;
+  color: var(--hud-gold);
+  font: 650 .92rem/1.25 var(--ui-font);
+}
+
+.battlefield-workspace .hud-panel-heading button[data-hud-collapse] {
+  width: auto;
+  min-width: 29px;
+  min-height: 29px;
+  padding: 0 6px;
+  justify-content: center;
+  background: transparent;
+  color: var(--hud-muted);
+  border-color: transparent;
+}
+
+.battlefield-workspace .hud-panel-heading button[data-hud-collapse]:hover {
+  color: var(--hud-text);
+  border-color: var(--hud-border);
+}
+
+.battlefield-workspace :is(#command-panel, #holdings-panel, #turn-log):has(> .hud-panel-body[hidden]) {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.battlefield-workspace .hud-panel:has(> .hud-panel-body[hidden]) .hud-panel-heading {
+  border-bottom: 0;
+}
+
+.battlefield-workspace .hud-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #637184 var(--hud-inset);
+  overflow-wrap: anywhere;
+}
+
+.battlefield-workspace .hud-panel-body > :first-child { margin-top: 0; }
+.battlefield-workspace .hud-panel-body > :last-child { margin-bottom: 0; }
+
+.battlefield-workspace #command-panel {
+  height: var(--hud-command-height, auto);
+  max-height: var(--hud-command-height, max(135px, 34dvh));
+}
+
+.battlefield-workspace #holdings-panel {
+  height: var(--hud-holdings-height, auto);
+  max-height: var(--hud-holdings-height, max(115px, 25dvh));
+}
+
+.battlefield-workspace #turn-log {
+  height: var(--hud-log-height, auto);
+  max-height: var(--hud-log-height, max(114px, 24dvh));
+  margin: 0;
+  padding: 0;
+  background: var(--hud-surface);
+  border-color: var(--hud-border);
+}
+
+.battlefield-workspace #turn-log :is(h3, p, li) { font-size: .84rem; }
+.battlefield-workspace #turn-log h3 { margin-block: 8px 4px; color: var(--hud-gold); }
+.battlefield-workspace #turn-log ul { padding-inline-start: 19px; }
+.battlefield-workspace #turn-log-empty { margin: 0; color: var(--hud-muted); }
+
+.battlefield-workspace .hud-panel-body dl { margin-block: 0; }
+.battlefield-workspace .hud-panel-body dt { color: var(--hud-muted); }
+.battlefield-workspace .hud-panel-body dd { margin-inline-start: 0; font-variant-numeric: tabular-nums; }
+#holdings-counts > div { display: flex; justify-content: space-between; gap: 6px; }
+
+.battlefield-workspace #command-panel :is(#operation-controls, #attack-controls, #charge-controls, #movement-controls) {
+  margin-block: 0;
+  padding-block: 3px;
+}
+
+.battlefield-workspace #command-panel button:not([data-hud-collapse], .hud-resizer) {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-color: var(--hud-border);
+}
+
+.battlefield-workspace .hud-faction-region {
+  height: var(--hud-factions-height, auto);
+  max-height: var(--hud-factions-height, max(112px, 24dvh));
+}
+
+.battlefield-workspace .hud-victory-region {
+  height: var(--hud-victory-height, auto);
+  max-height: var(--hud-victory-height, max(120px, 27dvh));
+}
+
+.battlefield-workspace .hud-faction-region,
+.battlefield-workspace .hud-victory-region {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #637184 var(--hud-inset);
+}
+
+.battlefield-workspace .hud-faction-region:has(.hud-panel-body[hidden]),
+.battlefield-workspace .hud-victory-region:has(> #victory-details:not([open])) {
+  height: auto;
+  max-height: none;
+}
+
+.board-screen .battlefield-workspace .faction-panels,
+.board-screen.is-playing .battlefield-workspace .faction-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+  gap: 5px;
+}
+
+.battlefield-workspace .faction-panels .unit-toolbar {
+  background: var(--hud-surface);
+  border-color: var(--hud-border);
+}
+
+.battlefield-workspace .faction-panels .unit-toolbar.is-active {
+  border-color: var(--season-accent, var(--hud-gold));
+}
+
+.battlefield-workspace .faction-panels .unit-toolbar[data-faction="2"].is-active {
+  border-color: #9ed9f3;
+}
+
+.battlefield-workspace .faction-panels .unit-toolbar[data-faction="3"].is-active {
+  border-color: #a3c779;
+}
+
+.battlefield-workspace .faction-panels .unit-toolbar[data-faction="4"].is-active {
+  border-color: #c99ee0;
+}
+
+.battlefield-workspace :is(.faction-supply, .faction-winter) {
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.battlefield-workspace .faction-winter { color: var(--hud-muted); }
+.battlefield-workspace .faction-winter:empty { display: none; }
+.battlefield-workspace .faction-panels .faction-state { color: var(--hud-muted); }
+
+.battlefield-workspace .battlefield-main #victory-details { width: 100%; }
+.battlefield-workspace #victory-details > summary { color: var(--hud-gold); padding: 5px 8px; }
+#victory-standings {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--hud-border);
+  border-radius: 4px;
+  background: var(--hud-surface);
+}
+#victory-standings-title {
+  margin: 0;
+  color: var(--hud-gold);
+  font: 650 .9rem/1.3 var(--ui-font);
+}
+.battlefield-workspace .victory-tracker {
+  width: 100%;
+  padding: 8px;
+  gap: 6px;
+  background: var(--hud-surface);
+  border-color: var(--hud-border);
+  border-radius: 4px;
+}
+.battlefield-workspace .victory-space { min-height: 38px; }
+.battlefield-workspace .victory-track-note { font-size: .78rem; }
+.battlefield-workspace #unit-help { margin: 0; color: var(--hud-muted); }
+
+.battlefield-map-frame {
+  display: grid;
+  min-width: 0;
+  background: var(--hud-inset);
+  border: 1px solid var(--hud-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.battlefield-map-frame .battlefield-viewport {
+  min-width: 0;
+  height: var(--hud-viewer-height, var(--battlefield-height, 300px));
+}
+.battlefield-map-frame .battlefield-viewport:focus-visible { outline: 2px solid var(--hud-gold); outline-offset: -2px; }
+
+.battlefield-map-frame .camera-controls {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 4px 6px;
+  background: var(--hud-surface);
+  border-top: 1px solid var(--hud-border);
+}
+
+.battlefield-map-frame .camera-controls button {
+  min-height: 33px;
+  border-color: var(--hud-border);
+}
+
+.board-screen .battlefield-splitter,
+.board-screen .hud-resizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: transparent;
+  background: transparent;
+  visibility: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.board-screen .battlefield-splitter {
+  align-self: stretch;
+  width: 12px;
+  cursor: col-resize;
+}
+
+.board-screen .battlefield-splitter::after {
+  content: "";
+  width: 2px;
+  height: 45px;
+  background: var(--hud-gold);
+}
+
+.board-screen .hud-resizer {
+  position: sticky;
+  inset: auto 0 0;
+  flex: none;
+  z-index: 1;
+  display: none;
+  width: 100%;
+  height: 11px;
+  cursor: row-resize;
+}
+
+.board-screen :is(.hud-resizer, .battlefield-splitter)[data-hud-edge] {
+  display: flex;
+  visibility: visible;
+}
+.board-screen:not([data-layout-editing]) :is(.hud-resizer, .battlefield-splitter)[data-hud-edge]:not(:hover, :focus-visible)::after {
+  opacity: .4;
+}
+
+.board-screen .hud-resizer::after {
+  content: "";
+  width: 36px;
+  height: 2px;
+  background: var(--hud-gold);
+}
+
+.board-screen[data-layout-editing]:not([data-layout-editing="false"]) :is(.battlefield-splitter, .hud-resizer) {
+  visibility: visible;
+}
+
+.board-screen[data-layout-editing]:not([data-layout-editing="false"]) .hud-resizer {
+  display: flex;
+  background: var(--hud-inset);
+  border-top: 1px dashed var(--hud-border);
+}
+
+.board-screen .hud-panel:has(> .hud-panel-body[hidden]) .hud-resizer,
+.board-screen .hud-victory-region:has(> #victory-details:not([open])) .hud-resizer,
+.board-screen .hud-panel:has(+ .hud-panel > .hud-panel-body[hidden]) .hud-resizer[data-hud-neighbor] {
+  display: none;
+}
+
+.board-screen :is(.battlefield-splitter, .hud-resizer):is(:hover, :focus-visible) {
+  background: #efd19b26;
+  outline-offset: -2px;
+}
+
+.board-screen[data-hud-preset="information"] #command-panel { max-height: var(--hud-command-height, max(155px, 42dvh)); }
+.board-screen[data-hud-preset="information"] #holdings-panel { max-height: var(--hud-holdings-height, max(135px, 32dvh)); }
+.board-screen[data-hud-preset="information"] #turn-log { max-height: var(--hud-log-height, max(135px, 32dvh)); }
+
+#hud-settings {
+  color: #f2eee5;
+  background: var(--hud-surface);
+  border: 1px solid #657181;
+}
+
+#hud-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+}
+
+#hud-settings button {
+  width: auto;
+  min-height: 34px;
+  padding-inline: 10px;
+}
+
+#hud-settings select {
+  min-height: 34px;
+  max-width: 100%;
+  padding-inline: 8px;
+  color: inherit;
+  background: var(--hud-inset);
+  border: 1px solid #657181;
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  .battlefield-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--hud-gutter);
+  }
+
+  .battlefield-main { grid-column: 1; grid-row: 1; }
+  .battlefield-sidebar { grid-column: 1; grid-row: 2; }
+  .board-screen .battlefield-splitter[data-hud-edge] { display: none; }
+  .battlefield-workspace .hud-panel { min-width: 0; }
+  .battlefield-workspace #turn-log { max-height: var(--hud-log-height, max(165px, 32dvh)); }
+  .battlefield-map-frame .camera-controls { justify-content: flex-start; }
+
+  main:not(:fullscreen) .battlefield-map-frame .battlefield-viewport {
+    height: auto;
+    aspect-ratio: var(--battlefield-aspect-ratio, 2 / 1);
+  }
+
+  main:not(:fullscreen) .board-screen .battlefield-map-frame [data-hud-resize="viewer"][data-hud-edge] {
+    display: none;
+  }
+}
+
+main.show-board { background: var(--hud-inset); }
+main.show-board > .art { display: none; }
+.board-screen.is-playing .battlefield-workspace .unit-toolbar:not(.is-active) .ap-display:not([hidden]) { display: inline; }
+#holdings-faction { margin: 0 0 5px; color: var(--hud-muted); font-size: .85rem; }
+#holdings-counts { font-size: .88rem; }
+#holdings-counts > div:last-child {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--hud-border);
+  font-weight: 700;
+}
+
+#command-panel #operation-controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#forced-march-readout, #operation-finish, #end-attack { grid-column: 1 / -1; }
+#command-panel :is(#operation-finish, #end-attack) { width: 100%; min-height: 38px; }
+#command-panel #operation-controls button { width: 100%; }
+
+.hud-command-footer {
+  flex: none;
+  display: grid;
+  padding: 4px 8px;
+  border-top: 1px solid var(--hud-border);
+}
+.hud-command-footer:not(:has(> button:not([hidden]), .faction-actions:not([hidden]))) { display: none; }
+#command-panel .hud-command-footer button { width: 100%; justify-content: center; }
+
+#command-turn-actions .faction-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#command-panel #command-turn-actions button { flex: 1 1 auto; width: auto; }
+.board-screen.is-grabbing, .board-screen.is-grabbing * { cursor: grabbing !important; user-select: none; }
+
+.battlefield-map-frame [data-hud-resize="viewer"] { position: static; border-top: 1px solid var(--hud-border); }
+
+.board-screen:not([data-portrait-hud]) .portrait-only { display: none; }
+
+.board-screen[data-portrait-hud] { --hud-gutter: 5px; }
+.board-screen[data-portrait-hud] .battlefield-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 3px 5px;
+  padding: 3px 5px;
+}
+.board-screen[data-portrait-hud] .battlefield-actions button {
+  min-height: 32px;
+  padding: 3px 6px;
+  font-size: .82rem;
+}
+.board-screen[data-portrait-hud] .battlefield-actions #reset-battlefield {
+  grid-column: span 2;
+  justify-self: start;
+  font-size: .75rem;
+}
+[data-portrait-hud] .battlefield-actions .build-number { font-size: .75rem; white-space: nowrap; }
+[data-portrait-hud] .battlefield-workspace #board-title { text-align: start; }
+
+[data-portrait-hud] .battlefield-workspace .hud-faction-region,
+[data-portrait-hud] .battlefield-workspace .hud-victory-region,
+.board-screen[data-portrait-hud] .battlefield-workspace #command-panel {
+  height: auto;
+  max-height: none;
+}
+
+[data-portrait-hud] .battlefield-workspace .faction-panels { gap: 3px; }
+[data-portrait-hud] .battlefield-workspace .faction-panels .unit-toolbar { padding: 3px 6px; gap: 3px 8px; }
+[data-portrait-hud] .faction-panels .turn-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.board-screen[data-portrait-hud] .battlefield-workspace .faction-panels .faction-actions,
+.board-screen[data-portrait-hud] [data-hud-resize]:is([data-hud-resize="factions"], [data-hud-resize="victory"], [data-hud-resize="command"], [data-hud-resize="viewer"]),
+[data-portrait-hud] :is(#victory-details, #victory-standings-title, .camera-controls, #season-turn, #season-mode) {
+  display: none;
+}
+
+[data-portrait-hud] #portrait-victory {
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-border);
+  border-radius: 4px;
+}
+[data-portrait-hud] #portrait-victory > summary { padding: 5px 8px; }
+[data-portrait-hud] :is(#portrait-victory, #portrait-standings) > summary {
+  color: var(--hud-gold);
+  cursor: pointer;
+  font-size: .9rem;
+}
+#portrait-victory-lead { margin-inline-start: 6px; }
+#portrait-standings-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  vertical-align: middle;
+}
+#portrait-standings[open] #portrait-standings-summary { display: none; }
+#portrait-victory-lead, #portrait-standings-summary { color: var(--hud-text); font-size: .78rem; }
+[data-portrait-hud] .victory-scores { flex-wrap: wrap; }
+[data-portrait-hud] .victory-score { flex: 1 1 auto; white-space: normal; }
+
+.battlefield-workspace [data-info-open] #command-info-toggle { color: var(--hud-gold); }
+[data-portrait-hud] #command-info-toggle { gap: 4px; }
+[data-portrait-hud] #command-panel-title { margin-inline-end: auto; }
+[data-portrait-hud] .battlefield-workspace #season-indicator { padding: 3px 6px; }
+[data-portrait-hud] .battlefield-workspace #command-panel .hud-panel-heading { padding-block: 2px; }
+[data-portrait-hud] .hud-command-footer { border-top: 0; }
+[data-portrait-hud] #command-panel .hud-panel-body { padding: 4px 8px; overflow: visible; }
+[data-portrait-hud]:not([data-compact-command]) #command-panel:has(> .hud-panel-body[hidden]) .hud-command-footer,
+[data-portrait-hud] #command-panel:has(> .hud-panel-body[hidden]) #command-info-toggle,
+[data-portrait-hud] #command-panel:not([data-info-open]) :is(#command-instructions, #unit-help, #portrait-command-status, #forced-march-readout, #attack-controls, #charge-readout, #movement-readout, #chain-charge-title, #chain-charge-cost),
+[data-portrait-hud] #portrait-command-status:empty { display: none; }
+
+[data-portrait-hud] #command-panel [role="group"] p { order: 1; }
+[data-portrait-hud] #command-panel :is(#command-instructions, #portrait-command-status, #unit-help) {
+  margin: 4px 0;
+  font-size: .85rem;
+}
+
+
+/* Proportional battlefield HUD: layout owns the viewport; camera only measures it. */
+.victory-column-headings { display: none; }
+.board-screen[data-proportional-hud] {
+  --hud-top-share: 15fr;
+  --hud-viewer-share: 60fr;
+  --hud-dock-share: 25fr;
+  --hud-gutter: 4px;
+  height: calc(100dvh - 24px);
+  min-height: 0;
+  overflow: hidden;
+}
+.board-screen[data-proportional-hud][data-dock-minimised] {
+  --hud-viewer-share: 1fr;
+  --hud-dock-share: 32px;
+}
+.board-screen[data-proportional-hud] :is(.battlefield-actions, .map-view-tools, #hud-settings, .battlefield-splitter, .hud-resizer) {
+  display: none !important;
+}
+.board-screen[data-proportional-hud] .battlefield-workspace {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, var(--hud-top-share)) minmax(0, var(--hud-viewer-share)) minmax(0, var(--hud-dock-share));
+  gap: 4px;
+  align-items: stretch;
+}
+.board-screen[data-proportional-hud] .battlefield-main { display: contents; }
+.board-screen[data-proportional-hud] .proportional-top {
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(100px, .85fr) minmax(120px, 1fr) minmax(260px, 3.6fr) minmax(250px, 1.75fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 4px;
+  overflow: hidden;
+}
+.board-screen[data-proportional-hud] .proportional-top > * { min-width: 0; min-height: 0; }
+.board-screen[data-proportional-hud] .proportional-top > .battlefield-brand {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  text-align: center;
+  font-size: clamp(.95rem, 1.4vw, 1.5rem);
+  line-height: 1.1;
+  border: 1px solid var(--hud-rim);
+  background: var(--hud-inset);
+}
+.board-screen[data-proportional-hud] .proportional-top :is(.hud-faction-region, .hud-victory-region) {
+  height: 100%;
+  max-height: none;
+  overflow: auto;
+  border: 1px solid var(--hud-border);
+  background: var(--hud-surface);
+}
+.board-screen[data-proportional-hud].is-playing .proportional-top .faction-panels {
+  height: 100%;
+  display: block;
+  margin: 0;
+}
+.board-screen[data-proportional-hud] .proportional-top .unit-toolbar:not(.is-active) { display: none; }
+.board-screen[data-proportional-hud] .proportional-top .unit-toolbar.is-active {
+  display: flex;
+  min-height: 100%;
+  gap: 2px 5px;
+  padding: 3px 5px;
+  align-content: center;
+  border: 0;
+}
+.board-screen[data-proportional-hud] .proportional-top .unit-toolbar :is(.turn-status, .faction-winter) { display: none; }
+.board-screen[data-proportional-hud] .proportional-top .faction-heading { margin: 0; font-size: .8rem; }
+.board-screen[data-proportional-hud] .proportional-top .faction-state { font-size: .72rem; margin: 0; }
+.board-screen[data-proportional-hud] .proportional-top :is(.ap-display, .faction-supply) { font-size: .78rem; }
+.board-screen[data-proportional-hud] .proportional-top #victory-details {
+  width: 100%; height: 100%; padding: 0; margin: 0; border: 0;
+}
+.board-screen[data-proportional-hud] .proportional-top #victory-details > summary { display: none; }
+.board-screen[data-proportional-hud] .proportional-top .victory-tracker {
+  height: 100%; padding: 3px; gap: 0; border: 0; border-radius: 0;
+  display: flex; align-items: stretch;
+}
+.board-screen[data-proportional-hud] .proportional-top .victory-track {
+  width: 100%; height: 100%; min-width: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.board-screen[data-proportional-hud] .proportional-top .victory-space {
+  min-height: 0; min-width: 0; padding: 0 1px; font-size: .67rem;
+}
+.board-screen[data-proportional-hud] .proportional-top .victory-track-note { display: none; }
+.board-screen[data-proportional-hud] #victory-standings {
+  display: flex; flex-direction: column;
+  height: 100%; overflow: auto; padding: 2px 4px; border-color: var(--hud-rim);
+}
+.board-screen[data-proportional-hud] #victory-standings-title {
+  font-size: .69rem; line-height: 1.05; margin: 0;
+}
+.board-screen[data-proportional-hud] :is(.victory-column-headings, .victory-score) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) .65fr .85fr 1fr;
+  gap: 2px;
+  align-items: center;
+  font-size: clamp(.62rem, .72vw, .8rem);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.board-screen[data-proportional-hud] .victory-column-headings { color: var(--hud-gold); }
+.board-screen[data-proportional-hud] :is(.victory-column-headings, .victory-score) > :not(:first-child) { text-align: center; }
+.board-screen[data-proportional-hud] .victory-scores { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; gap: 0; padding: 0; }
+.board-screen[data-proportional-hud] .victory-score {
+  flex: 1 0 auto; min-height: 0; padding: 0; border: 0; border-bottom: 1px solid var(--hud-border);
+}
+.board-screen[data-proportional-hud] .victory-faction-name { overflow: hidden; text-overflow: ellipsis; }
+.board-screen[data-proportional-hud] .victory-score[data-faction="1"] .victory-faction-name { color: #e8af7f; }
+.board-screen[data-proportional-hud] .victory-score[data-faction="2"] .victory-faction-name { color: #9ed9f3; }
+.board-screen[data-proportional-hud] .victory-score[data-faction="3"] .victory-faction-name { color: #a3c779; }
+.board-screen[data-proportional-hud] .victory-score[data-faction="4"] .victory-faction-name { color: #c99ee0; }
+.board-screen[data-proportional-hud] .battlefield-map-frame {
+  grid-row: 2; grid-column: 1;
+  min-height: 0; height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border: 2px solid #8d7651;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #3c3327;
+  padding: 3px;
+  background: #382f25;
+}
+.board-screen[data-proportional-hud] .battlefield-map-frame .battlefield-viewport {
+  height: 100%; min-height: 0; aspect-ratio: auto;
+  background:
+    radial-gradient(ellipse at 20% 20%, #53634155 0%, transparent 42%),
+    radial-gradient(ellipse at 80% 70%, #182c1d99 0%, transparent 55%),
+    repeating-conic-gradient(from 18deg at 30% 60%, #233725 0deg 48deg, #2b4029 48deg 82deg, #253b27 82deg 130deg, #203221 130deg 180deg),
+    #233725;
+  background-size: auto, auto, 85px 70px, auto;
+}
+.board-screen[data-proportional-hud] .camera-controls {
+  min-height: 0; padding: 1px 4px;
+  border-top: 1px solid #927a57;
+  background: var(--hud-inset);
+  justify-content: flex-end;
+  gap: 3px;
+}
+.board-screen[data-proportional-hud] .camera-controls button { min-height: 25px; padding: 1px 8px; font-size: .78rem; }
+.board-screen[data-proportional-hud] .camera-controls button[aria-pressed="true"] { border-color: var(--hud-gold); color: var(--hud-gold); }
+.board-screen[data-proportional-hud] #show-turn-log { display: none; }
+.board-screen[data-proportional-hud] .battlefield-sidebar {
+  grid-row: 3; grid-column: 1;
+  display: grid; grid-template-columns: minmax(100px, .8fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  min-height: 0; height: 100%; gap: 4px;
+  align-items: stretch; overflow: hidden;
+}
+.board-screen[data-proportional-hud] .proportional-phase { min-height: 0; overflow: auto; }
+.board-screen[data-proportional-hud] #board-title { font-size: .9rem; margin: 0 0 2px; }
+.board-screen[data-proportional-hud] #season-indicator { display: block; padding: 3px; }
+.board-screen[data-proportional-hud] .season-steps { display: flex; flex-wrap: wrap; gap: 2px; font-size: .8rem; }
+.board-screen[data-proportional-hud] .battlefield-sidebar :is(#command-panel,#holdings-panel,#turn-log) { height: 100%; max-height: none; }
+.board-screen[data-proportional-hud] .hud-panel-heading { padding: 2px 5px; gap: 3px; }
+.board-screen[data-proportional-hud] .hud-panel-heading :is(h2,h3) { font-size: .8rem; }
+.board-screen[data-proportional-hud] .hud-panel-heading [data-hud-collapse] { display: none; }
+.board-screen[data-proportional-hud] .hud-panel-body { padding: 3px 5px; font-size: .8rem; }
+.board-screen[data-proportional-hud] .hud-command-footer {
+  display: flex; flex-wrap: wrap; align-items: center; padding: 2px 4px; gap: 3px;
+}
+.board-screen[data-proportional-hud] .hud-command-footer > button { width: auto; }
+.board-screen[data-proportional-hud] #command-panel button:not([data-hud-collapse], .hud-resizer) { min-height: 28px; padding: 2px 5px; }
+.board-screen[data-proportional-hud] #hud-dock-toggle { grid-column: 5; grid-row: 1; align-self: start; min-height: 32px; width: auto; padding: 3px 6px; }
+.board-screen[data-proportional-hud] .battlefield-sidebar .proportional-phase { grid-column: 1; }
+.board-screen[data-proportional-hud] .battlefield-sidebar #command-panel { grid-column: 2; }
+.board-screen[data-proportional-hud] .battlefield-sidebar #holdings-panel { grid-column: 3; }
+.board-screen[data-proportional-hud] .battlefield-sidebar #turn-log { grid-column: 4; }
+.board-screen[data-proportional-hud] .proportional-top #victory-result:not(:empty) {
+  grid-column: 1 / -1; grid-row: 1; align-self: end; justify-self: center;
+  z-index: 2; background: var(--hud-inset); padding: 3px 8px; margin: 0; border: 1px solid var(--hud-gold);
+}
+.board-screen[data-proportional-hud] #victory-result:empty { display: none; }
+.board-screen[data-proportional-hud] .battlefield-main > :is(#deployment-legend, #review-armies, #unit-help, .patch-info-wrap) { display: none; }
+.board-screen[data-proportional-hud][data-dock-minimised] .battlefield-sidebar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.board-screen[data-proportional-hud][data-dock-minimised] .battlefield-sidebar :is(.proportional-phase, #holdings-panel, #turn-log) { display: none; }
+.board-screen[data-proportional-hud][data-dock-minimised] .battlefield-sidebar #command-panel {
+  grid-column: 1; grid-row: 1;
+  flex-direction: row; align-items: center;
+  overflow: auto;
+}
+.board-screen[data-proportional-hud][data-dock-minimised] #hud-dock-toggle { grid-column: 2; align-self: center; }
+.board-screen[data-proportional-hud][data-dock-minimised] #command-panel :is(.hud-panel-heading,#hud-command-body) { display: none; }
+.board-screen[data-proportional-hud][data-dock-minimised] #command-panel .hud-command-footer {
+  width: 100%; border: 0; justify-content: center; flex-wrap: nowrap;
+}
+.board-screen[data-proportional-hud][data-dock-minimised] #provision-decay-warning:not([hidden]) {
+  font-size: .7rem !important; flex: 1; margin: 0 !important;
+}
+.board-screen[data-proportional-hud][data-dock-minimised] #command-turn-actions .faction-actions { flex-wrap: nowrap; }
+
+
+/* Keep four shared VP markers readable in the compact track, even at minimum height. */
+.board-screen[data-proportional-hud] .victory-space { gap: 0; line-height: 1; }
+.board-screen[data-proportional-hud] .victory-markers { gap: 0; }
+.board-screen[data-proportional-hud] .victory-token {
+  width: clamp(8px, .9vw, 14px); font-size: clamp(6px, .65vw, 10px);
+}
+.board-screen[data-proportional-hud] .victory-markers:has(> :nth-child(3)) .victory-token { width: clamp(8px, .65vw, 11px); font-size: 7px; }
+.board-screen[data-proportional-hud] .proportional-top .victory-track-note {
+  display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.board-screen[data-proportional-hud] .victory-score > * { min-width: 0; }
+.board-screen[data-proportional-hud] .victory-score .victory-bonus { color: var(--hud-muted); }
+@media (max-height: 760px) {
+  .board-screen[data-proportional-hud] #victory-standings-title { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .board-screen[data-proportional-hud] #hud-dock-toggle { min-height: 25px; }
+}
+
+/* A portrait fallback retains the native compact layout and now exposes fit controls. */
+.board-screen[data-portrait-hud] .battlefield-map-frame .camera-controls {
+  display: flex; flex-wrap: wrap; justify-content: flex-end;
+}
+.board-screen[data-portrait-hud] .battlefield-map-frame .camera-controls button { min-height: 44px; }
+.board-screen[data-proportional-hud][data-spectator] #command-panel { overflow: auto; }
+.board-screen[data-proportional-hud] #command-panel .hud-command-footer { flex-shrink: 1; overflow: auto; }
+
+/* Mobile proportional layout: minimum touch targets override nominal shares. */
+.board-screen[data-mobile-proportional] {
+  height: calc(100dvh - 24px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+.board-screen[data-mobile-proportional] .proportional-top {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  overflow: auto;
+}
+.board-screen[data-mobile-proportional] .proportional-top > .battlefield-brand { display: none; }
+.board-screen[data-mobile-proportional] .proportional-top > .hud-victory-region,
+.board-screen[data-mobile-proportional] .proportional-top > #victory-standings { min-height: 64px; }
+.board-screen[data-mobile-proportional] .proportional-top .victory-track { min-width: 280px; }
+.board-screen[data-mobile-proportional] .battlefield-sidebar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: auto;
+}
+.board-screen[data-mobile-proportional] .battlefield-sidebar #command-panel { grid-column: 1; grid-row: 1; }
+.board-screen[data-mobile-proportional] #hud-dock-toggle { grid-column: 2; grid-row: 1; min-height: 44px; }
+.board-screen[data-mobile-proportional] .battlefield-sidebar :is(.proportional-phase,#holdings-panel,#turn-log) {
+  grid-column: 1 / -1; grid-row: auto; height: auto; min-height: 64px;
+}
+.board-screen[data-mobile-proportional] :is(.camera-controls,#command-panel) button:not(.hud-resizer) { min-height: 44px; }
+.board-screen[data-mobile-proportional] .camera-controls { flex-wrap: wrap; }
+.board-screen[data-mobile-proportional] .battlefield-map-frame { min-width: 0; }
+@media (orientation: portrait) {
+  .board-screen[data-mobile-proportional] .battlefield-workspace {
+    grid-template-rows: minmax(48px, var(--hud-top-share)) minmax(0, var(--hud-viewer-share)) minmax(44px, var(--hud-dock-share));
+  }
+}
+@media (orientation: landscape) {
+  .board-screen[data-mobile-proportional] .battlefield-workspace {
+    grid-template-columns: minmax(0, 75fr) minmax(44px, 25fr);
+    grid-template-rows: minmax(44px, 12fr) minmax(0, 88fr);
+  }
+  .board-screen[data-mobile-proportional][data-dock-minimised] .battlefield-workspace {
+    grid-template-columns: minmax(0, 94fr) minmax(44px, 6fr);
+  }
+  .board-screen[data-mobile-proportional] .proportional-top { grid-column: 1 / -1; }
+  .board-screen[data-mobile-proportional] .battlefield-sidebar {
+    grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .board-screen[data-mobile-proportional] #hud-dock-toggle { grid-column: 1; grid-row: 1; }
+  .board-screen[data-mobile-proportional] .battlefield-sidebar #command-panel { grid-row: 2; }
+  .board-screen[data-mobile-proportional][data-dock-minimised] #command-panel .hud-command-footer { flex-direction: column; }
+}
+
+/* Battle information uses the live panels, without changing camera dimensions. */
+.board-screen[data-mobile-proportional] { position: relative; }
+.board-screen[data-mobile-proportional] .battlefield-sidebar :is(.proportional-phase,#holdings-panel,#turn-log) { display: none; }
+.board-screen[data-mobile-proportional][data-mobile-info] .battlefield-sidebar :is(.proportional-phase,#holdings-panel,#turn-log) {
+  display: block; position: absolute; z-index: 12; left: 4px; right: 4px;
+  background: var(--hud-surface); border: 1px solid var(--hud-border);
+  overflow: auto; min-height: 0; max-height: 20%; height: 20%;
+}
+.board-screen[data-mobile-proportional][data-mobile-info] .proportional-phase { top: 12%; }
+.board-screen[data-mobile-proportional][data-mobile-info] #holdings-panel { top: 32%; }
+.board-screen[data-mobile-proportional][data-mobile-info] #turn-log { top: 52%; }
+.board-screen[data-mobile-proportional] .mobile-hud-info { min-height: 44px; }
+/* Keep the dismissal control above the information overlay. The toolbar remains
+   in its original grid row and camera geometry is unchanged. */
+.board-screen[data-mobile-proportional][data-mobile-info] .battlefield-map-frame .camera-controls {
+  position: relative; z-index: 13;
+}
+
+.board-screen[data-mobile-proportional] .battlefield-sidebar { min-width: 0; }
+.board-screen[data-mobile-proportional] #hud-dock-toggle { min-width: 44px; overflow-wrap: anywhere; }
+
+/* Mobile evidence #167: prevent compressed standings columns and clipped tracker access. */
+.board-screen[data-mobile-proportional] .proportional-top { grid-template-columns: minmax(220px, 1fr) minmax(280px, 2fr); }
+.board-screen[data-mobile-proportional] .proportional-top > #victory-standings { min-height: 0; }
+.board-screen[data-mobile-proportional] .proportional-top > .hud-victory-region { min-height: 0; overflow: auto; }
+.board-screen[data-mobile-proportional] :is(.victory-column-headings,.victory-score) { grid-template-columns: minmax(64px,1.25fr) minmax(32px,.65fr) minmax(48px,.85fr) minmax(48px,1fr); }
+
+/* Keep all three live status regions on one horizontally scrollable strip. */
+.board-screen[data-mobile-proportional] .proportional-top {
+  grid-template-columns: minmax(120px,1fr) minmax(280px,2fr) minmax(220px,1.5fr);
+  grid-template-rows: minmax(0,1fr); grid-auto-flow: column; overflow-x: auto; overflow-y: hidden;
+}
+.board-screen[data-mobile-proportional] .proportional-top > :is(.hud-faction-region,.hud-victory-region,#victory-standings) { min-height: 0; height: 100%; overflow: auto; }
+.board-screen[data-mobile-proportional] .proportional-top .victory-track { min-height: 32px; }
+.board-screen[data-mobile-proportional] { padding-top: env(safe-area-inset-top,0px); padding-left: env(safe-area-inset-left,0px); padding-right: env(safe-area-inset-right,0px); }
+@media (orientation: landscape) {
+ .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] .battlefield-sidebar { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+ .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #hud-dock-toggle { grid-column: 1; grid-row: 1; }
+ .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] .battlefield-sidebar #command-panel { grid-column: 1; grid-row: 2; }
+}
+
+/* Workflow #175: the nominal 6% landscape dock clips mandatory command labels.
+   A readable command rail takes precedence over the nominal share. */
+@media (orientation: landscape) {
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] .battlefield-workspace {
+    grid-template-columns: minmax(0,94fr) minmax(128px,6fr);
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-panel {
+    flex-direction: column; align-items: stretch;
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-panel .hud-command-footer,
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-turn-actions,
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-turn-actions .faction-actions {
+    display: flex; flex-direction: column; align-items: stretch; width: 100%; min-width: 0;
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-turn-actions .faction-actions button {
+    width: 100%; min-width: 44px; white-space: normal; overflow-wrap: normal;
+  }
+}
+
+/* Master responsive HUD: allocate layout only; the existing camera measures the viewport. */
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] .battlefield-workspace {
+  grid-template-rows: minmax(0, calc((100% - 8px) * .15)) minmax(0, 1fr) 32px;
+}
+.board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] {
+  --hud-viewer-share: 84fr;
+  --hud-dock-share: 6fr;
+}
+.board-screen[data-proportional-hud] :is(#hud-top-toggle,#hud-dock-toggle) {
+  box-sizing:border-box; width:32px; height:32px; min-width:32px; min-height:32px;
+  padding:0; align-self:start; justify-self:end; font-size:1.1rem;
+}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional]) .proportional-top {
+  grid-template-columns:10% minmax(0,1fr) minmax(0,3.6fr) minmax(0,1.75fr) 32px;
+}
+.board-screen[data-proportional-hud] #hud-top-toggle { grid-row:1; grid-column:-2; z-index:3; }
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-master-top-minimised] .battlefield-workspace {
+  grid-template-rows:32px minmax(0,1fr) minmax(0,calc((100% - 8px)*.25));
+}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-master-top-minimised][data-dock-minimised] .battlefield-workspace {
+  grid-template-rows:32px minmax(0,1fr) 32px;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] .proportional-top {
+  grid-template-columns:max(132px,10%) minmax(0,1fr) 32px;
+  grid-template-rows:minmax(0,1fr); gap:3px;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] .proportional-top > :is(.hud-faction-region,.hud-victory-region,#victory-result) { display:none; }
+.board-screen[data-proportional-hud][data-master-top-minimised] #victory-standings {
+  grid-column:2; padding:0; overflow:hidden; min-width:0;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] :is(#victory-standings-title,.victory-column-headings) { display:none; }
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-scores {
+  flex-direction:row; gap:3px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score {
+  flex:1 0 190px; grid-template-columns:minmax(48px,1fr) repeat(3,minmax(42px,1fr));
+  border:1px solid var(--hud-border); gap:0; text-align:center;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score > :nth-child(n+2) {
+  border-left:1px solid var(--hud-border); white-space:nowrap; font-weight:600;
+}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score > :nth-child(2)::before {content:"Total VP";}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score > :nth-child(3)::before {content:"LP Bonus";}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score > :nth-child(4)::before {content:"VP Payout";}
+.board-screen[data-proportional-hud][data-master-top-minimised] .victory-score > :nth-child(n+2)::before {
+  display:block; font-size:9px; font-weight:400; color:var(--hud-gold);
+}
+
+/* Compact readouts use the existing counters and log. No new game state. */
+.hud-compact-readout[hidden], .hud-compact-latest[hidden] {display:none !important;}
+.hud-compact-readout {display:none;}
+.board-screen[data-proportional-hud] #command-panel > .hud-compact-readout:not([hidden]) {
+  display:flex; flex-direction:column; flex:none; min-width:0; width:100%;
+}
+.hud-compact-resources {display:flex; min-width:0; overflow:hidden;}
+.hud-compact-resources > div {flex:1; min-width:0; text-align:center; border:1px solid var(--hud-border); overflow:hidden;}
+.hud-compact-resources :is(small,strong), .hud-compact-latest :is(small,span) {
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; line-height:14px;
+}
+.hud-compact-resources small, .hud-compact-latest small {color:var(--hud-gold);}
+.hud-compact-latest {min-width:0; border:1px solid var(--hud-border); padding:0 4px; overflow:hidden;}
+.hud-compact-latest span {font-size:11px;}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] .battlefield-sidebar {
+  grid-template-columns:minmax(0,33fr) minmax(0,27fr) minmax(0,40fr) 32px; position:relative;
+}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] .hud-compact-readout:not([hidden]) {display:contents;}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] .hud-compact-resources {grid-column:1;grid-row:1;}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] .hud-compact-latest {grid-column:3;grid-row:1;}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] #command-panel {
+  grid-column:2;grid-row:1;margin:0;overflow:auto;min-height:0;z-index:1;
+}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] #hud-dock-toggle {grid-column:4;}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] #command-panel .hud-command-footer {
+  padding:0;min-height:0;justify-content:flex-start;flex-shrink:0;
+}
+.board-screen[data-proportional-hud]:not([data-mobile-proportional])[data-dock-minimised] #command-turn-actions {flex-shrink:0;}
+
+/* Mobile retains the existing orientation layout and minimum touch targets.
+   Extra space for compact information must not make existing commands unusable. */
+.board-screen[data-proportional-hud][data-mobile-proportional] :is(#hud-top-toggle,#hud-dock-toggle) {
+  width:44px;height:44px;min-width:44px;min-height:44px;
+}
+.board-screen[data-mobile-proportional][data-master-top-minimised] .proportional-top {grid-template-columns:minmax(0,1fr) 44px;}
+.board-screen[data-mobile-proportional][data-master-top-minimised] #victory-standings {grid-column:1;}
+.board-screen[data-mobile-proportional]:not([data-master-top-minimised]) .proportional-top {
+  grid-template-columns:minmax(120px,1fr) minmax(280px,2fr) minmax(220px,1.5fr) 44px;
+}
+.board-screen[data-mobile-proportional] #hud-top-toggle {position:sticky;right:0;background:var(--hud-inset);}
+.board-screen[data-mobile-proportional] .proportional-top {scroll-padding-inline-end:44px;}
+.board-screen[data-mobile-proportional] .hud-compact-resources :is(small,strong) {font-size:11px;line-height:14px;}
+.board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-panel {
+  flex-direction:column; align-items:stretch; overflow:auto; min-height:0;
+}
+.board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-panel .hud-command-footer {
+  order:-1; flex:none; padding:0; width:100%;
+}
+.board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] #command-turn-actions {flex-shrink:0;}
+@media (orientation:portrait) {
+  .board-screen[data-mobile-proportional][data-master-top-minimised] .battlefield-workspace {
+    /* Keep the expanded dock at its intended share; 1fr:25fr starves
+       the map when only the top strip is collapsed. */
+    grid-template-rows:48px minmax(0,75fr) minmax(44px,25fr);
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] .battlefield-workspace {
+    grid-template-rows:minmax(48px,15fr) minmax(0,85fr) 116px;
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-master-top-minimised][data-dock-minimised] .battlefield-workspace {
+    grid-template-rows:48px minmax(0,1fr) 116px;
+  }
+}
+@media (orientation:landscape) {
+  .board-screen[data-mobile-proportional][data-master-top-minimised] .battlefield-workspace {
+    grid-template-rows:48px minmax(0,1fr);
+  }
+  .board-screen[data-proportional-hud][data-mobile-proportional][data-dock-minimised] .battlefield-workspace {
+    grid-template-columns:minmax(0,94fr) minmax(160px,6fr);
+  }
+  .board-screen[data-mobile-proportional] .hud-compact-resources {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .board-screen[data-mobile-proportional] .hud-compact-resources > :first-child {grid-column:1 / -1;}
+}
+
+/* Last Stand: stationary, non-interactive map-only warning. */
+.battlefield-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    rgba(155, 0, 0, .04) 0%, rgba(155, 0, 0, .10) 45%,
+    rgba(155, 0, 0, .24) 75%, rgba(155, 0, 0, .48) 100%);
+  box-shadow: inset 0 0 45px rgba(140, 0, 0, .55);
+  opacity: 0;
+  transition: opacity 450ms ease-out;
+}
+.battlefield-viewport.is-last-stand::after {
+  opacity: .65;
+  animation: last-stand-trigger 1650ms ease-in-out;
+}
+@keyframes last-stand-trigger {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  60% { opacity: .85; }
+  100% { opacity: .65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battlefield-viewport::after { transition: none; }
+  .battlefield-viewport.is-last-stand::after { animation: none; }
+}
+
+
+/* B2.4: authoritative phone presentation; legacy rules remain for other layouts. */
+main.show-board:has(> .board-screen[data-phone-hud]:not([hidden])) {
+  height:100dvh; min-height:0; padding:0; align-items:stretch;
+  grid-template-rows:minmax(0,1fr); overflow:hidden;
+}
+.board-screen[data-proportional-hud][data-phone-hud] {
+  --phone-hud-strip:max(44px,10%);
+  font-size:11px; line-height:1.2; font-variant-numeric:tabular-nums;
+  position:relative; height:100%; min-height:0; min-width:0;
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+    env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-workspace {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--phone-hud-strip) minmax(0,1fr) var(--phone-hud-strip);
+  height:100%; min-height:0; min-width:0; gap:0;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top {
+  grid-area:1/1; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;
+  grid-template-rows:minmax(0,1fr); gap:2px; overflow:visible;
+}
+.board-screen[data-proportional-hud][data-phone-hud] #season-indicator {
+  grid-area:1/1; margin:0; padding:2px; min-width:0; overflow:auto;
+}
+.board-screen[data-proportional-hud][data-phone-hud] #season-indicator .season-steps { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > .hud-faction-region { grid-area:1/2; display:block; }
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > #victory-standings { grid-area:1/3; }
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > .camera-controls {
+  display:contents;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .camera-controls > :not(.mobile-hud-info) { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] .camera-controls .mobile-hud-info {
+  grid-area:1/4; min-width:0; min-height:44px; width:100%; margin:0;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > #open-pause-menu {
+  grid-area:1/5; align-self:stretch; justify-self:stretch;
+  display:grid; place-items:center; position:relative; box-sizing:border-box;
+  width:44px; min-width:44px; min-height:44px; padding:0; margin:0;
+  font-size:0 !important; overflow:hidden;
+  background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-rim); border-radius:3px;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > #open-pause-menu::before {
+  content:""; display:block; width:14px; height:2px; background:currentColor;
+  box-shadow:0 -5px currentColor,0 5px currentColor; border-radius:1px;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top > #open-pause-menu:active { background:var(--hud-hover); }
+.board-screen[data-proportional-hud][data-phone-hud] .proportional-top .unit-toolbar.is-active { padding:1px 3px; gap:1px 4px; min-height:0; }
+.board-screen[data-proportional-hud][data-phone-hud] :is(.victory-column-headings,.victory-score) { grid-template-columns:minmax(0,1fr) auto; font-size:11px; }
+.board-screen[data-proportional-hud][data-phone-hud] :is(.victory-column-headings,.victory-score) > :nth-child(n+3) { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-map-frame {
+  grid-area:2/1; grid-template-rows:minmax(0,1fr); padding:0;
+  height:100%; min-height:0; min-width:0; border:1px solid #dfc374; border-radius:0;
+  box-sizing:border-box; overflow:hidden;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-map-frame .battlefield-viewport {
+  height:100%; min-height:0; min-width:0; aspect-ratio:auto; margin:0;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-sidebar {
+  grid-area:3/1; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:0; overflow:visible;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-sidebar #command-panel {
+  grid-area:1/1; min-height:0; height:100%; display:flex; flex-direction:row;
+  align-items:stretch; border:0; border-radius:0; overflow:visible;
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(#hud-dock-toggle,#hud-top-toggle) { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] #command-panel > :is(.hud-panel-heading,.hud-compact-readout) { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] #command-panel .hud-command-footer {
+  flex:1 1 0; width:100%; height:100%; display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(0,1fr);
+  align-items:stretch; gap:2px; padding:0; overflow:visible;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer :is(.unit-actions,#command-turn-actions,.faction-actions,[role="group"]):not([hidden]) { display:contents; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-slot],
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer .phone-more {
+  min-width:0; width:100%; min-height:44px; height:100%; grid-row:1; padding:0 3px;
+  font-size:clamp(10px,1.6vw,12px); white-space:normal; background:var(--hud-inset);
+  color:var(--hud-text); border:1px solid var(--hud-border);
+}
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-slot="1"] { grid-column:1; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-slot="2"] { grid-column:2; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-slot="3"] { grid-column:3; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-slot="4"] { grid-column:4; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer .phone-more { grid-column:4; }
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer [data-phone-extra] { display:none; }
+/* Bounded auxiliary controls and consolidated live messages. */
+.board-screen[data-phone-hud] .phone-command-overflow {display:none;}
+.board-screen[data-phone-hud][data-phone-more] .phone-command-overflow {
+  display:grid; position:absolute; inset:var(--phone-hud-strip) 4px;
+  grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(44px,auto);
+  align-content:start; gap:4px; padding:4px; overflow:auto; overscroll-behavior:contain;
+  background:var(--hud-surface); border:1px solid var(--hud-border); z-index:19;
+}
+.board-screen[data-phone-hud] .phone-command-overflow button {
+  min-height:44px; min-width:0; font-size:11px; line-height:1.2; white-space:normal;
+  background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-border); border-radius:3px;
+}
+.board-screen[data-phone-hud] .phone-command-overflow button:disabled {color:#aa9e99; background:#1d191f;}
+.board-screen[data-phone-hud] .phone-command-overflow button:active:not(:disabled) {background:#efac7b;color:var(--hud-inset);}
+.board-screen[data-phone-hud] .hud-command-footer > [role="group"] > :is(p,strong),
+.board-screen[data-phone-hud] .hud-command-footer #provision-decay-warning {display:none;}
+.board-screen[data-phone-hud] :is(.phone-operation-status,.phone-network-status):not([hidden]) {
+  position:absolute; left:4px; right:4px; padding:2px 4px; font-size:11px; line-height:1.2;
+  color:var(--hud-text); background:var(--hud-surface); border:1px solid var(--hud-border);
+  max-height:20%; overflow:auto; z-index:12; overflow-wrap:anywhere;
+}
+.board-screen[data-phone-hud] .phone-operation-status {bottom:var(--phone-hud-strip);}
+.board-screen[data-phone-hud] .phone-network-status {top:var(--phone-hud-strip);}
+.board-screen[data-phone-hud][data-mobile-info] :is(.phone-operation-status,.phone-network-status),
+.board-screen[data-phone-hud][data-phone-more] .phone-operation-status {display:none;}
+.board-screen[data-proportional-hud][data-phone-hud] #command-panel #hud-command-body {
+  position:absolute; bottom:var(--phone-hud-strip); left:4px; right:4px;
+  max-height:20%; width:auto; z-index:13; background:var(--hud-surface); overflow:auto;
+}
+.board-screen[data-proportional-hud][data-phone-hud] #command-panel #hud-command-body:not(:has(#online-battle-status:not([hidden]))) { display:none; }
+/* One scrollable information overlay, inside the fixed map allocation. */
+.board-screen[data-proportional-hud][data-phone-hud] .phone-battle-info { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud][data-mobile-info] .phone-battle-info {
+  display:flex; flex-direction:column; gap:4px; position:absolute;
+  inset:var(--phone-hud-strip) 4px; z-index:17;
+  overflow:auto; overscroll-behavior:contain; padding:4px;
+  background:var(--hud-surface); border:1px solid var(--hud-border);
+}
+.board-screen[data-proportional-hud][data-phone-hud] .phone-battle-info > :not([hidden]) {
+  position:static; display:block; flex:none; width:100%; height:auto;
+  max-height:none; min-height:0; overflow:visible;
+}
+.board-screen[data-proportional-hud][data-phone-hud][data-mobile-info] .hud-command-footer [data-phone-extra="reset"]:not([hidden]) {
+  display:block; position:absolute; right:4px; bottom:var(--phone-hud-strip);
+  z-index:19; min-height:44px; width:min(180px,50%);
+}
+.board-screen[data-proportional-hud][data-phone-hud] .battlefield-sidebar .proportional-phase { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud] .phone-battle-info .hud-resizer { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud][data-spectator] #spectator-command-home { flex:1; min-width:0; overflow:auto; }
+.board-screen[data-proportional-hud][data-phone-hud][data-phone-spectator-home] .hud-command-footer { display:none; }
+.board-screen[data-phone-hud][data-phone-spectator-home] #spectator-command-home { display:flex; width:100%; height:100%; }
+.board-screen[data-phone-hud][data-phone-spectator-home] #spectator-controls:not([hidden]) {
+  display:flex; align-items:center; gap:4px; width:100%; min-width:0; overflow:auto;
+}
+.board-screen[data-phone-hud][data-phone-spectator-home] #spectator-controls button {flex:none;min-height:44px;}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .proportional-top {overflow:visible;}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .proportional-top .hud-faction-region {min-height:0;max-height:none;}
+
+/* Deployment uses the same permanent viewport; the live army action is in the dock. */
+.board-screen[data-proportional-hud][data-phone-hud][data-phone-deployment] .hud-command-footer button:not([data-phone-slot]):not(.phone-more) { display:none; }
+.board-screen[data-proportional-hud][data-phone-hud][data-phone-deployment] .hud-command-footer #review-armies:not([hidden]) {
+  display:block; width:100%; height:100%; min-height:44px; font-size:11px; white-space:normal;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .phone-battle-info > :is(#deployment-legend,#unit-help):not([hidden]) {
+  display:block; position:static; font-size:11px; line-height:1.2;
+}
+.board-screen[data-proportional-hud][data-phone-hud][data-phone-deployment] .proportional-top .faction-panels {
+  display:flex; flex-wrap:nowrap; overflow:auto; min-width:0; max-height:100%;
+}
+.board-screen[data-proportional-hud][data-phone-hud][data-phone-deployment] .proportional-top .unit-toolbar {
+  flex:0 0 auto; min-width:0; font-size:11px;
+}
+/* A deployment roster is still the engine-owned live roster. */
+.board-screen[data-phone-hud][data-phone-deployment] .proportional-top .deployment-roster {display:none;}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .proportional-top .hud-faction-region {
+  position:absolute; left:4px; right:4px; top:var(--phone-hud-strip); bottom:var(--phone-hud-strip);
+  height:auto; max-height:none; overflow:auto; z-index:20; padding:4px;
+}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .proportional-top .faction-panels {
+  display:flex; flex-direction:column; height:auto; max-height:none; overflow:visible;
+}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .proportional-top .deployment-roster:not([hidden]) {display:flex; flex-wrap:wrap;}
+.board-screen[data-phone-hud][data-phone-deployment][data-mobile-info] .phone-battle-info {display:none;}
+.board-screen[data-phone-hud] .proportional-top .faction-panels {min-width:0; max-height:100%; overflow:auto;}
+.board-screen[data-phone-hud] .proportional-top .unit-toolbar {min-width:0;}
+/* Shared phone visual language: geometry is intentionally unchanged. */
+.board-screen[data-proportional-hud][data-phone-hud] :is(.hud-panel,.phone-battle-info,.hud-faction-region,#victory-standings,#season-indicator) {
+  color:var(--hud-text); background:var(--hud-surface); border-color:var(--hud-border);
+  border-radius:3px;
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.phone-battle-info,#spectator-command-home) :is(p,small,dt,dd,label,output,summary,.faction-heading,.turn-status) {
+  font-size:11px; line-height:1.2; overflow-wrap:anywhere;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .phone-battle-info :is(h2,h3,h4) {
+  color:var(--hud-gold); font-size:13px; margin:2px 0 4px;
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,#spectator-command-home) :is(button,select) {
+  background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-border);
+  border-radius:3px; font-family:inherit; font-size:11px; font-weight:600; line-height:1.15;
+  padding:3px 5px; min-height:44px; text-shadow:none;
+  transition:background-color 100ms ease,color 100ms ease,border-color 100ms ease;
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,#spectator-command-home) button:is(.primary,[aria-pressed="true"],[aria-expanded="true"]):not(:disabled) {
+  background:var(--hud-gold); color:var(--hud-ink); border-color:var(--hud-gold);
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,#spectator-command-home) button:active:not(:disabled) {
+  background:#efac7b; color:var(--hud-inset);
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,#spectator-command-home) button:disabled {
+  background:#1d191f; color:#aa9e99; border-color:#473e41; opacity:1;
+}
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,#spectator-command-home) :is(button,select):focus-visible {
+  outline:2px solid #dfc374; outline-offset:-2px;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .phone-empty { background:var(--hud-inset); border-color:#3c382f; }
+@media (prefers-reduced-motion:reduce) {
+  .board-screen[data-phone-hud] button { transition:none; }
+}
+/* B2.3 — one phone dialog presentation; existing native dialog lifecycle stays intact.
+   Match the touch viewport even during deployment, before proportional HUD activation. */
+@media (min-width:320px) and (min-height:180px) and (max-width:950px) and (pointer:coarse) {
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,
+    #battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings
+  ) {
+    box-sizing:border-box;
+    width:min(calc(100% - 16px),680px);
+    min-width:0;
+    max-width:calc(100% - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+    padding:clamp(12px, 2.5vh, 20px) clamp(14px, 5vw, 22px);
+    margin:auto;
+    overflow:auto;
+    overscroll-behavior:contain;
+    font-size:12px;
+    background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-rim); border-radius:4px;
+    box-shadow:0 8px 28px #0009; font-variant-numeric:tabular-nums;
+    line-height:1.3;
+  }
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,
+    #battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings
+  ) :is(h2,h3) { font-size:14px; color:var(--hud-gold); margin:0 0 6px; line-height:1.25; }
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#pause-menu-dialog,#spectator-preparation-dialog,
+    #save-dialog,#replace-match-dialog
+  ) p { margin:4px 0; }
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,
+    #save-dialog,#replace-match-dialog
+  ) .battle-footer { gap:4px; margin-top:6px; flex-wrap:wrap; }
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#save-dialog,
+    #replace-match-dialog,#battle-statistics-dialog,#army-dialog,#display-settings
+  ) :is(button,select) { min-height:44px; max-width:100%; white-space:normal; padding:4px 8px; font-size:inherit; }
+  body:has(.board-screen:not([hidden])) #season-dialog[data-season="spring"] .gameplay-menu-button {
+    font-size:inherit; width:auto; min-height:44px; padding:4px 8px;
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#pause-menu-dialog) .gameplay-menu-button::after { content:none; }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#pause-menu-dialog) button > span[aria-hidden="true"] { display:none; }
+  /* Dice, combat values and result indicators are functional, not decorative. */
+  body:has(.board-screen:not([hidden])) #battle-dialog .combat-portrait { display:none; }
+  body:has(.board-screen:not([hidden])) #battle-dialog .battle-unit-card { min-width:0; padding:4px; }
+  body:has(.board-screen:not([hidden])) #battle-dialog .card-stats { gap:2px 4px; margin:4px 0; }
+  body:has(.board-screen:not([hidden])) #battle-dialog .battle-footer button { min-height:44px; white-space:normal; padding:4px 8px; }
+  body:has(.board-screen:not([hidden])) #battle-statistics-dialog :is(table,textarea) { max-width:100%; }
+  /* Common master button and dialog hierarchy; no change to native dialog lifecycle. */
+  body:has(.board-screen:not([hidden])) :is(
+    #season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,
+    #finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,
+    #battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings
+  ) :is(button,select) {
+    background:var(--hud-surface); color:var(--hud-text); border:1px solid var(--hud-rim); border-radius:3px;
+    font-family:inherit; font-size:12px; font-weight:600; line-height:1.2; text-shadow:none;
+    transition:background-color 100ms ease,color 100ms ease,border-color 100ms ease;
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) button:is(.primary,[aria-pressed="true"]):not(:disabled) {
+    background:var(--hud-gold); color:var(--hud-ink); border-color:var(--hud-gold);
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) button:disabled {
+    background:#1d191f; color:#aa9e99; border-color:#473e41; opacity:1;
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) button:active:not(:disabled) {
+    background:#efac7b; color:var(--hud-inset);
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) :is(button,select):focus-visible {
+    outline:2px solid #dfc374; outline-offset:-2px;
+  }
+  body:has(.board-screen:not([hidden])) #season-dialog[data-season="spring"] .battle-footer {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  }
+  body:has(.board-screen:not([hidden])) #season-dialog[data-season="spring"] .battle-footer button {
+    width:100%; min-width:0; font-size:12px;
+  }
+  body:has(.board-screen:not([hidden])) #season-dialog #spring-ap-display {
+    color:var(--hud-gold); font-size:16px; font-weight:700; font-variant-numeric:tabular-nums;
+  }
+  body:has(.board-screen:not([hidden])) :is(#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#replace-match-dialog) {
+    width:min(calc(100% - 16px),420px);
+  }
+  body:has(.board-screen:not([hidden])) #battle-dialog :is(.battle-context,.battle-terrain,.card-stats,.combat-reveal-grid) {
+    font-size:11px; line-height:1.2;
+  }
+  body:has(.board-screen:not([hidden])) #battle-dialog :is(#combat-running-ar,#combat-effective-armour,#attack-die,#defence-die) {
+    font-size:16px; font-variant-numeric:tabular-nums;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    body:has(.board-screen:not([hidden])) dialog button { transition:none; }
+  }
+
+}
+
+/* Phone button text: centred on both axes, bounded by its assigned cell.
+   Use a two-line budget with measured typography; keep touch targets and HUD geometry fixed. */
+.board-screen[data-proportional-hud][data-phone-hud] :is(.proportional-top,.hud-command-footer,.phone-battle-info,.phone-command-overflow,#spectator-command-home) button:not([hidden]) {
+  box-sizing:border-box;
+  min-width:0; max-width:100%;
+  text-align:center; justify-content:center; align-items:center;
+  white-space:normal; overflow-wrap:anywhere; word-break:normal;
+  line-height:1.15;
+  font-size:var(--phone-fit-font,11px);
+}
+.board-screen[data-proportional-hud][data-phone-hud] .hud-command-footer :is(button[data-phone-slot],button.phone-more):not([hidden]) {
+  display:flex; flex-direction:column;
+  width:100%; height:100%; min-height:44px; max-height:100%;
+  padding:2px 3px; font-size:var(--phone-fit-font,11px);
+  overflow:hidden;
+}
+.board-screen[data-proportional-hud][data-phone-hud] .phone-command-overflow button:not([hidden]) {
+  display:flex; flex-direction:column; width:100%; min-height:44px; padding:3px 5px;
+}
+@media (min-width:320px) and (min-height:180px) and (max-width:950px) and (pointer:coarse) {
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) button:not([hidden]) {
+    box-sizing:border-box; min-width:0; max-width:100%; min-height:44px;
+    text-align:center; justify-content:center; align-items:center;
+    white-space:normal; overflow-wrap:anywhere; word-break:normal;
+    line-height:1.2; font-size:var(--phone-fit-font,12px);
+  }
+  body:has(.board-screen:not([hidden])) :is(#season-dialog,#bad-harvest-dialog,#village-supply-dialog,#base-attack-dialog,#finish-mode-dialog,#battle-dialog,#pause-menu-dialog,#spectator-preparation-dialog,#battle-statistics-dialog,#save-dialog,#replace-match-dialog,#army-dialog,#display-settings,#portrait-mode-dialog) :is(.battle-footer,.pause-menu-actions) > button:not([hidden]) {
+    display:flex; flex-direction:column; padding:3px 6px;
+  }
+  body:has(.board-screen:not([hidden])) #season-dialog[data-season="spring"] .battle-footer > button:not([hidden]) {
+    width:100%; height:100%; min-width:0; font-size:var(--phone-fit-font,12px);
+  }
+}
+
+/* Pending reinforcements: nonmodal placement controls leave the live map accessible. */
+.board-screen[data-summer-redeployment] td.redeployment-target {outline:2px solid #92d5a0;outline-offset:-2px;cursor:pointer;}
+.board-screen[data-summer-redeployment] td.redeployment-assigned {outline:2px solid var(--hud-gold);outline-offset:-2px;}
+.board-screen[data-summer-redeployment] td.redeployment-assigned::after {content:attr(data-redeployment-label);position:absolute;inset:20% 10%;display:grid;place-items:center;background:#211c24cc;color:var(--hud-gold);pointer-events:none;z-index:3;}
+#season-dialog[data-summer-redeployment][open] {position:fixed;inset:auto 4px 4px auto;margin:0;width:min(340px,90vw);max-height:28dvh;overflow:auto;z-index:40;padding:6px;}
+#season-dialog[data-summer-redeployment] #season-body {display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+#season-dialog[data-summer-redeployment] #season-body p {flex-basis:100%;margin:0;}
+#season-dialog[data-summer-redeployment] .redeployment-coordinate {font-size:10px;min-height:24px;padding:2px 5px;}
+
+/* Keep the placement dock compact; scroll coordinate choices independently. */
+body:has(.board-screen:not([hidden])) #season-dialog[data-summer-redeployment][open]:not([data-online-minimized]):not([data-pause-suspended-dialog]) {
+  position:fixed; inset:auto 4px 4px auto; transform:none; margin:0;
+  width:min(320px, calc(100vw - 8px)); max-width:calc(100vw - 8px);
+  height:auto; max-height:38dvh; overflow:auto; padding:6px;
+}
+body:has(.board-screen:not([hidden])) #season-dialog[data-summer-redeployment] #season-body button:not([hidden]) {min-height:32px; height:auto; width:auto; flex:0 0 auto; padding:4px 8px;}
+body:has(.board-screen:not([hidden])) #season-dialog[data-summer-redeployment] #spring-redeploy-confirm {flex:1 1 auto;}
+#season-dialog[data-summer-redeployment] #season-body {overflow:visible;}
+
+/* Master collapsed dock: same four slots and overflow as the phone layout.
+   Moving live operation groups must not change the allocated map geometry. */
+.board-screen[data-compact-command],
+.board-screen[data-master-top-minimised] .battlefield-map-frame {position:relative;}
+.board-screen[data-compact-command]:not([data-spectator]) #command-panel .hud-command-footer {
+  display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(0,1fr);
+  gap:2px; align-items:stretch; justify-content:stretch; width:100%; height:100%; min-width:0; min-height:0;
+}
+.board-screen[data-compact-command] #command-panel .hud-command-footer :is(button[data-phone-slot],button.phone-more):not([hidden]) {
+  width:100%; min-width:0; min-height:0; padding:2px; margin:0; white-space:normal;
+  overflow-wrap:anywhere; font-size:clamp(10px,.8vw,13px); line-height:1.1;
+}
+.board-screen[data-compact-command] #command-panel .hud-command-footer [data-phone-slot="1"] {grid-column:1;grid-row:1;}
+.board-screen[data-compact-command] #command-panel .hud-command-footer [data-phone-slot="2"] {grid-column:2;grid-row:1;}
+.board-screen[data-compact-command] #command-panel .hud-command-footer [data-phone-slot="3"] {grid-column:3;grid-row:1;}
+.board-screen[data-compact-command] #command-panel .hud-command-footer :is([data-phone-slot="4"],.phone-more) {grid-column:4;grid-row:1;}
+.board-screen[data-compact-command] #command-panel .hud-command-footer :is([data-phone-extra],[role="group"] > p,[role="group"] > strong,#provision-decay-warning) {display:none;}
+.board-screen[data-compact-command] .hud-command-footer .phone-empty:not([hidden]) {background:var(--hud-inset);border:1px solid var(--hud-border);min-width:0;}
+.board-screen[data-compact-command] .hud-command-footer [hidden] {display:none!important;}
+.board-screen[data-compact-command] .phone-command-overflow {display:none;}
+.board-screen[data-compact-command][data-phone-more] .phone-command-overflow {
+  display:grid; position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+  width:min(420px,90%); max-height:60%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  padding:6px; overflow:auto; z-index:25; background:var(--hud-surface); border:1px solid var(--hud-border);
+}
+.board-screen[data-compact-command] .phone-command-overflow button {min-height:36px; white-space:normal;}
+.board-screen[data-compact-command] > .phone-operation-status:not([hidden]),
+.board-screen[data-compact-command] > #online-battle-status:not([hidden]) {
+  position:absolute; bottom:42px; left:4px; max-width:min(70%,560px); max-height:22%; overflow:auto;
+  padding:3px 6px; z-index:12; font-size:12px; background:var(--hud-surface); border:1px solid var(--hud-border);
+}
+.board-screen[data-compact-command] > #online-battle-status:not([hidden]) {bottom:auto; top:38px; right:4px; left:auto;}
+.board-screen[data-master-top-minimised] .battlefield-map-frame > #victory-result:not(:empty) {
+  position:absolute; top:4px; left:50%; transform:translateX(-50%); z-index:15; max-width:90%;
+  margin:0; padding:3px 8px; background:var(--hud-inset); border:1px solid var(--hud-gold); pointer-events:none;
+}
+@media (orientation:landscape) {
+  .board-screen[data-mobile-proportional][data-compact-command]:not([data-spectator]) #command-panel .hud-command-footer {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(4,minmax(36px,1fr)); height:auto;
+  }
+  .board-screen[data-mobile-proportional][data-compact-command] #command-panel .hud-command-footer [data-phone-slot="1"] {grid-column:1;grid-row:1;}
+  .board-screen[data-mobile-proportional][data-compact-command] #command-panel .hud-command-footer [data-phone-slot="2"] {grid-column:1;grid-row:2;}
+  .board-screen[data-mobile-proportional][data-compact-command] #command-panel .hud-command-footer [data-phone-slot="3"] {grid-column:1;grid-row:3;}
+  .board-screen[data-mobile-proportional][data-compact-command] #command-panel .hud-command-footer :is([data-phone-slot="4"],.phone-more) {grid-column:1;grid-row:4;}
+}
+
+/* Wrapped explanatory text is copied into the existing live status readout,
+   never allocated a command slot. Keep the expanded layout's wrappers intact. */
+.board-screen:is([data-compact-command],[data-phone-hud]) #command-panel .hud-command-footer [role="group"] > .patch-info-wrap {display:none!important;}
+.board-screen[data-compact-command] #command-panel .hud-command-footer :is(#command-turn-actions,.faction-actions,#operation-controls,#attack-controls,#charge-controls,#movement-controls,#chain-charge-prompt):not([hidden]) {display:contents!important;}
+.board-screen[data-compact-command]:not([data-proportional-hud]):not([data-spectator]) #command-panel .hud-command-footer {
+  display:grid; flex:none; height:44px; min-height:44px; max-height:44px; padding:2px;
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);overflow:auto;
+}
+.board-screen[data-compact-command]:not([data-proportional-hud]) #command-panel .hud-command-footer :is(button[data-phone-slot],button.phone-more):not([hidden]) {
+  min-height:0; height:100%; max-height:100%; font-size:11px;
+}
+
+/* Shared map preview and placement. Keep the same viewport and camera controls. */
+.deployment-bar, .deployment-dock, .placement-actions { display:none }
+.board-screen[data-proportional-hud]:not(.is-playing) {
+  --rail:clamp(52px,7dvh,72px);
+  --tray:clamp(100px,14dvh,146px);
+  & .battlefield-workspace {
+    grid-template-rows:var(--rail) minmax(0,1fr) var(--tray) !important;
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  & :is(.proportional-top,.battlefield-sidebar,.hud-command-footer,.mobile-hud-info) { display:none !important }
+  & .battlefield-map-frame {grid-area:2 / 1; min-width:0}
+  & :is(.deployment-bar,.deployment-dock) {
+    display:flex; align-items:center; gap:8px; padding:4px 8px; min-width:0;
+    background:var(--hud-inset); border:1px solid #927751; border-radius:4px; overflow:auto;
+  }
+  & .deployment-bar {grid-area:1 / 1}
+  & .deployment-bar strong {font: bold 1.15rem var(--ui-font); color:#ffd18c}
+  & .deployment-players {display:flex; flex:1; min-width:0; overflow:auto; height:100%}
+  & .deployment-players div {flex:1; min-width:110px; display:grid; align-content:center; text-align:center;
+    border-left:1px solid #586474; font-size:14px; color:#efaa85}
+  & .deployment-players div:nth-child(2) {color:#9aceff}
+  & .deployment-players div:nth-child(3) {color:#badc94}
+  & .deployment-players div:nth-child(4) {color:#deace6}
+  & .deployment-players .current {background:#533127;box-shadow:inset 0 0 0 1px #efbd74}
+  & .deployment-players span {color:#fff; font-size:12px}
+  & .deployment-dock {grid-area:3 / 1; justify-content:safe center}
+  & .deployment-dock #review-armies:not([hidden]) {display:block; width:auto; padding:10px 22px}
+  & .deployment-dock :is(.hud-faction-region,.faction-panels) {display:contents !important}
+  & .deployment-dock .unit-toolbar:not(.is-active),
+  & .deployment-dock .unit-toolbar > :is(.ap-display,.faction-winter,.faction-supply,.faction-state,.faction-actions,.faction-heading) {display:none !important}
+  & .deployment-dock .unit-toolbar.is-active {
+    display:grid !important; grid-template-columns:minmax(88px,1fr) auto auto;
+    grid-template-rows:auto minmax(0,1fr); align-items:center; gap:4px 10px;
+    height:100%; min-width:0; max-height:none; flex:1; margin:0; padding:0; overflow:auto;
+  }
+  & .deployment-dock .turn-status {display:block; grid-area:1 / 1 / 2 / -1; margin:0; font-size:14px}
+  & .deployment-dock .deployment-roster:not([hidden]) {display:flex; grid-area:2 / 1; flex-wrap:nowrap; overflow:auto; padding:3px; max-height:100%}
+  & .deployment-dock button {min-height:40px; width:auto; flex:none; white-space:nowrap}
+  & .deployment-dock .unit-source[aria-pressed=true] {outline:2px solid #ffc45d}
+  & .placement-actions {display:flex; align-items:center; gap:6px; grid-area:2 / 2}
+  & .placement-actions strong {color:#ffd18c}
+  & .deployment-dock .ready {grid-area:2 / 3}
+  @media(max-width:850px) {
+    --tray:132px;
+    & .deployment-bar strong {display:none}
+    & .deployment-players div {font-size:12px;min-width:98px}
+    & .deployment-dock .unit-toolbar.is-active {grid-template-columns:1fr auto; grid-template-rows:auto auto auto; gap:3px}
+    & .deployment-dock .deployment-roster:not([hidden]) {grid-column:1/-1}
+    & .deployment-dock .ready {grid-area:3/2}
+    & .placement-actions {grid-area:3/1; font-size:12px; overflow:auto}
+    & .deployment-dock button {font-size:12px; padding:4px}
+    & .deployment-dock .turn-status {font-size:12px}
+  }
+}
+.board-screen .deployment-bar > button {width:auto; min-width:54px; min-height:40px; flex:none; text-align:center}
+.board-screen .deployment-bar .deployment-players div {overflow-wrap:anywhere}
+.board-screen .deployment-dock .unit-source img {width:32px;height:32px;object-fit:contain;vertical-align:middle;pointer-events:none}
+.placement-preview {position:fixed; z-index:100; opacity:.68; pointer-events:none; display:grid; place-items:center; background:#ffcc6044; outline:2px solid #ffd17c; color:white; text-shadow:0 1px 3px black}
+.placement-preview img {width:100%;height:100%;object-fit:contain}
+.placement-preview:has(img) span {display:none}
+@media(max-width:600px){
+  .board-screen[data-proportional-hud]:not(.is-playing) .deployment-players div {min-width:0; font-size:11px; line-height:1.1}
+  .board-screen[data-proportional-hud]:not(.is-playing) .deployment-players span {font-size:10px}
+  .board-screen[data-proportional-hud]:not(.is-playing) .deployment-dock button {font-size:11px}
+  .board-screen[data-proportional-hud]:not(.is-playing) .placement-actions {gap:3px;font-size:11px}
+  .board-screen[data-proportional-hud]:not(.is-playing) {--rail:72px;--tray:146px}
+}
+@media(max-height:500px) {
+  .board-screen[data-proportional-hud]:not(.is-playing) {--rail:44px;--tray:99px}
+  .board-screen[data-proportional-hud]:not(.is-playing) .camera-controls {flex-wrap:nowrap;overflow:auto}
+  .board-screen[data-proportional-hud]:not(.is-playing) .deployment-dock button {min-height:32px;padding:2px}
+  .board-screen .deployment-dock .unit-source img {height:22px}
+}
+
+/* The adjacent live faction panel already shows turn, AP and Supply. */
+.board-screen[data-phone-hud] .proportional-top:has(.unit-toolbar.is-active) #season-indicator[data-season="summer"] #season-turn {
+  display:none;
+}
+.board-screen[data-phone-hud] #season-mode { color:var(--hud-gold); }
+.board-screen[data-phone-hud] .phone-battle-info .patch-info-button { min-width:44px; }
+
+.board-screen[data-proportional-hud][data-master-top-minimised] .battlefield-brand {
+  font-size:clamp(14px,1.08vw,22px); white-space:nowrap;
+}
+
+/* Preserve the same camera frame while reading and inspecting. */
+.board-screen[data-briefing] { visibility: hidden; }
+.board-screen[data-briefing] .battlefield-map-frame {
+  visibility: visible;
+  position: fixed;
+  inset: 0 0 74px;
+  height: auto !important;
+  width: auto;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto !important;
+  background: #19171d;
+  z-index: 100;
+}
+.board-screen[data-briefing] .battlefield-map-frame .battlefield-viewport {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.board-screen[data-briefing] .battlefield-map-frame .camera-controls {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  position: static;
+  gap: 6px;
+  padding: 4px;
+}
+.board-screen[data-briefing] .camera-controls > * { display: none !important; }
+.board-screen[data-briefing] :is(#camera-out,#camera-in,#camera-fit,#camera-zoom) { display: inline-block !important; }
+/* The phone HUD moves this same toolbar out of the map frame. */
+.board-screen[data-briefing] .proportional-top > .camera-controls {
+  visibility: visible;
+  display: flex !important;
+  position: fixed;
+  inset: 6px 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  z-index: 101;
+  background: #19171dee;
+}
+
+/* Portrait play shares the desktop HUD palette. */
+.portrait-play { display:none }
+.board-screen[data-phone-hud][data-proportional-hud][data-portrait-play] {
+  --phone-hud-strip:20%;
+  & .battlefield-workspace { grid-template-rows:0 80% 20% }
+  & :is(.proportional-top,.battlefield-sidebar,.phone-command-overflow) {display:none!important}
+  & .phone-battle-info {inset:78px 5px 20%}
+  & .portrait-play {
+    display:grid; position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    grid-template:80% 20% / 1fr 1fr; pointer-events:none; z-index:18;
+    color:var(--hud-text); font-size:clamp(12px,3.5vw,16px);
+    & [hidden] {display:none!important}
+    & section {pointer-events:auto; padding:5px; min-width:0; overflow:auto; box-sizing:border-box;
+      background:var(--hud-surface); border:2px solid var(--hud-rim); border-radius:13px;
+      box-shadow:inset 0 0 0 2px #ffffff0e,0 2px 6px #0006}
+    & button {min-width:0; min-height:44px; margin:0; padding:3px; font:inherit; font-weight:bold;
+      line-height:1.1; color:var(--hud-text); background:var(--hud-surface); border:2px solid var(--hud-rim);
+      border-radius:11px; pointer-events:auto; box-shadow:inset 0 0 0 2px #ffffff0e}
+    & button:disabled {opacity:.58}
+    & button:is(:active,[aria-expanded=true]) {color:#ffd78c;border-color:#efbb79}
+    & nav {grid-area:1/1/2/3; display:flex; justify-content:space-around; align-self:start; padding:6px 0}
+    & nav button {display:block; border-image:none; background:none; box-shadow:none!important; border:0!important; color:white; text-shadow:0 1px 3px black,1px 1px 2px black; width:24%; font-size:13px}
+    & i {display:grid;place-items:center; width:41px;height:41px;margin:0 auto 3px; border-radius:50%;font:23px serif;
+      color:#ffe1a5; background:var(--hud-surface);border:2px solid var(--hud-rim);box-shadow:0 2px 4px #0008,inset 0 0 0 2px #ffffff18}
+    & .portrait-score {grid-area:2/1; padding:6px 9px;display:flex;flex-direction:column;justify-content:space-evenly;gap:3px}
+    & strong {color:#efc085; text-align:center}
+    & :is(.portrait-score,.portrait-report) div {display:flex;justify-content:space-between;gap:5px}
+    & .portrait-score div + div {border-top:1px solid #96776555;padding-top:3px}
+    & b {color:#ffda9b;font-variant-numeric:tabular-nums}
+    & .portrait-grid,.portrait-reserve {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    & .portrait-grid {grid-area:2/2;grid-template-rows:repeat(2,1fr)}
+    & :is(.portrait-grid,.portrait-reserve) button {font-size:clamp(11px,3.2vw,16px);overflow-wrap:anywhere}
+    & .portrait-reserve {grid-area:1/2;align-self:end;margin:0 4px 6px;max-height:65%}
+    & .portrait-reserve button:only-child {grid-column:span 2}
+    & .portrait-report {grid-area:1/1/2/3;align-self:start;justify-self:center;width:min(92%,390px);
+      margin-top:78px;max-height:calc(100% - 88px);padding:14px 18px;font-size:15px;line-height:1.5}
+    & .portrait-report h3 {margin:9px 0 4px;border-bottom:1px solid var(--hud-rim)}
+    & .portrait-report button {width:100%;margin-top:10px}
+  }
+}
+.board-screen[data-portrait-play] .portrait-play {
+  & .portrait-unit {grid-area:1/1/2/3;align-self:end;justify-self:center;display:flex;gap:6px;margin-bottom:12px}
+  & .portrait-unit button {width:clamp(92px,29vw,130px)}
+  & .portrait-prompt {grid-area:1/1/2/3;align-self:end;justify-self:center;margin-bottom:12px;
+    background:var(--hud-surface);color:#ffda9b;border:1px solid var(--hud-rim);border-radius:9px;padding:10px}
+}
+.board-screen[data-portrait-play] .portrait-play {
+  & .portrait-score {font-size:clamp(14px,4vw,19px);font-weight:bold}
+  & .portrait-score div {align-items:center;flex:1}
+  & .portrait-report summary {display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}
+}
+.board-screen[data-portrait-play] .portrait-play {
+  & nav button span {display:inline-block;padding:3px 6px;border-radius:7px;background:rgba(18,14,22,.30);color:#fff8e9}
+  & .portrait-report summary {color:#ffda9b;font-weight:bold}
+  & .portrait-report details[open] {padding:0 8px 6px;background:#0003;border-radius:8px}
+}
+
+/* Keep the two portraits mounted while the combat panel changes phase. */
+#portrait-combat-resources {display:none}
+body:has(.board-screen[data-portrait-play]) #battle-dialog[open] {
+  width:calc(100vw - 12px);max-width:520px;max-height:96dvh;overflow:auto;
+  padding:9px;box-sizing:border-box;margin:2dvh auto auto;
+  & .battle-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+  & .battle-side {min-width:0;min-height:0;padding:4px;gap:3px;justify-content:flex-start;display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  & .battle-terrain {font-size:11px;line-height:1.2;gap:2px;min-height:50px;align-content:start;box-sizing:border-box}
+  & .battle-terrain .battle-terrain-effect {font-size:11px;line-height:1.2}
+  & .battle-terrain small {padding:1px 3px}
+  & .combat-portrait:not([hidden]) {display:flex;height:clamp(60px,13dvh,120px);flex:none;align-items:center;justify-content:center}
+  & .combat-portrait img {max-width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+  & .battle-unit-card {margin:0;width:100%;box-sizing:border-box}
+  & .combat-resource-bar {display:block;min-height:0;padding:6px;text-align:center}
+  & #portrait-combat-resources {display:block;color:#ffda9b;font-weight:bold;font-size:16px}
+  & :is(#battle-resources,#combat-projected-resources,#attack-dice-cost) {display:none}
+  & .combat-preview-panel {gap:4px}
+  & .combat-preview-panel h3 {min-height:0;font-size:12px}
+  & .combat-preview-panel small {min-height:0}
+  & .battle-commit {grid-template-columns:minmax(0,1fr);gap:5px}
+  & .battle-commit .battle-footer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0}
+  & .battle-footer button {min-width:0;padding:4px;font-size:13px}
+  & #battle-odds {margin:0;font-size:15px}
+  &:has(#roll-attacker:enabled) > :is(.combat-engine-step,.battle-footer) {display:none}
+  &:has(#roll-attacker:disabled) > :is(.combat-resource-bar,#attack-pool,.battle-commit,.patch-info-wrap:has(.combat-context-line)) {display:none}
+}
+body:has(.board-screen[data-portrait-play]) #battle-dialog[open] {
+  & > .gameplay-menu-button {position:absolute;top:6px;right:8px;margin:0}
+  & .combat-heading {min-height:44px;padding-right:65px;align-content:center}
+  & > .patch-info-wrap:has(.combat-context-line) {float:right;margin:0 0 0 4px}
+  & .combat-resource-bar {min-height:44px;box-sizing:border-box;align-content:center}
+  & #attack-pool {clear:both}
+  &[data-cinematic-local] #roll-attacker {grid-column:1/-1}
+  &:has(#roll-attacker:disabled) #battle-title {font-size:0}
+  &:has(#roll-attacker:disabled) #battle-title::after {content:"Resolution";font-size:16px}
+  @media (max-height:780px) {
+    & .combat-portrait:not([hidden]) {height:clamp(52px,10dvh,78px)}
+    & .battle-unit-card .card-stats {margin:0}
+    & .battle-commit {padding:3px 0}
+  }
+}
+
+/* Portrait selection uses a separate visual state until a command is confirmed. */
+.board-screen[data-portrait-play]:is([data-select-command], [data-tactical-highlight], [data-operation="combat"]:not([data-assault-spent])) .board td:not(.attack-target,.in-range,.portrait-attacker,:has(.unit[aria-pressed=true])) {
+  filter:brightness(.6);
+}
+.board-screen[data-portrait-play] .board td.portrait-attacker {box-shadow:inset 0 0 0 3px #ffcd75}
+
+/* Mobile disclosures retain their native buttons and accessible names. */
+@media (orientation:portrait) and (max-width:760px) and (any-pointer:coarse) {
+  body:has(.board-screen) {
+    & button:is(.patch-info-button,.army-card-toggle,.rule-tooltip-info,#unit-card-info,#combat-probability-details,.combat-modifier-button),
+    & .portrait-report summary {
+      text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+      color:#ffda9b;cursor:pointer;min-height:44px;
+    }
+    & button:is(.patch-info-button,.army-card-toggle,.rule-tooltip-info,#unit-card-info,#combat-probability-details,.combat-modifier-button) {
+      background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+      padding:0!important;margin:0;min-width:44px!important;min-height:44px!important;
+      align-items:center;justify-content:center;vertical-align:middle;
+    }
+    & button:is(.patch-info-button,.army-card-toggle,#unit-card-info,#combat-probability-details):not([hidden]) {
+      display:inline-flex;width:auto;
+    }
+    & button:is(.patch-info-button,.army-card-toggle,.rule-tooltip-info,#unit-card-info,#combat-probability-details) {
+      font-size:0!important;gap:0;
+      &::after {content:"Info";font-size:13px;text-decoration:underline;text-underline-offset:3px}
+    }
+    & :is(.army-card-toggle,#unit-card-info)::after {content:"Card"}
+    & #battle-dialog #battle-odds-grade {display:none}
+    & #battle-dialog #combat-probability-details::after {content:attr(data-grade);font-size:15px}
+    & #battle-dialog .combat-modifier-button {margin:auto}
+    & .portrait-report details[open] summary {text-decoration-style:double}
+  }
+}
+
+/* Spring AP presentation; scoped to the existing seasonal dialog. */
+#season-dialog[data-season="spring"] .spring-ap-focus .phase-row { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+#season-dialog[data-season="spring"] .spring-ap-focus .phase-row strong { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:clamp(24px,5vw,36px); line-height:1.15; }
+#season-dialog[data-season="spring"] .spring-ap-focus .phase-dice { display:flex; justify-content:center; gap:12px; }
+#season-dialog[data-season="spring"] .spring-ap-focus .phase-dice .spring-die { width:64px; height:64px; padding:8px; font-size:24px; }
+#season-dialog[data-season="spring"] .spring-ap-focus .phase-dice .spring-die .pip { width:9px; height:9px; }
+#season-dialog[data-season="spring"] .spring-season-footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+#season-dialog[data-season="spring"] .spring-logistics-view { display:grid; grid-template-rows:auto auto minmax(64px,1fr) auto auto; gap:8px; min-height:0; }
+#season-dialog .spring-logistics-resources { border:1px solid #78655c; border-radius:5px; padding:8px; }
+#season-dialog .spring-logistics-resources p { margin:4px 0; }
+#season-dialog .spring-logistics-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+#season-dialog .spring-logistics-tabs button[aria-pressed="true"] { background:var(--hud-gold,#e0bd88); color:var(--hud-ink,#251b19); }
+#season-dialog .spring-logistics-conversion { display:grid; place-items:center; text-align:center; border:1px solid #78655c; border-radius:5px; min-height:64px; margin:0; }
+
+#season-dialog .spring-execution-view { display:grid; grid-template-rows:auto minmax(48px,1fr) auto; gap:8px; height:min(360px,55dvh); min-height:0; }
+#season-dialog .spring-execution-resources { border:1px solid #78655c; border-radius:5px; padding:8px; }
+#season-dialog .spring-execution-resources p { margin:4px 0; }
+#season-dialog .spring-execution-actions { border:1px solid #78655c; border-radius:5px; padding:8px; overflow:auto; min-height:0; }
+#season-dialog[data-redeployment-view] .spring-execution-actions { height:min(140px,25dvh); display:grid; align-content:start; gap:4px; }
+#season-dialog .spring-execution-footer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+
+#season-dialog .spring-forced-harvest { display:grid; align-content:center; justify-items:center; gap:8px; text-align:center; }
+#season-dialog .spring-harvest-selector { display:grid; grid-template-columns:44px minmax(64px,1fr) 44px; align-items:center; gap:8px; }
+#season-dialog .spring-harvest-selector strong { font-size:24px; }
+
+#season-dialog[data-spring-inspection] { position:fixed; inset:auto 8px 8px auto; margin:0; width:auto; max-width:calc(100vw - 16px); padding:8px; }
+#season-dialog[data-spring-inspection] > :not(#season-body) { display:none !important; }
+#season-dialog[data-spring-inspection] #season-body { padding:0; margin:0; }
+
+/* Keep network action targets in DOM without exposing legacy controls. */
+#season-dialog[data-season="spring"] #spring-resupply,
+#season-dialog[data-season="spring"] #spring-redeploy-open,
+#season-dialog[data-season="spring"] > [data-online-view-board] { display:none !important; }
+#season-dialog[data-season="spring"][data-logistics-view] .battle-footer { display:none !important; }
+#season-dialog[data-season="spring"] .spring-season-footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+/* Shared screen-fitted logistics body dimensions. */
+#season-dialog:is([data-logistics-view],[data-redeployment-view]) #season-body { height:min(360px,55dvh); min-height:0; box-sizing:border-box; overflow:auto; }
+#season-dialog .spring-logistics-view,#season-dialog .spring-execution-view { height:100%; box-sizing:border-box; }
+#season-dialog[data-redeployment-view] #season-body { display:flex; flex-direction:column; gap:8px; }
+#season-dialog[data-redeployment-view] .spring-execution-actions { flex:1 1 auto; height:auto; min-height:44px; }
+
+.board td.raided > .raid-marker {
+  position: absolute;
+  inset: auto 2% 2%;
+  z-index: calc(var(--vr-row-depth, 2) + 5);
+  pointer-events: none;
+  background: #512718;
+  border: 1px solid #efc876;
+  color: #fff4db;
+  font: bold clamp(8px, 1vw, 12px) system-ui;
+  text-align: center;
+}
