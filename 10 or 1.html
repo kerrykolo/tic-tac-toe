@@ -21,9 +21,8 @@
   button { font:inherit; font-weight:600; font-size:15px; padding:9px 16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; transition:background .12s,border-color .12s; }
   button:hover:not(:disabled) { background:#f0f3f6; border-color:#c3ccd5; }
   button:disabled { opacity:.5; cursor:default; }
-  button.primary, #startCoop, #again, #submitBtn, #commitBidBtn { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.primary:hover:not(:disabled), #startCoop:hover:not(:disabled), #again:hover:not(:disabled), #submitBtn:hover:not(:disabled), #commitBidBtn:hover:not(:disabled) { background:#0858b8; border-color:#0858b8; }
-  button.selected { background:#ddf4ff; border-color:var(--accent); color:var(--accent); }
+  button.primary, #startCoop, #again, #submitBtn { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover:not(:disabled), #startCoop:hover:not(:disabled), #again:hover:not(:disabled), #submitBtn:hover:not(:disabled) { background:#0858b8; border-color:#0858b8; }
   h2 { font-size:18px; font-weight:600; color:var(--ink); margin:0; }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
   .help { color:var(--muted); font-size:14px; margin:10px 2px 0; line-height:1.5; }
@@ -31,7 +30,7 @@
 
   .die-banner { display:flex; align-items:center; justify-content:center; gap:10px; background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-weight:600; flex-wrap:wrap; }
   .tie-banner { background:#fff8c5; border:1px solid #d4a72c; color:#573b00; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-weight:600; text-align:center; }
-  .locked-tag { font-size:12px; padding:3px 9px; border-radius:999px; background:#ddf4ff; color:var(--accent); font-weight:700; }
+  .locked-tag { font-size:12px; padding:4px 10px; border-radius:999px; background:#ddf4ff; color:var(--accent); font-weight:700; }
   .op-badge { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; background:#fff; border:1px solid var(--line); font-size:18px; font-weight:700; }
   .hand { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0 14px; }
   .playing-card { width:72px; height:96px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; font-weight:700; cursor:pointer; user-select:none; border:2px solid transparent; transition:transform .1s, box-shadow .1s; }
@@ -41,7 +40,7 @@
   .playing-card.gold   { background:#fff8d6; border-color:#bf8700; color:#6e4b00; }
   .playing-card .color-tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
   .playing-card.used { opacity:.35; transform:none; }
-  .bid-box { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .bid-box { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; text-align:center; }
   .eq-panel { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
   .eq-title { font-size:14px; font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
   .slots { display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap; }
@@ -55,7 +54,7 @@
   .result-pill.ok { background:#dafbe1; color:#1a7f37; }
   .result-pill.bust { background:#ffebe9; color:#cf222e; }
   .result-pill.empty { background:#eaeef2; color:var(--muted); }
-  .round-log { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; text-align:left; font-size:14px; line-height:1.6; max-width:520px; width:100%; }
+  .round-log { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; text-align:left; font-size:14px; line-height:1.6; max-width:540px; width:100%; }
   .section-label { font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:6px 0; text-align:center; }
 </style>
 </head>
@@ -68,7 +67,7 @@
 
   <div class="hud">
     <div>Round: <span id="roundNum">1</span></div>
-    <div>Score: <span id="score">0</span></div>
+    <div>Score: <span id="score">0</span> / 3</div>
     <div>Bid: <span id="bidHud">—</span></div>
     <div id="friend" class="hidden"></div>
   </div>
@@ -80,25 +79,23 @@
       <div class="die-banner">
         <span>Rolled Dice Ops:</span>
         <div id="dieOps" class="row"></div>
-        <span style="color:var(--muted);font-size:13px;">(stay in 1–10 · closest wins, not max/min)</span>
+        <span style="color:var(--muted);font-size:13px;">(valid: 1–10 · / = float)</span>
       </div>
 
       <div class="section-label">Your Cards</div>
       <div id="handArea" class="hand"></div>
 
       <div id="bidSection" class="bid-box">
-        <div class="eq-title">
-          <span>1. Pick &amp; commit your bid (cannot be changed after committing)</span>
-          <span id="bidStatus" class="locked-tag hidden">Committed</span>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <button id="bidHigh" data-bid="HIGH">HIGH (closest to 10) · 1 pt</button>
-          <button id="bidLow" data-bid="LOW">LOW (closest to 1) · 1 pt</button>
+        <div class="section-label" style="margin-bottom:10px;">1. Pick your bid (disappears &amp; locks on click)</div>
+        <div class="row">
+          <button id="bidHigh" data-bid="HIGH">HIGH (10) · 1 pt</button>
+          <button id="bidLow" data-bid="LOW">LOW (1) · 1 pt</button>
           <button id="bidBoth" data-bid="BOTH">BOTH (10 &amp; 1) · 2 pts</button>
         </div>
-        <div class="row">
-          <button id="commitBidBtn">Commit Bid</button>
-        </div>
+      </div>
+
+      <div id="lockedBidBar" class="row hidden" style="margin-bottom:12px;">
+        <span id="bidStatus" class="locked-tag">Locked Bid: HIGH</span>
       </div>
 
       <div id="eqSection" class="hidden">
@@ -106,7 +103,7 @@
 
         <div id="eqHighBox" class="eq-panel hidden">
           <div class="eq-title">
-            <span>HIGH Equation (Closest to 10)</span>
+            <span>HIGH Equation (Target: 10)</span>
             <span id="highRes" class="result-pill empty">Incomplete</span>
           </div>
           <div id="highSlots" class="slots"></div>
@@ -114,7 +111,7 @@
 
         <div id="eqLowBox" class="eq-panel hidden">
           <div class="eq-title">
-            <span>LOW Equation (Closest to 1)</span>
+            <span>LOW Equation (Target: 1)</span>
             <span id="lowRes" class="result-pill empty">Incomplete</span>
           </div>
           <div id="lowSlots" class="slots"></div>
@@ -152,9 +149,9 @@
   </div>
 
   <p class="help">
-    Cards: 1–6 in Bronze (1), Silver (2), and Gold (3) for tie-breakers.<br>
-    See the dice and cards first, choose HIGH / LOW / BOTH, and commit—once committed, your bid is locked.<br>
-    Float division; final value must stay in 1–10 (no busting). Closest distance to 10 or 1 wins by decimal place, then card color.
+    First to 3 points wins immediately.<br>
+    BOTH earns +2 pts if both sides win (instant match win at 3+). First BOTH miss gives 0 pts and unlocks a second try; losing a second-try BOTH costs -1 pt (floor 0).<br>
+    Different bids compare closeness decimal-by-decimal. A 2-player draw on LOW forces a sudden-death HIGH bid (and vice versa).
   </p>
 </div>
 
@@ -166,7 +163,7 @@ const send = m => {
   window.parent.postMessage({ t: 'send', d }, '*');
 };
 
-const TARGET_HIGH = 10, TARGET_LOW = 1, MIN_VALID = 1, MAX_VALID = 10, MAX_ROUNDS = 5;
+const TARGET_HIGH = 10, TARGET_LOW = 1, MIN_VALID = 1, MAX_VALID = 10, WIN_SCORE = 3, MAX_ROUNDS = 10;
 const MAX_DECIMALS = 6, FLOAT_EPS = 1e-9;
 const COLOR_VALUE = { bronze: 1, silver: 2, gold: 3 };
 const OP_LABEL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
@@ -182,7 +179,7 @@ let myIndex = 0;
 let myDisplay = 'Player', friendDisplay = 'Friend';
 
 let draft = {
-  bid: 'HIGH',
+  bid: null,
   bidCommitted: false,
   activeTarget: 'HIGH',
   highCards: [null, null, null, null],
@@ -302,9 +299,10 @@ function solveBest(hand, dieFace, target) {
 function newGame(names) {
   const deck = createDeck();
   const dieFace = rollDie();
-  const players = names.map((name, i) => ({
+  const players = names.map((name) => ({
     name,
     score: 0,
+    bothMissCount: 0,
     hand: deck.splice(0, 4),
     submission: null
   }));
@@ -312,13 +310,25 @@ function newGame(names) {
     round: 1,
     phase: 'playing',
     tieTarget: null,
+    winnerIdx: null,
     dieFace,
     players,
     lastSummary: ''
   };
 }
 
+function checkMatchWinner() {
+  const hit = game.players.findIndex(p => p.score >= WIN_SCORE);
+  if (hit !== -1) {
+    game.winnerIdx = hit;
+    game.phase = 'over';
+    return true;
+  }
+  return false;
+}
+
 function startNextRound() {
+  if (checkMatchWinner()) return;
   if (game.round >= MAX_ROUNDS) {
     game.phase = 'over';
     return;
@@ -371,10 +381,10 @@ function resolveTiebreak() {
   const lines = [`<strong>Sudden-Death (${targetKey} ${targetNum})</strong>`];
 
   game.players.forEach((p, idx) => {
-    const earned = winners.size === 1 && winners.has(idx) ? 1 : 0;
-    p.score += earned;
+    const delta = winners.size === 1 && winners.has(idx) ? 1 : 0;
+    p.score = Math.max(0, p.score + delta);
     const r = pool[idx].res;
-    lines.push(`<strong>${p.name}</strong> (${targetKey}=${r.valid ? fmtNum(r.value) : 'BUST'}) → <strong>+${earned} pt${earned === 1 ? '' : 's'}</strong>`);
+    lines.push(`<strong>${p.name}</strong> (${targetKey}=${r.valid ? fmtNum(r.value) : 'BUST'}) → <strong>${delta >= 0 ? '+' : ''}${delta} pt</strong> (total ${p.score})`);
   });
 
   if (winners.size !== 1) {
@@ -383,28 +393,29 @@ function resolveTiebreak() {
 
   game.lastSummary = lines.join('<br>');
   game.tieTarget = null;
+  if (checkMatchWinner()) {
+    game.lastSummary += `<br><strong>${game.players[game.winnerIdx].name} reached ${WIN_SCORE} pts and wins!</strong>`;
+  }
   game.phase = 'result';
 }
 
 function resolveRound() {
   const highPool = [];
   const lowPool = [];
-  const bothOk = {};
+  const evals = game.players.map(p => {
+    const sub = p.submission || { bid: 'HIGH', highCards: [], lowCards: [] };
+    const h = (sub.bid === 'HIGH' || sub.bid === 'BOTH')
+      ? evalEquation(sub.highCards, game.dieFace, TARGET_HIGH)
+      : null;
+    const l = (sub.bid === 'LOW' || sub.bid === 'BOTH')
+      ? evalEquation(sub.lowCards, game.dieFace, TARGET_LOW)
+      : null;
+    return { bid: sub.bid, h, l };
+  });
 
-  game.players.forEach((p, idx) => {
-    const sub = p.submission;
-    if (!sub) return;
-    if (sub.bid === 'HIGH') {
-      highPool.push({ idx, res: evalEquation(sub.highCards, game.dieFace, TARGET_HIGH) });
-    } else if (sub.bid === 'LOW') {
-      lowPool.push({ idx, res: evalEquation(sub.lowCards, game.dieFace, TARGET_LOW) });
-    } else if (sub.bid === 'BOTH') {
-      const h = evalEquation(sub.highCards, game.dieFace, TARGET_HIGH);
-      const l = evalEquation(sub.lowCards, game.dieFace, TARGET_LOW);
-      bothOk[idx] = h.valid && l.valid;
-      highPool.push({ idx, res: h });
-      lowPool.push({ idx, res: l });
-    }
+  evals.forEach((ev, idx) => {
+    if (ev.h) highPool.push({ idx, res: ev.h });
+    if (ev.l) lowPool.push({ idx, res: ev.l });
   });
 
   const highWin = findSideWinners(highPool);
@@ -419,36 +430,66 @@ function resolveRound() {
     return;
   }
 
+  let crossWinner = null;
+  if (
+    game.players.length === 2 &&
+    evals[0].bid !== evals[1].bid &&
+    evals[0].bid !== 'BOTH' &&
+    evals[1].bid !== 'BOTH'
+  ) {
+    const r0 = evals[0].bid === 'HIGH' ? evals[0].h : evals[0].l;
+    const r1 = evals[1].bid === 'HIGH' ? evals[1].h : evals[1].l;
+    const cmp = compareEval(r0, r1);
+    if (cmp < 0) crossWinner = 0;
+    else if (cmp > 0) crossWinner = 1;
+  }
+
   const lines = [];
   game.players.forEach((p, idx) => {
-    const sub = p.submission;
-    let earned = 0;
-    if (sub.bid === 'HIGH' && highWin.has(idx)) earned = 1;
-    if (sub.bid === 'LOW' && lowWin.has(idx)) earned = 1;
-    if (sub.bid === 'BOTH' && bothOk[idx] && highWin.has(idx) && lowWin.has(idx)) earned = 2;
-    p.score += earned;
+    const ev = evals[idx];
+    let delta = 0;
+    let note = '';
 
-    const hText = (sub.bid === 'HIGH' || sub.bid === 'BOTH')
-      ? (() => {
-          const r = evalEquation(sub.highCards, game.dieFace, TARGET_HIGH);
-          return `HIGH=${r.valid ? fmtNum(r.value) : 'BUST'}`;
-        })()
-      : '';
-    const lText = (sub.bid === 'LOW' || sub.bid === 'BOTH')
-      ? (() => {
-          const r = evalEquation(sub.lowCards, game.dieFace, TARGET_LOW);
-          return `LOW=${r.valid ? fmtNum(r.value) : 'BUST'}`;
-        })()
-      : '';
-    const detail = [hText, lText].filter(Boolean).join(', ');
-    lines.push(`<strong>${p.name}</strong> (${sub.bid}: ${detail}) → <strong>+${earned} pt${earned === 1 ? '' : 's'}</strong>`);
+    if (ev.bid === 'BOTH') {
+      const hOk = ev.h && ev.h.valid && highWin.has(idx);
+      const lOk = ev.l && ev.l.valid && lowWin.has(idx);
+      if (hOk && lOk) {
+        delta = 2;
+      } else {
+        p.bothMissCount = (p.bothMissCount || 0) + 1;
+        if (p.bothMissCount >= 2) {
+          delta = -1;
+          note = ' (2nd BOTH miss: -1)';
+        } else {
+          delta = 0;
+          note = ' (1st BOTH miss: no penalty, 2nd try next time)';
+        }
+      }
+    } else if (crossWinner !== null) {
+      delta = crossWinner === idx ? 1 : 0;
+    } else if (ev.bid === 'HIGH') {
+      delta = highWin.has(idx) ? 1 : 0;
+    } else if (ev.bid === 'LOW') {
+      delta = lowWin.has(idx) ? 1 : 0;
+    }
+
+    p.score = Math.max(0, p.score + delta);
+
+    const parts = [];
+    if (ev.h) parts.push(`HIGH=${ev.h.valid ? fmtNum(ev.h.value) : 'BUST'}`);
+    if (ev.l) parts.push(`LOW=${ev.l.valid ? fmtNum(ev.l.value) : 'BUST'}`);
+    const sign = delta > 0 ? `+${delta}` : `${delta}`;
+    lines.push(`<strong>${p.name}</strong> (${ev.bid}: ${parts.join(', ')}) → <strong>${sign} pt${Math.abs(delta) === 1 ? '' : 's'}</strong>${note} (total ${p.score})`);
   });
 
   game.lastSummary = lines.join('<br>');
+  if (checkMatchWinner()) {
+    game.lastSummary += `<br><strong>${game.players[game.winnerIdx].name} reached ${WIN_SCORE} pts and wins!</strong>`;
+  }
   game.phase = 'result';
 }
 
-function resetDraft(forcedBid = 'HIGH', committed = false) {
+function resetDraft(forcedBid = null, committed = false) {
   draft = {
     bid: forcedBid,
     bidCommitted: committed,
@@ -515,8 +556,8 @@ function renderGame() {
   document.getElementById('roundNum').textContent = `${game.round} / ${MAX_ROUNDS}`;
   document.getElementById('score').textContent = me.score;
   document.getElementById('bidHud').textContent = draft.bidCommitted
-    ? (isTiebreak ? `TIE: ${game.tieTarget}` : `${draft.bid} (locked)`)
-    : `${draft.bid} (uncommitted)`;
+    ? (isTiebreak ? `TIE: ${game.tieTarget}` : draft.bid)
+    : 'Pick one';
 
   const friend = game.players.find((_, i) => i !== myIndex);
   const fe = document.getElementById('friend');
@@ -537,19 +578,17 @@ function renderGame() {
     tieBanner.classList.toggle('hidden', !isTiebreak);
     if (isTiebreak) tieBanner.textContent = game.lastSummary;
 
-    document.getElementById('bidSection').classList.toggle('hidden', isTiebreak);
-    document.getElementById('bidStatus').classList.toggle('hidden', !draft.bidCommitted);
+    document.getElementById('bidSection').classList.toggle('hidden', draft.bidCommitted || isTiebreak);
+    document.getElementById('lockedBidBar').classList.toggle('hidden', !draft.bidCommitted);
+    if (draft.bidCommitted) {
+      const retryLabel = draft.bid === 'BOTH' && (me.bothMissCount || 0) >= 1 ? ' (2nd try: -1 on miss)' : '';
+      document.getElementById('bidStatus').textContent = isTiebreak
+        ? `Sudden-Death Bid: ${draft.bid}`
+        : `Locked Bid: ${draft.bid}${retryLabel}`;
+    }
 
     const dieOps = document.getElementById('dieOps');
     dieOps.innerHTML = game.dieFace.ops.map(op => `<span class="op-badge">${OP_LABEL[op]}</span>`).join('');
-
-    ['bidHigh', 'bidLow', 'bidBoth'].forEach(id => {
-      const btn = document.getElementById(id);
-      btn.classList.toggle('selected', btn.dataset.bid === draft.bid);
-      btn.disabled = draft.bidCommitted || draft.submitted;
-    });
-    document.getElementById('commitBidBtn').disabled = draft.bidCommitted || draft.submitted;
-    document.getElementById('commitBidBtn').textContent = draft.bidCommitted ? 'Bid Committed' : 'Commit Bid';
 
     document.getElementById('eqSection').classList.toggle('hidden', !draft.bidCommitted);
 
@@ -608,12 +647,16 @@ function renderGame() {
     document.getElementById('resTitle').textContent = `Round ${game.round} Result`;
     document.getElementById('resLog').innerHTML = game.lastSummary;
     const isHost = mode !== 'guest';
+    const matchDone = game.winnerIdx !== null || game.round >= MAX_ROUNDS;
     document.getElementById('nextRoundBtn').classList.toggle('hidden', !isHost);
-    document.getElementById('nextRoundBtn').textContent = game.round >= MAX_ROUNDS ? 'Finish Match' : 'Next Round';
+    document.getElementById('nextRoundBtn').textContent = matchDone ? 'See Final Winner' : 'Next Round';
     document.getElementById('resWait').classList.toggle('hidden', isHost);
   } else if (game.phase === 'over') {
-    const summary = game.players.map(p => `${p.name}: ${p.score} pts`).join('   ·   ');
-    document.getElementById('final').textContent = summary;
+    const winnerLine = game.winnerIdx !== null
+      ? `Winner: ${game.players[game.winnerIdx].name} (${WIN_SCORE} pts) · `
+      : '';
+    const summary = game.players.map(p => `${p.name}: ${p.score} pts`).join(' · ');
+    document.getElementById('final').textContent = winnerLine + summary;
     const isHost = mode !== 'guest';
     document.getElementById('again').classList.toggle('hidden', !isHost);
     document.getElementById('overWait').classList.toggle('hidden', isHost);
@@ -626,7 +669,7 @@ function finishSubmissions() {
 }
 
 function submitTurn() {
-  if (!draft.bidCommitted) return;
+  if (!draft.bidCommitted || !draft.bid) return;
   const sub = {
     bid: draft.bid,
     highCards: draft.highCards,
@@ -650,19 +693,13 @@ function submitTurn() {
   document.getElementById(id).onclick = () => {
     if (draft.bidCommitted || draft.submitted || (game && game.phase === 'tiebreak')) return;
     draft.bid = document.getElementById(id).dataset.bid;
+    draft.bidCommitted = true;
     draft.activeTarget = draft.bid === 'LOW' ? 'LOW' : 'HIGH';
     draft.highCards = [null, null, null, null];
     draft.lowCards = [null, null, null, null];
     renderGame();
   };
 });
-
-document.getElementById('commitBidBtn').onclick = () => {
-  if (draft.bidCommitted || draft.submitted) return;
-  draft.bidCommitted = true;
-  draft.activeTarget = draft.bid === 'LOW' ? 'LOW' : 'HIGH';
-  renderGame();
-};
 
 document.getElementById('clearBtn').onclick = () => {
   if (!draft.bidCommitted || draft.submitted) return;
@@ -686,7 +723,7 @@ document.getElementById('submitBtn').onclick = submitTurn;
 document.getElementById('nextRoundBtn').onclick = () => {
   if (mode === 'guest') return;
   startNextRound();
-  resetDraft();
+  resetDraft(null, false);
   send({ t: 'state', g: game });
   renderGame();
 };
@@ -705,11 +742,11 @@ if (inRoom) {
 
 function setupMenu() {
   if (solo) {
-    document.getElementById('menuText').textContent = 'Check the dice and cards, commit HIGH / LOW / BOTH, then arrange your 4 cards.';
+    document.getElementById('menuText').textContent = 'First to 3 points wins. Pick HIGH, LOW, or BOTH (locks immediately), then arrange your 4 cards.';
     document.getElementById('startCoop').textContent = 'Start';
     document.getElementById('startCoop').classList.remove('hidden');
   } else if (mode === 'host') {
-    document.getElementById('menuText').textContent = `${friendDisplay} is in the room. Press Start when ready.`;
+    document.getElementById('menuText').textContent = `${friendDisplay} is in the room. First to 3 points wins. Press Start when ready.`;
     document.getElementById('startCoop').classList.remove('hidden');
   } else {
     document.getElementById('menuText').textContent = `Waiting for ${friendDisplay} to start the game...`;
@@ -720,14 +757,14 @@ setupMenu();
 
 document.getElementById('startCoop').onclick = () => {
   game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
-  resetDraft();
+  resetDraft(null, false);
   send({ t: 'state', g: game });
   renderGame();
 };
 document.getElementById('again').onclick = () => {
   if (mode === 'guest') return;
   game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
-  resetDraft();
+  resetDraft(null, false);
   send({ t: 'state', g: game });
   renderGame();
 };
@@ -753,7 +790,7 @@ window.addEventListener('message', e => {
         (game.round !== prevRound && game.phase === 'playing') ||
         (game.phase === 'tiebreak' && prevPhase !== 'tiebreak')
       ) {
-        resetDraft(game.tieTarget || 'HIGH', game.phase === 'tiebreak');
+        resetDraft(game.tieTarget || null, game.phase === 'tiebreak');
       }
       renderGame();
     } else if (d.type === 'hlb-sub' && mode === 'host' && game && game.players[1]) {
