@@ -187,7 +187,10 @@ function rejoinKicked() {
 }
 
 function renderRoom() {
-  if (el('game').classList.contains('hidden')) el('homeBtn').classList.add('hidden');
+  if (el('game').classList.contains('hidden')) {
+    el('homeBtn').classList.add('hidden');
+    document.body.classList.remove('wide-game');
+  }
   el('playersBox').classList.toggle('hidden', !isHost);
   el('nameEdit').classList.toggle('hidden', isHost || local);
   el('roomShare').classList.toggle('hidden', !(isHost && !local));
@@ -289,6 +292,7 @@ function beginGame(key, opts) {
   const inFrame = !!GAME_HOOKS[key]?.frame;
   opts = Object.assign({ local, canChoose: canChoose(), myName, friendName, role: isHost ? 'host' : 'guest' }, opts);
   el('gameFrameBox').classList.toggle('hidden', !inFrame);
+  document.body.classList.toggle('wide-game', !!GAMES.find(g => g.key === key)?.wide);
   over = false;
   el('picker').classList.add('hidden');
   el('playersBox').classList.add('hidden');

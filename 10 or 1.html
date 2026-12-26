@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High / Low / Both</title>
+<style>
+  :root { --ink:#1f2328; --muted:#57606a; --line:#d8dee4; --accent:#0969da; --page:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--page); color:var(--ink); }
+  .wrap { max-width:840px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:26px; font-weight:700; margin:0; color:var(--ink); }
+  .title-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .icon-btn { width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center; background:#fff; color:var(--ink); border-color:var(--line); }
+  .icon-btn:hover { background:#f0f3f6; }
+  .hud { display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-weight:600; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; position:relative; box-shadow:0 1px 2px rgba(31,35,40,.05); min-height:460px; }
+  .msg { position:absolute; inset:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(255,255,255,.96); border-radius:8px; text-align:center; padding:16px; z-index:10; }
+  .msg p { margin:0; color:var(--muted); max-width:460px; }
+  .hidden { display:none !important; }
+  button { font:inherit; font-weight:600; font-size:15px; padding:9px 16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; transition:background .12s,border-color .12s; }
+  button:hover:not(:disabled) { background:#f0f3f6; border-color:#c3ccd5; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary, #startCoop, #again, #submitBtn { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover:not(:disabled), #startCoop:hover:not(:disabled), #again:hover:not(:disabled), #submitBtn:hover:not(:disabled) { background:#0858b8; border-color:#0858b8; }
+  button.selected { background:#ddf4ff; border-color:var(--accent); color:var(--accent); }
+  h2 { font-size:18px; font-weight:600; color:var(--ink); margin:0; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  .help { color:var(--muted); font-size:14px; margin:10px 2px 0; line-height:1.5; }
+  #friend { color:var(--muted); font-weight:600; }
+
+  /* Game-specific styles */
+  .die-banner { display:flex; align-items:center; justify-content:center; gap:10px; background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-weight:600; }
+  .op-badge { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; background:#fff; border:1px solid var(--line); font-size:18px; font-weight:700; }
+  .hand { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:12px 0; }
+  .playing-card { width:72px; height:96px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; font-weight:700; cursor:pointer; user-select:none; border:2px solid transparent; transition:transform .1s, box-shadow .1s; }
+  .playing-card:hover { transform:translateY(-2px); box-shadow:0 3px 8px rgba(0,0,0,.12); }
+  .playing-card.bronze { background:#f3e5d8; border-color:#a47148; color:#5c3a21; }
+  .playing-card.silver { background:#edf1f5; border-color:#8c959f; color:#24292f; }
+  .playing-card.gold   { background:#fff8d6; border-color:#bf8700; color:#6e4b00; }
+  .playing-card .color-tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+  .playing-card.used { opacity:.35; transform:none; }
+  .eq-panel { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .eq-title { font-size:14px; font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .slots { display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .slot-card { width:54px; height:68px; border-radius:8px; border:2px dashed #afb8c1; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:700; font-size:20px; cursor:pointer; }
+  .slot-card.filled { border-style:solid; }
+  .slot-card.bronze { background:#f3e5d8; border-color:#a47148; color:#5c3a21; }
+  .slot-card.silver { background:#edf1f5; border-color:#8c959f; color:#24292f; }
+  .slot-card.gold   { background:#fff8d6; border-color:#bf8700; color:#6e4b00; }
+  .slot-op { width:40px; height:40px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:18px; font-weight:700; cursor:pointer; padding:0; }
+  .slot-op.active { background:#ddf4ff; border-color:var(--accent); color:var(--accent); }
+  .result-pill { font-size:13px; padding:3px 10px; border-radius:999px; font-weight:700; }
+  .result-pill.ok { background:#dafbe1; color:#1a7f37; }
+  .result-pill.bust { background:#ffebe9; color:#cf222e; }
+  .result-pill.empty { background:#eaeef2; color:var(--muted); }
+  .round-log { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; text-align:left; font-size:14px; line-height:1.6; max-width:520px; width:100%; }
+  .section-label { font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:10px 0 6px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title-row">
+    <button id="homeBtn" class="icon-btn" title="Home" aria-label="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <h1>High / Low / Both</h1>
+  </div>
+
+  <div class="hud">
+    <div>Round: <span id="roundNum">1</span></div>
+    <div>Score: <span id="score">0</span></div>
+    <div>Bid: <span id="bidHud">—</span></div>
+    <div id="friend" class="hidden"></div>
+  </div>
+
+  <div class="card">
+    <div id="playArea" class="hidden">
+      <div class="die-banner">
+        <span>Rolled Die:</span>
+        <div id="dieOps" class="row"></div>
+        <span style="color:var(--muted);font-size:13px;">(valid: 1–10 · / = floor count)</span>
+      </div>
+
+      <div class="section-label">1. Choose your bid</div>
+      <div class="row" style="margin-bottom:12px;">
+        <button id="bidHigh" data-bid="HIGH">HIGH (10) · 1 pt</button>
+        <button id="bidLow" data-bid="LOW">LOW (1) · 1 pt</button>
+        <button id="bidBoth" data-bid="BOTH">BOTH (10 &amp; 1) · 2 pts</button>
+      </div>
+
+      <div class="section-label">2. Your 4 cards (click to fill next open slot)</div>
+      <div id="handArea" class="hand"></div>
+
+      <div id="eqHighBox" class="eq-panel hidden">
+        <div class="eq-title">
+          <span>HIGH Equation (Target: 10)</span>
+          <span id="highRes" class="result-pill empty">Incomplete</span>
+        </div>
+        <div id="highSlots" class="slots"></div>
+      </div>
+
+      <div id="eqLowBox" class="eq-panel hidden">
+        <div class="eq-title">
+          <span>LOW Equation (Target: 1)</span>
+          <span id="lowRes" class="result-pill empty">Incomplete</span>
+        </div>
+        <div id="lowSlots" class="slots"></div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button id="clearBtn">Clear Slots</button>
+        <button id="autoBtn">Hint / Best</button>
+        <button id="submitBtn" disabled>Lock In</button>
+      </div>
+      <p id="waitText" class="hidden" style="text-align:center;color:var(--muted);margin:10px 0 0;font-weight:600;"></p>
+    </div>
+
+    <div id="menu" class="msg">
+      <h2>High / Low / Both</h2>
+      <p id="menuText"></p>
+      <button id="startCoop" class="hidden">Start game</button>
+    </div>
+
+    <div id="resultOverlay" class="msg hidden">
+      <h2 id="resTitle">Round Complete</h2>
+      <div id="resLog" class="round-log"></div>
+      <button id="nextRoundBtn" class="primary">Next Round</button>
+      <p id="resWait" class="hidden">Waiting for the host to start the next round...</p>
+    </div>
+
+    <div id="over" class="msg hidden">
+      <h2>Match Over</h2>
+      <p id="final"></p>
+      <button id="again">Play again</button>
+      <p id="overWait" class="hidden">Waiting for the host to start again...</p>
+    </div>
+  </div>
+
+  <p class="help">
+    Cards: 1–6 in Bronze (1), Silver (2), and Gold (3) for tie-breakers.<br>
+    Rules: Left-to-right evaluation using the 3 rolled operators. Division (/) counts whole times (floor). Intermediate 0 is allowed; final result must be 1–10 or it busts.<br>
+    Scoring: HIGH or LOW wins 1 pt. BOTH requires winning both sides without busting for 2 pts.
+  </p>
+</div>
+
+<script>
+const send = m => {
+  if (window.parent === window) return;
+  const d = m.t === 'state' ? { type: 'hlb-state', g: m.g }
+    : { type: 'hlb-sub', sub: m.sub };
+  window.parent.postMessage({ t: 'send', d }, '*');
+};
+
+const TARGET_HIGH = 10, TARGET_LOW = 1, MIN_VALID = 1, MAX_VALID = 10, MAX_ROUNDS = 5;
+const COLOR_VALUE = { bronze: 1, silver: 2, gold: 3 };
+const OP_LABEL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+const DIE_FACES = [
+  { id: 'SIDE_1', ops: ['+', '-', '*'] },
+  { id: 'SIDE_2', ops: ['+', '-', '/'] },
+  { id: 'SIDE_3', ops: ['+', '*', '/'] }
+];
+
+let game = null;
+let mode = 'solo';
+let myIndex = 0;
+let myDisplay = 'Player', friendDisplay = 'Friend';
+
+// Local UI draft state for current round
+let draft = {
+  bid: 'HIGH',
+  activeTarget: 'HIGH',
+  highCards: [null, null, null, null],
+  highOps: ['+', '+', '+'],
+  lowCards: [null, null, null, null],
+  lowOps: ['+', '+', '+'],
+  submitted: false
+};
+
+function createDeck() {
+  const deck = [];
+  const colors = ['bronze', 'silver', 'gold'];
+  for (let value = 1; value <= 6; value++) {
+    for (const color of colors) {
+      for (let c = 0; c < 3; c++) {
+        deck.push({ id: `${value}-${color}-${c}`, value, color });
+      }
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function rollDie() {
+  return DIE_FACES[Math.floor(Math.random() * DIE_FACES.length)];
+}
+
+function applyOp(acc, op, rhs) {
+  if (op === '+') return acc + rhs;
+  if (op === '-') return acc - rhs;
+  if (op === '*') return acc * rhs;
+  if (op === '/') return rhs === 0 ? null : Math.floor(acc / rhs);
+  return null;
+}
+
+function evalEquation(cards, ops, dieFace, target) {
+  if (!cards || cards.length !== 4 || cards.some(c => !c)) {
+    return { valid: false, reason: 'INCOMPLETE', value: NaN, distance: Infinity, colorScore: 0 };
+  }
+  const colorScore = cards.reduce((s, c) => s + COLOR_VALUE[c.color], 0);
+  const allowed = new Set(dieFace.ops);
+  if (ops.some(op => !allowed.has(op))) {
+    return { valid: false, reason: 'BAD_OP', value: NaN, distance: Infinity, colorScore };
+  }
+  let acc = cards[0].value;
+  for (let i = 0; i < 3; i++) {
+    const next = applyOp(acc, ops[i], cards[i + 1].value);
+    if (next === null) return { valid: false, reason: 'DIV_ZERO', value: NaN, distance: Infinity, colorScore };
+    acc = next;
+  }
+  if (acc < MIN_VALID || acc > MAX_VALID) {
+    return { valid: false, reason: 'BUST', value: acc, distance: Infinity, colorScore };
+  }
+  return { valid: true, value: acc, distance: Math.abs(acc - target), colorScore };
+}
+
+function permutations(arr) {
+  if (arr.length <= 1) return [arr];
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const rest = [...arr.slice(0, i), ...arr.slice(i + 1)];
+    for (const p of permutations(rest)) out.push([arr[i], ...p]);
+  }
+  return out;
+}
+
+function solveBest(hand, dieFace, target) {
+  let best = null;
+  let bestEval = null;
+  const perms = permutations(hand);
+  const opsList = dieFace.ops;
+  for (const cards of perms) {
+    for (const o1 of opsList) {
+      for (const o2 of opsList) {
+        for (const o3 of opsList) {
+          const ops = [o1, o2, o3];
+          const res = evalEquation(cards, ops, dieFace, target);
+          if (!res.valid) continue;
+          if (!bestEval || res.distance < bestEval.distance ||
+              (res.distance === bestEval.distance && res.colorScore > bestEval.colorScore)) {
+            bestEval = res;
+            best = { cards, ops };
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+function newGame(names) {
+  const deck = createDeck();
+  const dieFace = rollDie();
+  const players = names.map((name, i) => ({
+    name,
+    score: 0,
+    hand: deck.splice(0, 4),
+    submission: null
+  }));
+  return {
+    round: 1,
+    phase: 'playing', // 'playing' | 'result' | 'over'
+    dieFace,
+    players,
+    lastSummary: ''
+  };
+}
+
+function startNextRound() {
+  if (game.round >= MAX_ROUNDS) {
+    game.phase = 'over';
+    return;
+  }
+  game.round++;
+  game.phase = 'playing';
+  const deck = createDeck();
+  game.dieFace = rollDie();
+  for (const p of game.players) {
+    p.hand = deck.splice(0, 4);
+    p.submission = null;
+  }
+  game.lastSummary = '';
+}
+
+function findSideWinners(entries) {
+  const valid = entries.filter(e => e.res.valid);
+  if (valid.length === 0) return new Set();
+  valid.sort((a, b) => a.res.distance - b.res.distance || b.res.colorScore - a.res.colorScore);
+  const top = valid[0].res;
+  return new Set(valid.filter(e => e.res.distance === top.distance && e.res.colorScore === top.colorScore).map(e => e.idx));
+}
+
+function resolveRound() {
+  const highPool = [];
+  const lowPool = [];
+  const bothOk = {};
+
+  game.players.forEach((p, idx) => {
+    const sub = p.submission;
+    if (!sub) return;
+    if (sub.bid === 'HIGH') {
+      highPool.push({ idx, res: evalEquation(sub.highCards, sub.highOps, game.dieFace, TARGET_HIGH) });
+    } else if (sub.bid === 'LOW') {
+      lowPool.push({ idx, res: evalEquation(sub.lowCards, sub.lowOps, game.dieFace, TARGET_LOW) });
+    } else if (sub.bid === 'BOTH') {
+      const h = evalEquation(sub.highCards, sub.highOps, game.dieFace, TARGET_HIGH);
+      const l = evalEquation(sub.lowCards, sub.lowOps, game.dieFace, TARGET_LOW);
+      bothOk[idx] = h.valid && l.valid;
+      highPool.push({ idx, res: h });
+      lowPool.push({ idx, res: l });
+    }
+  });
+
+  const highWin = findSideWinners(highPool);
+  const lowWin = findSideWinners(lowPool);
+  const lines = [];
+
+  game.players.forEach((p, idx) => {
+    const sub = p.submission;
+    let earned = 0;
+    if (sub.bid === 'HIGH' && highWin.has(idx)) earned = 1;
+    if (sub.bid === 'LOW' && lowWin.has(idx)) earned = 1;
+    if (sub.bid === 'BOTH' && bothOk[idx] && highWin.has(idx) && lowWin.has(idx)) earned = 2;
+    p.score += earned;
+
+    const hText = (sub.bid === 'HIGH' || sub.bid === 'BOTH')
+      ? (() => {
+          const r = evalEquation(sub.highCards, sub.highOps, game.dieFace, TARGET_HIGH);
+          return `HIGH=${r.valid ? r.value : 'BUST'}`;
+        })()
+      : '';
+    const lText = (sub.bid === 'LOW' || sub.bid === 'BOTH')
+      ? (() => {
+          const r = evalEquation(sub.lowCards, sub.lowOps, game.dieFace, TARGET_LOW);
+          return `LOW=${r.valid ? r.value : 'BUST'}`;
+        })()
+      : '';
+    const detail = [hText, lText].filter(Boolean).join(', ');
+    lines.push(`<strong>${p.name}</strong> (${sub.bid}: ${detail}) → <strong>+${earned} pt${earned === 1 ? '' : 's'}</strong>`);
+  });
+
+  game.lastSummary = lines.join('<br>');
+  game.phase = 'result';
+}
+
+function resetDraft() {
+  const defaultOp = game ? game.dieFace.ops[0] : '+';
+  draft = {
+    bid: 'HIGH',
+    activeTarget: 'HIGH',
+    highCards: [null, null, null, null],
+    highOps: [defaultOp, defaultOp, defaultOp],
+    lowCards: [null, null, null, null],
+    lowOps: [defaultOp, defaultOp, defaultOp],
+    submitted: false
+  };
+}
+
+function renderSlots(containerId, cards, ops, targetKey) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const c = cards[i];
+    const slot = document.createElement('div');
+    slot.className = 'slot-card' + (c ? ` filled ${c.color}` : '');
+    slot.innerHTML = c ? `<div>${c.value}</div><span style="font-size:9px;text-transform:uppercase">${c.color}</span>` : '?';
+    slot.onclick = () => {
+      if (draft.submitted) return;
+      draft.activeTarget = targetKey;
+      cards[i] = null;
+      renderGame();
+    };
+    el.appendChild(slot);
+
+    if (i < 3) {
+      const opBtn = document.createElement('button');
+      opBtn.className = 'slot-op';
+      opBtn.textContent = OP_LABEL[ops[i]];
+      opBtn.onclick = () => {
+        if (draft.submitted) return;
+        const list = game.dieFace.ops;
+        const idx = list.indexOf(ops[i]);
+        ops[i] = list[(idx + 1) % list.length];
+        renderGame();
+      };
+      el.appendChild(opBtn);
+    }
+  }
+}
+
+function updatePill(id, res) {
+  const el = document.getElementById(id);
+  if (res.reason === 'INCOMPLETE') {
+    el.className = 'result-pill empty';
+    el.textContent = 'Incomplete';
+  } else if (res.valid) {
+    el.className = 'result-pill ok';
+    el.textContent = `= ${res.value} (dist ${res.distance})`;
+  } else {
+    el.className = 'result-pill bust';
+    el.textContent = res.reason === 'BUST' ? `BUST (${res.value})` : res.reason;
+  }
+}
+
+function renderGame() {
+  if (!game) return;
+  const me = game.players[myIndex] || game.players[0];
+  document.getElementById('roundNum').textContent = `${game.round} / ${MAX_ROUNDS}`;
+  document.getElementById('score').textContent = me.score;
+  document.getElementById('bidHud').textContent = draft.bid;
+
+  const friend = game.players.find((_, i) => i !== myIndex);
+  const fe = document.getElementById('friend');
+  if (friend) {
+    fe.classList.remove('hidden');
+    fe.textContent = `${friend.name}: ${friend.score} pts${friend.submission ? ' (ready)' : ''}`;
+  } else {
+    fe.classList.add('hidden');
+  }
+
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('playArea').classList.toggle('hidden', game.phase !== 'playing');
+  document.getElementById('resultOverlay').classList.toggle('hidden', game.phase !== 'result');
+  document.getElementById('over').classList.toggle('hidden', game.phase !== 'over');
+
+  if (game.phase === 'playing') {
+    const dieOps = document.getElementById('dieOps');
+    dieOps.innerHTML = game.dieFace.ops.map(op => `<span class="op-badge">${OP_LABEL[op]}</span>`).join('');
+
+    ['bidHigh', 'bidLow', 'bidBoth'].forEach(id => {
+      const btn = document.getElementById(id);
+      btn.classList.toggle('selected', btn.dataset.bid === draft.bid);
+      btn.disabled = draft.submitted;
+    });
+
+    const showHigh = draft.bid === 'HIGH' || draft.bid === 'BOTH';
+    const showLow = draft.bid === 'LOW' || draft.bid === 'BOTH';
+    document.getElementById('eqHighBox').classList.toggle('hidden', !showHigh);
+    document.getElementById('eqLowBox').classList.toggle('hidden', !showLow);
+
+    if (draft.bid === 'HIGH') draft.activeTarget = 'HIGH';
+    if (draft.bid === 'LOW') draft.activeTarget = 'LOW';
+
+    const targetCards = draft.activeTarget === 'HIGH' ? draft.highCards : draft.lowCards;
+    const usedIds = new Set(targetCards.filter(Boolean).map(c => c.id));
+
+    const handArea = document.getElementById('handArea');
+    handArea.innerHTML = '';
+    me.hand.forEach(card => {
+      const btn = document.createElement('div');
+      btn.className = `playing-card ${card.color}` + (usedIds.has(card.id) ? ' used' : '');
+      btn.innerHTML = `<div>${card.value}</div><span class="color-tag">${card.color}</span>`;
+      btn.onclick = () => {
+        if (draft.submitted || usedIds.has(card.id)) return;
+        const arr = draft.activeTarget === 'HIGH' ? draft.highCards : draft.lowCards;
+        const openIdx = arr.indexOf(null);
+        if (openIdx !== -1) {
+          arr[openIdx] = card;
+          if (draft.bid === 'BOTH' && draft.activeTarget === 'HIGH' && !arr.includes(null)) {
+            draft.activeTarget = 'LOW';
+          }
+          renderGame();
+        }
+      };
+      handArea.appendChild(btn);
+    });
+
+    renderSlots('highSlots', draft.highCards, draft.highOps, 'HIGH');
+    renderSlots('lowSlots', draft.lowCards, draft.lowOps, 'LOW');
+
+    const hEval = evalEquation(draft.highCards, draft.highOps, game.dieFace, TARGET_HIGH);
+    const lEval = evalEquation(draft.lowCards, draft.lowOps, game.dieFace, TARGET_LOW);
+    updatePill('highRes', hEval);
+    updatePill('lowRes', lEval);
+
+    const canSubmit = !draft.submitted && (
+      (draft.bid === 'HIGH' && hEval.reason !== 'INCOMPLETE') ||
+      (draft.bid === 'LOW' && lEval.reason !== 'INCOMPLETE') ||
+      (draft.bid === 'BOTH' && hEval.reason !== 'INCOMPLETE' && lEval.reason !== 'INCOMPLETE')
+    );
+    document.getElementById('submitBtn').disabled = !canSubmit;
+    document.getElementById('clearBtn').disabled = draft.submitted;
+    document.getElementById('autoBtn').disabled = draft.submitted;
+    document.getElementById('waitText').classList.toggle('hidden', !draft.submitted);
+    document.getElementById('waitText').textContent = `Waiting for ${friendDisplay}...`;
+  } else if (game.phase === 'result') {
+    document.getElementById('resTitle').textContent = `Round ${game.round} Result`;
+    document.getElementById('resLog').innerHTML = game.lastSummary;
+    const isHost = mode !== 'guest';
+    document.getElementById('nextRoundBtn').classList.toggle('hidden', !isHost);
+    document.getElementById('nextRoundBtn').textContent = game.round >= MAX_ROUNDS ? 'Finish Match' : 'Next Round';
+    document.getElementById('resWait').classList.toggle('hidden', isHost);
+  } else if (game.phase === 'over') {
+    const summary = game.players.map(p => `${p.name}: ${p.score} pts`).join('   ·   ');
+    document.getElementById('final').textContent = summary;
+    const isHost = mode !== 'guest';
+    document.getElementById('again').classList.toggle('hidden', !isHost);
+    document.getElementById('overWait').classList.toggle('hidden', isHost);
+  }
+}
+
+function submitTurn() {
+  const sub = {
+    bid: draft.bid,
+    highCards: draft.highCards,
+    highOps: draft.highOps,
+    lowCards: draft.lowCards,
+    lowOps: draft.lowOps
+  };
+  draft.submitted = true;
+  if (mode === 'guest') {
+    send({ t: 'sub', sub });
+    renderGame();
+    return;
+  }
+  game.players[0].submission = sub;
+  if (game.players.every(p => p.submission)) {
+    resolveRound();
+  }
+  send({ t: 'state', g: game });
+  renderGame();
+}
+
+// Wire controls
+['bidHigh', 'bidLow', 'bidBoth'].forEach(id => {
+  document.getElementById(id).onclick = () => {
+    if (draft.submitted) return;
+    draft.bid = document.getElementById(id).dataset.bid;
+    draft.activeTarget = draft.bid === 'LOW' ? 'LOW' : 'HIGH';
+    renderGame();
+  };
+});
+
+document.getElementById('clearBtn').onclick = () => {
+  if (draft.submitted) return;
+  draft.highCards = [null, null, null, null];
+  draft.lowCards = [null, null, null, null];
+  draft.activeTarget = draft.bid === 'LOW' ? 'LOW' : 'HIGH';
+  renderGame();
+};
+
+document.getElementById('autoBtn').onclick = () => {
+  if (draft.submitted || !game) return;
+  const me = game.players[myIndex];
+  const bestH = solveBest(me.hand, game.dieFace, TARGET_HIGH);
+  const bestL = solveBest(me.hand, game.dieFace, TARGET_LOW);
+  if ((draft.bid === 'HIGH' || draft.bid === 'BOTH') && bestH) {
+    draft.highCards = bestH.cards;
+    draft.highOps = bestH.ops;
+  }
+  if ((draft.bid === 'LOW' || draft.bid === 'BOTH') && bestL) {
+    draft.lowCards = bestL.cards;
+    draft.lowOps = bestL.ops;
+  }
+  renderGame();
+};
+
+document.getElementById('submitBtn').onclick = submitTurn;
+document.getElementById('nextRoundBtn').onclick = () => {
+  if (mode === 'guest') return;
+  startNextRound();
+  resetDraft();
+  send({ t: 'state', g: game });
+  renderGame();
+};
+document.getElementById('homeBtn').onclick = () => goHome();
+
+// Room / Host / Guest wiring (matches Headbox.txt pattern)
+const inRoom = window.parent !== window;
+const params = new URLSearchParams(location.search);
+let solo = !inRoom || params.has('solo');
+mode = solo ? 'solo' : 'host';
+myIndex = 0;
+
+if (inRoom) {
+  document.querySelector('.title-row h1').style.display = 'none';
+  document.getElementById('homeBtn').style.display = 'none';
+}
+
+function setupMenu() {
+  if (solo) {
+    document.getElementById('menuText').textContent = 'Build equations from 4 cards and the rolled 3-operator die. Target 10 (HIGH), 1 (LOW), or BOTH for 2 points.';
+    document.getElementById('startCoop').textContent = 'Start';
+    document.getElementById('startCoop').classList.remove('hidden');
+  } else if (mode === 'host') {
+    document.getElementById('menuText').textContent = `${friendDisplay} is in the room. Press Start when ready.`;
+    document.getElementById('startCoop').classList.remove('hidden');
+  } else {
+    document.getElementById('menuText').textContent = `Waiting for ${friendDisplay} to start the game...`;
+    document.getElementById('startCoop').classList.add('hidden');
+  }
+}
+setupMenu();
+
+document.getElementById('startCoop').onclick = () => {
+  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
+  resetDraft();
+  send({ t: 'state', g: game });
+  renderGame();
+};
+document.getElementById('again').onclick = () => {
+  if (mode === 'guest') return;
+  game = newGame(solo ? [myDisplay] : [myDisplay, friendDisplay]);
+  resetDraft();
+  send({ t: 'state', g: game });
+  renderGame();
+};
+
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return;
+  const m = e.data || {};
+  if (m.t === 'start') {
+    const o = m.opts;
+    solo = !!o.local;
+    mode = solo ? 'solo' : (o.role === 'guest' ? 'guest' : 'host');
+    myIndex = mode === 'guest' ? 1 : 0;
+    myDisplay = (o.myName || 'Player').slice(0, 12);
+    friendDisplay = (o.friendName || 'Friend').slice(0, 12);
+    setupMenu();
+  } else if (m.t === 'recv') {
+    const d = m.d;
+    if (d.type === 'hlb-state' && mode === 'guest') {
+      const prevRound = game ? game.round : -1;
+      game = d.g;
+      if (game.round !== prevRound && game.phase === 'playing') {
+        resetDraft();
+      }
+      renderGame();
+    } else if (d.type === 'hlb-sub' && mode === 'host' && game && game.players[1]) {
+      game.players[1].submission = d.sub;
+      if (game.players.every(p => p.submission)) resolveRound();
+      send({ t: 'state', g: game });
+      renderGame();
+    }
+  }
+});
+
+function goHome() {
+  if (!solo) return window.parent.postMessage({ t: 'choose' }, '*');
+  if (window.opener) window.close(); else location.href = 'index.html';
+}
+
+if (inRoom) window.parent.postMessage({ t: 'ready' }, '*');
+</script>
+</body>
+</html>

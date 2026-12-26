@@ -99,6 +99,8 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 #login .row:last-of-type{margin-bottom:0}
 #login button{width:100%;padding:11px 16px;font-size:16px}
 #login #loginMsg{text-align:center}
+body.wide-game{max-width:none}
+body.wide-game #gameFrame{height:calc(100vh - 150px) !important;min-height:520px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -173,7 +175,7 @@ section > .row > button[onclick="login()"]{background:var(--accent);border-color
 
   <div id="game" class="hidden">
     <div id="gameFrameBox" class="hidden">
-      <iframe id="gameFrame" title="Game" style="width:100%;height:640px;border:0"></iframe>
+      <iframe id="gameFrame" title="Game" allow="fullscreen" style="width:100%;height:640px;border:0"></iframe>
     </div>
     <div class="row">
       <button id="again" class="hidden" onclick="playAgain()">Rematch</button>

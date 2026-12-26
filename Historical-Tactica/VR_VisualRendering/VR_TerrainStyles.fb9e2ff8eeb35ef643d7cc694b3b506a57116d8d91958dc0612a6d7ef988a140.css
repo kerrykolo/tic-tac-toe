@@ -1,0 +1,327 @@
+/* Gameplay cell geometry and existing unit/button stacking are unchanged.
+   Infantry canvas reference: button inset 13% x sprite size 122% = .9028 of tile,
+   estimated visible artwork .8 of canvas. A later art pass can calibrate opaque bounds.
+   All sizes are computed from the existing --vr-size preference, not gameplay data. */
+.board-screen .board[data-vr-terrain="enhanced"],
+.map-preview[data-vr-terrain="enhanced"]{
+  --vr-reference-infantry-height:calc(72.224% * var(--vr-size,1.25));
+  --vr-low-factor:calc(var(--vr-size,1.25) / 1.35 * var(--vr-ground-ratio,2.5));
+  --vr-requested-tree-height:calc(var(--vr-reference-infantry-height) * var(--vr-tree-ratio,2));
+}
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-ground-image"]:not([data-safe-haven]):not(:has(> .base-marker)){
+  background-image:var(--vr-ground-image);
+  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+  image-rendering:pixelated;
+  border-color:rgba(92,67,32,var(--vr-grid-opacity,1));
+}
+/* Preview keeps the original square-sizing pseudo-element and all editor labels. */
+.board-screen .board[data-vr-terrain="enhanced"][data-vr-decorations="true"] td[style*="--vr-low-image"]:not([data-safe-haven]):not(:has(> .base-marker))::before,
+.board-screen .board[data-vr-terrain="enhanced"][data-vr-decorations="true"] td[style*="--vr-tall-image"]:not([data-safe-haven]):not(:has(> .base-marker))::after{
+  content:"";display:block;position:absolute;aspect-ratio:auto;
+  background-size:contain;background-repeat:no-repeat;background-position:center bottom;
+  image-rendering:pixelated;pointer-events:none;user-select:none;z-index:0;
+}
+.board-screen .board[data-vr-terrain="enhanced"] td{
+  --vr-permitted-overflow:0%;
+  --vr-drawn-low-width:min(45%,calc(var(--vr-low-width,0%) * var(--vr-low-factor)));
+  --vr-drawn-tree-height:min(var(--vr-requested-tree-height),var(--vr-tall-width-cap,0%),calc(var(--vr-anchor,45%) + var(--vr-permitted-overflow)));
+  --vr-drawn-tree-width:calc(var(--vr-drawn-tree-height) * var(--vr-tall-aspect,1));
+}
+.board-screen .board[data-vr-terrain="enhanced"][data-vr-overflow="true"] td{
+  --vr-permitted-overflow:calc(var(--vr-max-overflow,75%) * var(--vr-overflow-allowed,0));
+}
+.board-screen .board[data-vr-terrain="enhanced"][data-vr-decorations="true"] td[style*="--vr-low-image"]:not([data-safe-haven]):not(:has(> .base-marker))::before{
+  width:var(--vr-drawn-low-width);
+  height:calc(var(--vr-drawn-low-width) / var(--vr-low-aspect,1));
+  left:calc(2% + var(--vr-side,0) * (96% - var(--vr-drawn-low-width)));
+  bottom:2%;background-image:var(--vr-low-image);
+}
+.board-screen .board[data-vr-terrain="enhanced"][data-vr-decorations="true"] td[style*="--vr-tall-image"]:not([data-safe-haven]):not(:has(> .base-marker))::after{
+  width:var(--vr-drawn-tree-width);height:var(--vr-drawn-tree-height);
+  left:calc(2% + var(--vr-side,0) * (96% - var(--vr-drawn-tree-width)));
+  top:calc(var(--vr-anchor,45%) - var(--vr-drawn-tree-height));
+  background-image:var(--vr-tall-image);
+}
+/* Keep tactical borders unobscured when actions are offered. */
+.board-screen .board[data-vr-terrain="enhanced"]:not([data-vr-diorama]) td:is(.in-range,.attack-target)::before,
+.board-screen .board[data-vr-terrain="enhanced"]:not([data-vr-diorama]) td:is(.in-range,.attack-target)::after{opacity:.45;}
+.vr-debug > .vr-display-controls{max-height:min(75dvh,680px);overflow-y:auto;}
+
+/* Connected water is a static ground layer, with an independent bridge above it.
+   The original terrain classes, accessible labels, unit buttons and hit geometry remain. */
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-connected-image"]:not([data-safe-haven]):not(:has(> .base-marker)){
+  background-image:var(--vr-bridge-image,none),var(--vr-connected-image),var(--vr-ground-image);
+  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-connected-image"] .tile-icon{display:none;}
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-connected-image"] .tile-content{
+  align-content:end;
+  justify-items:center;justify-items:center;padding-bottom:2%;pointer-events:none;
+}
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-connected-image"] .tile-label{
+  background:#f7ecd5d9;color:#534b43;border-radius:2px;padding:0 2px;font-size:.55rem;
+}
+.board-screen .board[data-vr-terrain="enhanced"] td[style*="--vr-connected-image"]:has(> .unit) .tile-content{visibility:hidden;}
+
+/* Full-size directional ground overlays. Host and receiving cells display the
+   same source image with different background positions; the existing grid and
+   inset tactical shadows are painted above the backgrounds. No added elements.
+   Every spill is bounded by its receiving cell, not a free-floating sprite. */
+:is(.board-screen .board,.map-preview)[data-vr-terrain="enhanced"] td[style*="--vr-directional-"]:not(.void):not([data-safe-haven]):not([data-homeland-base]):not(:has(> .base-marker)){
+  background-image:var(--vr-directional-top-image,none),var(--vr-directional-right-image,none),var(--vr-directional-bottom-image,none),var(--vr-directional-left-image,none),var(--vr-directional-core-image,none),var(--vr-connected-image,none),var(--vr-ground-image,none);
+  background-size:var(--vr-directional-top-size,100% 100%),var(--vr-directional-right-size,100% 100%),var(--vr-directional-bottom-size,100% 100%),var(--vr-directional-left-size,100% 100%),var(--vr-directional-core-size,100% 100%),100% 100%,100% 100%;
+  background-position:var(--vr-directional-top-position,center),var(--vr-directional-right-position,center),var(--vr-directional-bottom-position,center),var(--vr-directional-left-position,center),center,center,center;
+  background-origin:border-box,border-box,border-box,border-box,border-box,padding-box,padding-box;
+  background-clip:padding-box;
+  background-repeat:no-repeat;
+  image-rendering:pixelated;
+}
+
+.board td[data-terrain="Road"] .road-label {
+  position:absolute; bottom:4%; left:0; width:100%; text-align:center;
+  color:#462d1c; font:600 clamp(8px,.85vw,13px)/1.1 Arial,sans-serif;
+  pointer-events:none; text-shadow:0 1px 1px #fff1c3;
+}
+
+/* Cast the sticker alpha straight down, in the same row and scale as its art. */
+:is(.board,.map-preview)[data-vr-diorama] td:is([data-vr-haven],.forest,.neutral-town,.hill)::after{
+  filter:drop-shadow(0 var(--vr-cast-distance,7px) .65px #392c1e80);
+}
+:is(.board,.map-preview)[data-vr-diorama] td[data-vr-haven]::after{--vr-cast-distance:10px}
+:is(.board,.map-preview)[data-vr-diorama] td.forest::after{--vr-cast-distance:9px}
+:is(.board,.map-preview)[data-vr-diorama] td.hill::after{--vr-cast-distance:6px}
+
+/* Keep open ground free of vegetation. */
+:is(.board,.map-preview)[data-vr-diorama]{
+  --vr-sand-ground:linear-gradient(#ffe0ac24,#ffe0ac24),var(--vr-diorama-sand);
+  --vr-land:var(--vr-sand-ground);
+}
+:is(.board,.map-preview)[data-vr-diorama] td:is([data-safe-haven],[data-homeland-base],.forest){
+  --vr-land:var(--vr-diorama-sod),var(--vr-diorama-grass);
+  background-blend-mode:normal;
+}
+/* Keep the patch below every sticker and unit, including those in the row behind. */
+:is(.board,.map-preview)[data-vr-diorama] td.forest > .tile-content::before{
+  content:"";
+  position:absolute;
+  inset:-15%;
+  z-index:1;
+  pointer-events:none;
+  background:var(--vr-diorama-sod) center / cover;
+  clip-path:polygon(1% 30%,6% 20%,5% 15%,16% 6%,24% 7%,32% 2%,51% 4%,62% 0,77% 6%,85% 5%,94% 11%,96% 24%,100% 30%,97% 53%,100% 66%,95% 74%,94% 87%,83% 95%,69% 94%,58% 100%,40% 96%,29% 99%,19% 93%,10% 94%,4% 84%,6% 77%,0 65%,3% 50%);
+}
+:is(.board,.map-preview)[data-vr-diorama] td:not(.void,.river,.bridge,[data-terrain="Road"]){
+  --vr-ground-image:var(--vr-land) !important;
+  --vr-field-ground:var(--vr-land);
+  background-image:var(--vr-land);
+  background-size:cover;
+  image-rendering:pixelated;
+}
+:is(.board,.map-preview)[data-vr-diorama] td[data-vr-haven]::after{
+  content:"";
+  position:absolute;
+  left:-3%;
+  top:-3%;
+  width:calc(var(--vr-haven-width) + 8%);
+  height:calc(var(--vr-haven-height) + 8%);
+  background:var(--vr-diorama-haven) center / 100% 100% no-repeat;
+  pointer-events:none;
+  z-index:var(--vr-row-depth);
+  image-rendering:pixelated;
+}
+:is(.board,.map-preview)[data-vr-diorama] .safe-haven-label{
+  position:absolute;
+  inset:auto 0 0;
+  z-index:var(--vr-marker-depth);
+  background:#fff2d6e8;
+  color:#392b20;
+  line-height:1.1;
+  font-size:clamp(8px,1vw,11px);
+  pointer-events:none;
+}
+/* A separate paint layer can cross a grid line without resizing the cell.
+   Keep both
+   visible foundations at 99% and paint nearer rows over distant rows. */
+:is(.board,.map-preview)[data-vr-diorama] td:is(.forest,.neutral-town,.hill):not(:has(> .base-marker))::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:var(--vr-row-depth);
+  left:-8%;
+  width:116%;
+  transform-origin:50% 99%;
+  transform:scale(var(--vr-town-scale,1));
+  height:126%;
+  bottom:var(--vr-town-bottom,30%);
+  background:var(--vr-diorama-town) center 100.00% / 100% 100% no-repeat;
+  image-rendering:pixelated;
+}
+:is(.board,.map-preview)[data-vr-diorama] td.forest:not(:has(> .base-marker))::after{
+  bottom:0;
+  transform:scale(var(--vr-forest-scale,1));
+  background-image:var(--vr-diorama-forest);
+  /* Ignore transparent padding below the roots without stretching the cell. */
+  background-size:100% 100%;
+  background-position:center 66.67%;
+}
+:is(.board,.map-preview)[data-vr-diorama] .tile-label{
+  position:relative;
+  z-index:var(--vr-marker-depth);
+  pointer-events:none;
+}
+/* Keep the label and its accessible cell name. Leave all tactical children intact. */
+.board[data-vr-diorama] td:is(.forest,.neutral-town,.hill) .tile-icon{visibility:hidden}
+.board[data-vr-diorama] td:is(.forest,.neutral-town,.hill) .tile-label{
+  background:#fff2d6e6;
+  color:#392b20;
+  padding:0 2px;
+  border-radius:2px;
+}
+
+/* Prevent setup annotations from adding a second line below the square spacer. */
+.map-preview[data-vr-diorama] td:is(.player-start,[data-safe-haven])::before{
+  position:absolute;
+}
+.map-preview[data-vr-diorama] td:is(.forest,.neutral-town,.hill) .tile-icon{display:none}
+:is(.board,.map-preview)[data-vr-diorama] td:is(.forest,.neutral-town,.hill) .tile-content{
+  align-content:end;
+  justify-items:center;
+}
+/* The horizontally scrolling editor clips vertical overhang without a gutter. */
+.map-viewport:has(> .map-preview[data-vr-diorama]){
+  padding:48px 20px 0;
+}
+
+/* Ground paints first. Each row has a scenery layer and then a unit layer. */
+.board[data-vr-diorama] td > button.unit{
+  z-index:calc(var(--vr-row-depth) + 1);
+}
+.board[data-vr-diorama] td > :is(.village-supply,.base-marker){
+  z-index:var(--vr-marker-depth);
+}
+:is(.board,.map-preview)[data-vr-diorama] td[data-vr-pebbles][data-terrain="Open ground"]:not(.void,[data-safe-haven],[data-homeland-base]):not(:has(> .base-marker)){
+  --vr-field-ground:var(--vr-diorama-pebbles),var(--vr-land);
+  background-image:var(--vr-field-ground);
+  background-size:36% auto,cover,cover !important;
+  background-position:var(--vr-pebbles-position),center,center;
+  background-repeat:no-repeat;
+}
+:is(.board,.map-preview)[data-vr-diorama] td.hill:not(.void){
+  background-image:var(--vr-diorama-sand);
+  background-size:100% 100%;
+}
+/* Keep the visible rock 130% tall, including 30% behind the tile.
+   Scale by canvas / opaque height and align by top / total transparent padding. */
+:is(.board,.map-preview)[data-vr-diorama] td.hill:not(:has(> .base-marker))::after{
+  width:160%;
+  left:-30%;
+  height:130%;
+  bottom:0;
+  transform:none;
+  background-image:var(--vr-ridge);
+  background-size:100% 100%;
+  background-position:center 53.57%;
+}
+:is(.board,.map-preview)[data-vr-diorama] td.hill[data-vr-hill="Shelf"]::after{
+  background-size:100% 100%;
+  background-position:center 78.79%;
+}
+:is(.board,.map-preview)[data-vr-diorama] td.hill[data-vr-hill="Ridge"]::after{
+  background-size:100% 100%;
+  background-position:center 59.21%;
+}
+:is(.board,.map-preview)[data-vr-diorama] td:is([data-vr-haven],.hill,.forest,.neutral-town){
+  overflow:visible;
+}
+/* The gate replaces the visual badge. Keep structure nodes and accessible names. */
+:is(.board,.map-preview)[data-vr-diorama] td[data-homeland-base] > .base-marker:not(.outpost-marker){
+  visibility:hidden;
+}
+.board[data-vr-diorama] td:has(> .outpost-marker) > button.unit{
+  z-index:calc(var(--vr-marker-depth) - 1);
+}
+.board[data-vr-diorama] td > .base-marker.outpost-marker{
+  /* Paint with neighbouring scenery so southern rows overlap the walls. */
+  z-index:var(--vr-row-depth);
+  width:112%;
+  height:129%;
+  top:auto;
+  bottom:0;
+  transform:translateX(-50%);
+  background:var(--vr-diorama-outpost) center bottom / 100% 100% no-repeat;
+  image-rendering:pixelated;
+  border:0;
+  border-radius:0;
+  font-size:0;
+  filter:drop-shadow(0 5px 1px #392c1e80);
+}
+.board[data-vr-diorama] .outpost-marker::after{
+  content:"";
+  position:absolute;
+  left:52%;top:4%;width:34%;height:14%;
+  background:var(--vr-accent);
+  clip-path:polygon(0 0,100% 0,75% 50%,100% 100%,0 100%);
+}
+
+/* Routes stay on the ground so adjacent scenery can overhang them. */
+:is(.board,.map-preview)[data-vr-diorama] td:is([data-terrain="Road"],.river,.bridge){
+  position:relative;
+  z-index:auto;
+  --vr-paving:var(--vr-diorama-paving);
+  image-rendering:pixelated;
+}
+:is(.board,.map-preview)[data-vr-diorama] td[data-terrain="Road"]{
+  background:var(--vr-paving) center / cover;
+}
+:is(.board,.map-preview)[data-vr-diorama] td:is(.river,.bridge)[style*="--vr-connected-image"]::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:var(--vr-bridge-image,none) center / 100% 100%,var(--vr-diorama-water) center / cover;
+  mask-image:var(--vr-connected-image),var(--vr-bridge-image,none);
+  mask-size:100% 100%;
+}
+:is(.board,.map-preview)[data-vr-diorama] td:is(.river,.bridge) .tile-content{z-index:1}
+
+html[data-hide-terrain-labels] :is(.board,.map-preview) :is(.tile-label,.safe-haven-label,.road-label){
+  display:none !important;
+}
+@media(max-width:600px){
+  .vr-debug[open] > .vr-display-controls{
+    position:fixed;
+    inset:14dvh 12px auto;
+    max-height:76dvh;
+    box-sizing:border-box;
+    min-width:0;
+  }
+}
+
+/* Keep the shared row stacking order during actions. Draw the cue separately. */
+.board-screen:is([data-operation="forcedMarch"],[data-operation="charge"]) .board[data-vr-diorama] td:not(.in-range,.attack-target,.move-blue-preview,:has(.unit:not(:disabled)))::before,
+.board-screen .board[data-vr-diorama] td:is(.in-range,.attack-target,.move-blue-preview)::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  aspect-ratio:auto;
+  z-index:calc(var(--vr-marker-depth) + 1);
+  pointer-events:none;
+  box-shadow:inherit;
+}
+.board-screen:is([data-operation="forcedMarch"],[data-operation="charge"]) .board[data-vr-diorama] td:not(.in-range,.attack-target,.move-blue-preview,:has(.unit:not(:disabled)))::before{
+  background:#180f082e;
+}
+:is(.board,.map-preview)[style*="--vr-grid-opacity"] td:not(.void){
+  border-color:rgba(92,67,32,var(--vr-grid-opacity)) !important;
+}
+/* Collapsed table borders leave an unpainted seam even at zero alpha.
+   Give each shared edge a single owner and paint the terrain underneath. */
+:is(.board,.map-preview)[style*="--vr-grid-opacity"]{
+  border-collapse:separate;
+  border-spacing:0;
+}
+:is(.board,.map-preview)[style*="--vr-grid-opacity"] td:not(.void){
+  border-width:0 1px 1px 0;
+  background-clip:border-box;
+  background-origin:border-box;
+}
