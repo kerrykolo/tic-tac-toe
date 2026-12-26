@@ -41,7 +41,9 @@
   .slot-card.bronze { background:#f3e5d8; border-color:#a47148; color:#5c3a21; }
   .slot-card.silver { background:#edf1f5; border-color:#8c959f; color:#24292f; }
   .slot-card.gold   { background:#fff8d6; border-color:#bf8700; color:#6e4b00; }
-  .slot-op { width:40px; height:40px; border-radius:8px; border:1px solid var(--line); background:#eaeef2; font-size:18px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+  .slot-op { width:40px; height:40px; border-radius:8px; border:1px solid #8c959f; background:#fff; color:var(--ink); font-size:18px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .slot-op:hover { background:#ddf4ff; border-color:var(--accent); }
+  .slot-op.selected { background:#ddf4ff; border-color:var(--accent); box-shadow:0 0 0 2px rgba(9,105,218,.25); }
   .result-pill { font-size:13px; padding:3px 10px; border-radius:999px; font-weight:700; }
   .result-pill.ok { background:#dafbe1; color:#1a7f37; }
   .result-pill.bust { background:#ffebe9; color:#cf222e; }
@@ -71,7 +73,7 @@
       <div class="die-banner">
         <span>Rolled Dice Ops:</span>
         <div id="dieOps" class="row"></div>
-        <span style="color:var(--muted);font-size:13px;">(valid: 1–10 · / = float)</span>
+        <span style="color:var(--muted);font-size:13px;">(click 2 operators in an equation to swap them · valid: 1–10 · / = float)</span>
       </div>
 
       <div class="section-label">Your Cards</div>
@@ -108,6 +110,7 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
+          <button id="resetOpsBtn">Reset Ops</button>
           <button id="clearBtn">Clear</button>
           <button id="autoBtn">Best</button>
           <button id="submitBtn" disabled>Lock In</button>
@@ -127,7 +130,7 @@
       <h2 id="resTitle">Round Result</h2>
       <div id="resLog" class="round-log"></div>
       <button id="nextRoundBtn" class="primary">Next Round</button>
-      <p id="resWait" class="hidden">Waiting for host…</p>
+      <p id="resWait" class="hidden">Waiting for Player 1…</p>
     </div>
 
     <div id="over" class="msg hidden">
@@ -154,7 +157,7 @@ const DIE_FACES = [
   { id: 'SIDE_3', ops: ['+', '*', '/'] }
 ];
 
-let me = null;          // 'X' (host/0) or 'O' (guest/1)
+let me = null;          // 'X' (Player 1) or 'O' (Player 2)
 let local = false;      // true = 2-player turn-based on same screen
 let canChooseNow = false;
 let myIndex = 0;
@@ -167,6 +170,9 @@ let draft = {
   activeTarget: 'HIGH',
   highCards: [null, null, null, null],
   lowCards: [null, null, null, null],
+  highOps: ['+', '-', '*'],
+  lowOps: ['+', '-', '*'],
+  selectedOp: null, // { target: 'HIGH'|'LOW', idx: 0|1|2 }
   submitted: false
 };
 
@@ -212,15 +218,15 @@ function applyOp(acc, op, rhs) {
   return null;
 }
 
-function evalEquation(cards, dieFace, target) {
+function evalEquation(cards, ops, target) {
   if (!cards || cards.length !== 4 || cards.some(c => !c)) {
     return { valid: false, reason: 'INCOMPLETE', value: NaN, distance: Infinity, colorScore: 0 };
   }
-  const ops = dieFace.ops;
+  const activeOps = (ops && ops.length === 3) ? ops : ['+', '-', '*'];
   const colorScore = cards.reduce((s, c) => s + COLOR_VALUE[c.color], 0);
   let acc = cards[0].value;
   for (let i = 0; i < 3; i++) {
-    acc = applyOp(acc, ops[i], cards[i + 1].value);
+    acc = applyOp(acc, activeOps[i], cards[i + 1].value);
     if (acc === null) return { valid: false, reason: 'DIV_ZERO', value: NaN, distance: Infinity, colorScore };
   }
   if (acc < MIN_VALID || acc > MAX_VALID) return { valid: false, reason: 'BUST', value: acc, distance: Infinity, colorScore };
@@ -237,14 +243,21 @@ function permutations(arr) {
   return out;
 }
 
-function solveBest(hand, dieFace, target) {
-  let bestCards = null, bestEval = null;
-  for (const cards of permutations(hand)) {
-    const res = evalEquation(cards, dieFace, target);
-    if (!res.valid) continue;
-    if (!bestEval || compareEval(res, bestEval) < 0) { bestEval = res; bestCards = cards; }
+function solveBest(hand, baseOps, target) {
+  let bestCards = null, bestOps = [...baseOps], bestEval = null;
+  const opOrders = permutations(baseOps);
+  for (const ops of opOrders) {
+    for (const cards of permutations(hand)) {
+      const res = evalEquation(cards, ops, target);
+      if (!res.valid) continue;
+      if (!bestEval || compareEval(res, bestEval) < 0) {
+        bestEval = res;
+        bestCards = cards;
+        bestOps = [...ops];
+      }
+    }
   }
-  return bestCards;
+  return { cards: bestCards, ops: bestOps };
 }
 
 function newGame() {
@@ -257,8 +270,8 @@ function newGame() {
     winnerIdx: null,
     dieFace: rollDie(),
     players: [
-      { name: 'X', score: 0, bothMissCount: 0, hand: deck.splice(0, 4), submission: null },
-      { name: 'O', score: 0, bothMissCount: 0, hand: deck.splice(0, 4), submission: null }
+      { name: 'Player 1', score: 0, bothMissCount: 0, hand: deck.splice(0, 4), submission: null },
+      { name: 'Player 2', score: 0, bothMissCount: 0, hand: deck.splice(0, 4), submission: null }
     ],
     lastSummary: ''
   };
@@ -302,10 +315,12 @@ function startTiebreak(target) {
 function resolveTiebreak() {
   const key = game.tieTarget || 'HIGH';
   const targetNum = key === 'HIGH' ? TARGET_HIGH : TARGET_LOW;
-  const pool = game.players.map((p, idx) => ({
-    idx,
-    res: evalEquation(key === 'HIGH' ? p.submission.highCards : p.submission.lowCards, game.dieFace, targetNum)
-  }));
+  const pool = game.players.map((p, idx) => {
+    const sub = p.submission || {};
+    const cards = key === 'HIGH' ? sub.highCards : sub.lowCards;
+    const ops = key === 'HIGH' ? (sub.highOps || game.dieFace.ops) : (sub.lowOps || game.dieFace.ops);
+    return { idx, res: evalEquation(cards, ops, targetNum) };
+  });
   const winners = findSideWinners(pool);
   const lines = [`<strong>Sudden-Death (${key} ${targetNum})</strong>`];
   game.players.forEach((p, idx) => {
@@ -323,9 +338,13 @@ function resolveTiebreak() {
 function resolveRound() {
   const highPool = [], lowPool = [];
   const evals = game.players.map(p => {
-    const sub = p.submission || { bid: 'HIGH', highCards: [], lowCards: [] };
-    const h = (sub.bid === 'HIGH' || sub.bid === 'BOTH') ? evalEquation(sub.highCards, game.dieFace, TARGET_HIGH) : null;
-    const l = (sub.bid === 'LOW' || sub.bid === 'BOTH') ? evalEquation(sub.lowCards, game.dieFace, TARGET_LOW) : null;
+    const sub = p.submission || { bid: 'HIGH', highCards: [], lowCards: [], highOps: game.dieFace.ops, lowOps: game.dieFace.ops };
+    const h = (sub.bid === 'HIGH' || sub.bid === 'BOTH')
+      ? evalEquation(sub.highCards, sub.highOps || game.dieFace.ops, TARGET_HIGH)
+      : null;
+    const l = (sub.bid === 'LOW' || sub.bid === 'BOTH')
+      ? evalEquation(sub.lowCards, sub.lowOps || game.dieFace.ops, TARGET_LOW)
+      : null;
     return { bid: sub.bid, h, l };
   });
   evals.forEach((ev, idx) => { if (ev.h) highPool.push({ idx, res: ev.h }); if (ev.l) lowPool.push({ idx, res: ev.l }); });
@@ -373,15 +392,49 @@ function resolveRound() {
 }
 
 function resetDraft(forcedBid = null, committed = false) {
-  draft = { bid: forcedBid, bidCommitted: committed, activeTarget: forcedBid === 'LOW' ? 'LOW' : 'HIGH', highCards: [null,null,null,null], lowCards: [null,null,null,null], submitted: false };
+  const baseOps = game ? [...game.dieFace.ops] : ['+', '-', '*'];
+  draft = {
+    bid: forcedBid,
+    bidCommitted: committed,
+    activeTarget: forcedBid === 'LOW' ? 'LOW' : 'HIGH',
+    highCards: [null, null, null, null],
+    lowCards: [null, null, null, null],
+    highOps: [...baseOps],
+    lowOps: [...baseOps],
+    selectedOp: null,
+    submitted: false
+  };
 }
 
 const activeIdx = () => local ? localTurn : myIndex;
 
-function renderSlots(id, cards, targetKey) {
+function handleOpClick(targetKey, opIdx) {
+  if (draft.submitted || !draft.bidCommitted) return;
+  const ops = targetKey === 'HIGH' ? draft.highOps : draft.lowOps;
+  if (!draft.selectedOp) {
+    draft.selectedOp = { target: targetKey, idx: opIdx };
+    render();
+    return;
+  }
+  if (draft.selectedOp.target === targetKey && draft.selectedOp.idx === opIdx) {
+    draft.selectedOp = null;
+    render();
+    return;
+  }
+  if (draft.selectedOp.target === targetKey) {
+    const prevIdx = draft.selectedOp.idx;
+    [ops[prevIdx], ops[opIdx]] = [ops[opIdx], ops[prevIdx]];
+    draft.selectedOp = null;
+    render();
+    return;
+  }
+  draft.selectedOp = { target: targetKey, idx: opIdx };
+  render();
+}
+
+function renderSlots(id, cards, ops, targetKey) {
   const el = document.getElementById(id);
   el.innerHTML = '';
-  const ops = game.dieFace.ops;
   for (let i = 0; i < 4; i++) {
     const c = cards[i];
     const slot = document.createElement('div');
@@ -390,10 +443,14 @@ function renderSlots(id, cards, targetKey) {
     slot.onclick = () => { if (!draft.submitted && draft.bidCommitted) { draft.activeTarget = targetKey; cards[i] = null; render(); } };
     el.appendChild(slot);
     if (i < 3) {
-      const op = document.createElement('span');
-      op.className = 'slot-op';
-      op.textContent = OP_LABEL[ops[i]];
-      el.appendChild(op);
+      const opBtn = document.createElement('button');
+      opBtn.type = 'button';
+      const isSelected = draft.selectedOp && draft.selectedOp.target === targetKey && draft.selectedOp.idx === i;
+      opBtn.className = 'slot-op' + (isSelected ? ' selected' : '');
+      opBtn.title = 'Click to select, then click another operator to swap';
+      opBtn.textContent = OP_LABEL[ops[i]];
+      opBtn.onclick = () => handleOpClick(targetKey, i);
+      el.appendChild(opBtn);
     }
   }
 }
@@ -409,7 +466,10 @@ function render() {
   if (!game) {
     document.getElementById('menu').classList.remove('hidden');
     document.getElementById('startBtn').classList.toggle('hidden', !(local || me === 'X'));
-    document.getElementById('menuText').textContent = local ? 'Local 2-player turn-based game.' : (me ? `You are ${me}. Press Start when ready.` : 'Connecting…');
+    const roleLabel = me === 'O' ? 'Player 2' : 'Player 1';
+    document.getElementById('menuText').textContent = local
+      ? 'Local 2-player turn-based game (Player 1 & Player 2).'
+      : (me ? `You are ${roleLabel}. Press Start when ready.` : 'Connecting…');
     return;
   }
   document.getElementById('menu').classList.add('hidden');
@@ -473,11 +533,11 @@ function render() {
       handArea.appendChild(el);
     });
 
-    renderSlots('highSlots', draft.highCards, 'HIGH');
-    renderSlots('lowSlots', draft.lowCards, 'LOW');
+    renderSlots('highSlots', draft.highCards, draft.highOps, 'HIGH');
+    renderSlots('lowSlots', draft.lowCards, draft.lowOps, 'LOW');
 
-    const hEval = evalEquation(draft.highCards, game.dieFace, TARGET_HIGH);
-    const lEval = evalEquation(draft.lowCards, game.dieFace, TARGET_LOW);
+    const hEval = evalEquation(draft.highCards, draft.highOps, TARGET_HIGH);
+    const lEval = evalEquation(draft.lowCards, draft.lowOps, TARGET_LOW);
     updatePill('highRes', hEval);
     updatePill('lowRes', lEval);
 
@@ -487,6 +547,7 @@ function render() {
       (draft.bid === 'BOTH' && hEval.reason !== 'INCOMPLETE' && lEval.reason !== 'INCOMPLETE')
     );
     document.getElementById('submitBtn').disabled = !canSub;
+    document.getElementById('resetOpsBtn').disabled = !draft.bidCommitted || draft.submitted;
     document.getElementById('clearBtn').disabled = !draft.bidCommitted || draft.submitted;
     document.getElementById('autoBtn').disabled = !draft.bidCommitted || draft.submitted;
     document.getElementById('waitText').classList.toggle('hidden', !draft.submitted || local);
@@ -511,7 +572,13 @@ function finishSubmissions() {
 }
 
 function submitTurn() {
-  const sub = { bid: draft.bid, highCards: draft.highCards, lowCards: draft.lowCards };
+  const sub = {
+    bid: draft.bid,
+    highCards: draft.highCards,
+    lowCards: draft.lowCards,
+    highOps: [...draft.highOps],
+    lowOps: [...draft.lowOps]
+  };
   if (local) {
     game.players[localTurn].submission = sub;
     if (game.players.every(p => p.submission)) finishSubmissions();
@@ -533,22 +600,39 @@ function submitTurn() {
 ['bidHigh', 'bidLow', 'bidBoth'].forEach(id => {
   document.getElementById(id).onclick = () => {
     if (draft.bidCommitted || draft.submitted || game?.phase === 'tiebreak') return;
+    const baseOps = [...game.dieFace.ops];
     draft.bid = document.getElementById(id).dataset.bid;
     draft.bidCommitted = true;
     draft.activeTarget = draft.bid === 'LOW' ? 'LOW' : 'HIGH';
     draft.highCards = [null,null,null,null];
     draft.lowCards = [null,null,null,null];
+    draft.highOps = [...baseOps];
+    draft.lowOps = [...baseOps];
+    draft.selectedOp = null;
     render();
   };
 });
 
-document.getElementById('clearBtn').onclick = () => { draft.highCards = [null,null,null,null]; draft.lowCards = [null,null,null,null]; render(); };
+document.getElementById('resetOpsBtn').onclick = () => {
+  if (!game) return;
+  const baseOps = [...game.dieFace.ops];
+  draft.highOps = [...baseOps];
+  draft.lowOps = [...baseOps];
+  draft.selectedOp = null;
+  render();
+};
+document.getElementById('clearBtn').onclick = () => { draft.highCards = [null,null,null,null]; draft.lowCards = [null,null,null,null]; draft.selectedOp = null; render(); };
 document.getElementById('autoBtn').onclick = () => {
   const p = game.players[activeIdx()];
-  const bh = solveBest(p.hand, game.dieFace, TARGET_HIGH);
-  const bl = solveBest(p.hand, game.dieFace, TARGET_LOW);
-  if ((draft.bid === 'HIGH' || draft.bid === 'BOTH') && bh) draft.highCards = bh;
-  if ((draft.bid === 'LOW' || draft.bid === 'BOTH') && bl) draft.lowCards = bl;
+  if (draft.bid === 'HIGH' || draft.bid === 'BOTH') {
+    const bh = solveBest(p.hand, game.dieFace.ops, TARGET_HIGH);
+    if (bh.cards) { draft.highCards = bh.cards; draft.highOps = bh.ops; }
+  }
+  if (draft.bid === 'LOW' || draft.bid === 'BOTH') {
+    const bl = solveBest(p.hand, game.dieFace.ops, TARGET_LOW);
+    if (bl.cards) { draft.lowCards = bl.cards; draft.lowOps = bl.ops; }
+  }
+  draft.selectedOp = null;
   render();
 };
 document.getElementById('submitBtn').onclick = submitTurn;
