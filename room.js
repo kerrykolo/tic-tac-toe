@@ -244,14 +244,18 @@ function shareLink() {
 function startOnline(key) {
   if (!conn?.open || !friendName) return startLocal(key, true);
   const msg = { type: 'game', game: key };
+  const extraOpts = {};
   if (key === 'ttt') {
     msg.size = 3;
     msg.win = 3;
     msg.you = Math.random() < 0.5 ? 'X' : 'O';
+    extraOpts.size = msg.size;
+    extraOpts.win = msg.win;
+    extraOpts.mine = msg.you === 'X' ? 'O' : 'X';
   }
   conn.send(msg);
   local = false;
-  beginGame(key, { size: msg.size, win: msg.win, mine: msg.you === 'X' ? 'O' : 'X' });
+  beginGame(key, extraOpts);
 }
 
 let soloRoom = false;
@@ -287,7 +291,15 @@ window.addEventListener('message', e => {
 function beginGame(key, opts) {
   activeGame = key;
   const inFrame = !!GAME_HOOKS[key]?.frame;
-  opts = Object.assign({ local, canChoose: canChoose(), myName, friendName, role: isHost ? 'host' : 'guest' }, opts);
+ opts = Object.assign({
+  local,
+  canChoose: canChoose(),
+  myName,
+  friendName,
+  hostName: isHost ? myName : friendName,
+  guestName: isHost ? friendName : myName,
+  role: isHost ? 'host' : 'guest'
+}, opts);
   el('gameFrameBox').classList.toggle('hidden', !inFrame);
   over = false;
   el('picker').classList.add('hidden');
